@@ -1,0 +1,32 @@
+{
+	"item.sotatweaks.magic_mirror": "Magic Mirror",
+	"item.sotatweaks.magic_mirror.tooltip": "Right-click to return home",
+	"item.sotatweaks.magic_mirror.disabled": "The Magic Mirror is switched off in the Sota Tweaks settings",
+	"item.sotatweaks.magic_mirror.no_home": "Your bed or respawn anchor is missing or blocked, so you were sent to world spawn",
+
+	"sotatweaks.settings.title": "Sota Tweaks",
+	"sotatweaks.settings.options": "Options...",
+	"sotatweaks.settings.hint": "Changes apply right away, also in a running world.",
+
+	"sotatweaks.betamenu": "Beta Menu",
+	"sotatweaks.betamenu.description": "Title screen, pause menu, options and world selection look like Beta 1.7.3.",
+	"sotatweaks.betamenu.dirt": "Background",
+	"sotatweaks.betamenu.dirt.beta": "Beta 1.7.3 dirt",
+	"sotatweaks.betamenu.dirt.pack": "Resource pack dirt",
+
+	"sotatweaks.nodurability": "No Durability",
+	"sotatweaks.nodurability.description": "Items never wear out and hunger can be slowed down.",
+	"sotatweaks.nodurability.wear": "Item durability",
+	"sotatweaks.nodurability.wear.off": "Never wears out",
+	"sotatweaks.nodurability.wear.on": "Vanilla",
+	"sotatweaks.nodurability.hunger": "Hunger: %s",
+	"sotatweaks.nodurability.hunger.vanilla": "100% (Vanilla)",
+	"sotatweaks.nodurability.hunger.none": "Off (never hungry)",
+	"sotatweaks.nodurability.hunger.hint": "Left: eat less often. Right: vanilla.",
+
+	"sotatweaks.magicmirror": "Magic Mirror",
+	"sotatweaks.magicmirror.description": "Right-click the mirror to teleport to your bed, or world spawn. Recipe: 8 glass around a diamond.",
+
+	"sotatweaks.keepinventory": "Keep Inventory",
+	"sotatweaks.keepinventory.description": "Keep your items and experience when you die, in every world."
+}

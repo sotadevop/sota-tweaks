@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"package": "io.github.sotadevop.sotatweaks.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"durability.FoodDataMixin",
+		"durability.ItemStackMixin",
+		"keepinventory.PlayerMixin",
+		"keepinventory.ServerPlayerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

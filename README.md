@@ -1,0 +1,46 @@
+# Sota Tweaks
+
+Fabric mod for Minecraft 26.3 that bundles my tweaks. Each one can be switched on or off on its own. Personal project.
+
+| Tweak | What it does | Default |
+|---|---|---|
+| Beta Menu | Title screen, pause menu, options and world selection look like Beta 1.7.3: tiled dirt background, no blur, version text top left, no "Java Edition" badge. Option: original Beta dirt or the resource pack's dirt. | On |
+| No Durability | Items never wear out (tools, weapons, armor, elytra, shields, ...), for players and mobs. Already damaged items keep their damage; repairing still works. Option: hunger slider from 100% (vanilla) down to 0% (never hungry). | On, hunger 100% |
+| Magic Mirror | New item. Right-click to teleport to your bed or charged respawn anchor, or world spawn if you have none. Works from every dimension, no cooldown, never used up. Recipe: 8 glass around a diamond. | On |
+| Keep Inventory | Keep items and experience on death, in every world. The world's own `keep_inventory` game rule is not changed. | On |
+
+Switching the Magic Mirror off keeps the item and its recipe; right-clicking it just does nothing.
+
+## Settings
+
+With Mod Menu installed: Mods, Sota Tweaks, Configure. One switch per tweak, "Options..." for the tweaks that have more settings; hover a switch for a description. Changes apply right away, also in a running world. Stored in `config/sotatweaks.json`.
+
+The first start takes over the settings from the old `betamenu.json` and `nodurability.json`.
+
+## Install
+
+Put the jar into the `mods` folder together with Fabric API. Mod Menu is optional (for the settings screen).
+Remove the old Beta Menu and No Durability jars; the game refuses to start while they are installed alongside this one.
+
+Singleplayer: the client is enough. Multiplayer: the server and every player need the mod, because of the Magic Mirror item. The server uses its own config file.
+
+## Build
+
+Every push to GitHub builds the jar and runs the tests (Actions tab, artifact `sota-tweaks`). Screenshots of every changed screen and the latest jar are pushed to the `ci-screenshots` branch. Locally: `./gradlew build`, output in `build/libs/`.
+
+Requires Java 25.
+
+## How it works
+
+| Tweak | Hook |
+|---|---|
+| Beta Menu | `Screen` background methods, `TitleScreen` version text and fade-in, `LogoRenderer` badge (client only) |
+| No Durability | `ItemStack.processDurabilityChange` (every kind of wear) and `FoodData.addExhaustion` (every hunger cost) |
+| Keep Inventory | The three places that read the `keep_inventory` game rule on death and respawn: `Player.dropEquipment`, `Player.getBaseExperienceReward`, `ServerPlayer.restoreFrom` |
+| Magic Mirror | Own item; uses the game's respawn logic (`findRespawnPositionAndUseSpawnBlock`) without using up anchor charges |
+
+All hooks wrap or adjust vanilla code instead of replacing it, and check their switch every time, so other mods hooking the same spots keep working.
+
+## Note on the Beta dirt texture
+
+`assets/sotatweaks/textures/gui/beta_dirt.png` is the dirt tile from Mojang's Beta 1.7.3 client (`terrain.png`), extracted from the official jar after checking its SHA-1 against Mojang's version manifest. It is a Mojang asset, which is why this repository is private and for personal use only.

@@ -1,0 +1,44 @@
+{
+	"schemaVersion": 1,
+	"id": "sotatweaks",
+	"version": "${version}",
+	"name": "Sota Tweaks",
+	"description": "Sota's tweaks in one mod: Beta 1.7.3 menus, no item durability with a hunger slider, the Magic Mirror home teleport and keep inventory. Each can be switched off in the settings.",
+	"authors": [
+		"sotadevop"
+	],
+	"contact": {
+		"sources": "https://github.com/sotadevop/sota-tweaks"
+	},
+	"license": "All-Rights-Reserved",
+	"icon": "assets/sotatweaks/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"io.github.sotadevop.sotatweaks.SotaTweaks"
+		],
+		"modmenu": [
+			"io.github.sotadevop.sotatweaks.client.config.SotaTweaksModMenu"
+		]
+	},
+	"mixins": [
+		"sotatweaks.mixins.json",
+		{
+			"config": "sotatweaks.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	},
+	"breaks": {
+		"betamenu": "*",
+		"nodurability": "*"
+	}
+}

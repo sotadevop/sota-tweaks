@@ -1,0 +1,76 @@
+plugins {
+	// Since 26.1 Minecraft ships unobfuscated, so Loom no longer remaps names.
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+base.archivesName = project.archives_base_name
+
+loom {
+	// Beta Menu and the settings screens live in src/client, so they can never load on a dedicated server.
+	// The gameplay tweaks and the Magic Mirror (src/main) run on both sides.
+	splitEnvironmentSourceSets()
+
+	mods {
+		"sotatweaks" {
+			sourceSet sourceSets.main
+			sourceSet sourceSets.client
+		}
+	}
+}
+
+fabricApi {
+	// src/gametest holds two kinds of tests, both run in CI and neither part of the mod jar:
+	// server game tests (runGameTest) check durability and hunger in a real world, and a client
+	// game test (runClientGameTest) opens every changed screen, takes screenshots and checks keep
+	// inventory and the Magic Mirror in a real singleplayer world.
+	configureTests {
+		createSourceSet = true
+		modId = "sotatweaks-test"
+		enableGameTests = true
+		enableClientGameTests = true
+		eula = true // Agrees to the Minecraft EULA for the test run's game instance.
+	}
+}
+
+repositories {
+	// Mod Menu is fetched from Modrinth's Maven, limited to that one group so no other dependency
+	// can be resolved from there by accident.
+	exclusiveContent {
+		forRepository {
+			maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' }
+		}
+		filter { includeGroup 'maven.modrinth' }
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	// Required: the Magic Mirror is added to a creative tab through Fabric API.
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// compileOnly: the mod builds against Mod Menu's API but doesn't bundle or require it.
+	compileOnly("maven.modrinth:modmenu:${project.modmenu_version}") { transitive = false }
+	// Also present in dev runs, so the screenshot test can open Mod Menu's list.
+	localRuntime("maven.modrinth:modmenu:${project.modmenu_version}") { transitive = false }
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}

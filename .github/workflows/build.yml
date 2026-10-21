@@ -1,0 +1,187 @@
+# Builds the mod on every push, runs the game tests and keeps the jar as a downloadable artifact.
+# Publishes nothing and uses no secrets.
+name: Build
+
+on:
+  push:
+    paths-ignore:
+      - '.github/probe-request.env'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Pinned instead of ubuntu-latest so the build environment only changes when we choose to.
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build
+        run: |
+          set -o pipefail
+          ./gradlew build --stacktrace 2>&1 | tee build.log
+
+      # On failure, repeat the compiler errors as annotations, so they can be read through the
+      # GitHub API without downloading the full log.
+      - name: Report build errors (1)
+        if: failure()
+        run: |
+          python3 .github/scripts/condense-errors.py build.log > report.txt
+          .github/scripts/annotate.sh report.txt 0 "Build log"
+      - name: Report build errors (2)
+        if: failure()
+        run: .github/scripts/annotate.sh report.txt 10 "Build log"
+
+      - name: Check the jar contents
+        run: |
+          jar=$(ls build/libs/sota-tweaks-*.jar | grep -v sources)
+          unzip -Z1 "$jar" > contents.txt
+          for f in fabric.mod.json sotatweaks.mixins.json sotatweaks.client.mixins.json \
+                   io/github/sotadevop/sotatweaks/SotaTweaks.class \
+                   io/github/sotadevop/sotatweaks/mixin/durability/ItemStackMixin.class \
+                   io/github/sotadevop/sotatweaks/mixin/durability/FoodDataMixin.class \
+                   io/github/sotadevop/sotatweaks/mixin/keepinventory/PlayerMixin.class \
+                   io/github/sotadevop/sotatweaks/mixin/keepinventory/ServerPlayerMixin.class \
+                   io/github/sotadevop/sotatweaks/magicmirror/MagicMirrorItem.class \
+                   io/github/sotadevop/sotatweaks/client/mixin/betamenu/ScreenMixin.class \
+                   io/github/sotadevop/sotatweaks/client/config/SotaTweaksScreen.class \
+                   io/github/sotadevop/sotatweaks/client/config/SotaTweaksModMenu.class \
+                   assets/sotatweaks/lang/en_us.json \
+                   assets/sotatweaks/icon.png \
+                   assets/sotatweaks/textures/gui/beta_dirt.png \
+                   assets/sotatweaks/textures/item/magic_mirror.png \
+                   assets/sotatweaks/items/magic_mirror.json \
+                   data/sotatweaks/recipe/magic_mirror.json; do
+            grep -qx "$f" contents.txt || { echo "::error title=Jar check::missing $f"; exit 1; }
+          done
+          if grep -q '/test/' contents.txt; then echo "::error title=Jar check::test classes in jar"; exit 1; fi
+          echo "$(wc -l < contents.txt) entries, all required files present"
+
+      - name: Upload jar
+        uses: actions/upload-artifact@v7
+        with:
+          name: sota-tweaks
+          path: build/libs/sota-tweaks-*.jar
+          if-no-files-found: error
+
+  # Starts a real server with the mod and runs the server game tests in src/gametest: wears tools,
+  # armor and elytra and checks their damage, and checks the hunger setting. A mixin that no longer
+  # matches 26.3 also fails this job.
+  gametest:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Run the game tests
+        run: |
+          set -o pipefail
+          ./gradlew runGameTest --stacktrace 2>&1 | tee test.log
+
+      - name: Report
+        if: always()
+        run: |
+          { grep -iE "gametest|test.*(pass|fail|succeed)|tests? (passed|failed)|required tests|All .* tests" test.log | head -60
+            echo "== problems"
+            grep -nE "ERROR|Exception|InvalidInjection|MixinApplyError|FAILED" test.log | head -40
+            echo "== tail"; tail -25 test.log; } > report.txt
+          .github/scripts/annotate.sh report.txt 0 "Test"
+
+  # Runs the client game test (src/gametest): starts the real game on a virtual screen with Mod Menu
+  # installed, takes screenshots of every changed screen, and checks keep inventory and the Magic
+  # Mirror in a singleplayer world. Mixin problems and failed checks fail the run.
+  # The screenshots are pushed to the orphan branch ci-screenshots, replacing the previous ones, so
+  # they can be viewed on GitHub or fetched with git.
+  screenshots:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Install virtual display
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri
+
+      - name: Run the screenshot test
+        run: |
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee test.log
+
+      - name: Report
+        if: always()
+        run: |
+          { grep -E "Sota Tweaks loaded|graphics backend|ClientGameTest|gametest|Screenshot|screenshot" test.log | head -40
+            echo "== problems"
+            grep -nE "ERROR|Exception|InvalidInjection|MixinApplyError|FAILED" test.log | grep -viE "realms|telemetry|authlib|minecraftservices|profile|OpenAL|joystick|GLX visual|BackendCreation" | head -40
+            echo "== tail"; tail -20 test.log; } > report.txt
+          .github/scripts/annotate.sh report.txt 0 "Test"
+          find build/run -name '*.png' -path '*screenshot*' | sort
+
+      - name: Download the mod jar from the build job
+        if: always()
+        uses: actions/download-artifact@v8
+        with:
+          name: sota-tweaks
+          path: dist
+
+      - name: Publish screenshots to the ci-screenshots branch
+        if: always()
+        run: |
+          publish() {
+            set -ex
+            find build/run -name '*.png' | sort
+            shot=$(find build/run -name '*01-title*.png' | head -1)
+            [ -n "$shot" ] || { echo "no screenshots"; return 0; }
+            rm -rf /tmp/shots && mkdir /tmp/shots && cp "$(dirname "$shot")"/*.png /tmp/shots/
+            cp dist/*.jar /tmp/shots/ || true
+            cd /tmp/shots
+            git init -q -b ci-screenshots
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            printf '# CI screenshots\n\nFrom commit %s.\n' "$GITHUB_SHA" > README.md
+            git add -A
+            git commit -qm "Screenshots for $GITHUB_SHA"
+            git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots
+          }
+          ( publish ) > publish.txt 2>&1; rc=$?
+          sed "s/${GH_TOKEN}/***/g" publish.txt > publish_clean.txt
+          .github/scripts/annotate.sh publish_clean.txt 0 "Publish"
+          exit $rc
+        env:
+          GH_TOKEN: ${{ github.token }}
