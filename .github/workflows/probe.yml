@@ -38,7 +38,8 @@ jobs:
           for j in $jars; do
             case "$j" in *lambdynamiclights*) unzip -qo "$j" 'META-INF/jars/*' -d /tmp/nested 2>/dev/null || true;; esac
           done
-          jars="$jars $(find /tmp/nested -name '*.jar' 2>/dev/null)"
+          for j in $(find /tmp/nested -name '*.jar'); do unzip -qo "$j" 'META-INF/jars/*' -d /tmp/nested2 2>/dev/null || true; done
+          jars="$jars $(find /tmp/nested /tmp/nested2 -name '*.jar' 2>/dev/null)"
           mc=""
           for j in $jars; do
             if unzip -l "$j" 2>/dev/null | grep -q 'net/minecraft/client/Minecraft.class'; then mc="$j"; break; fi
@@ -96,7 +97,7 @@ jobs:
             for entry in $CAT; do
               jn="${entry%%::*}"; f="${entry#*::}"
               echo "=== file $jn $f"
-              for j in $jars; do case "$(basename $j)" in *$jn*) unzip -p "$j" "$f" 2>/dev/null && break;; esac; done | head -200
+              for j in $jars; do case "$(basename $j)" in *$jn*) unzip -p "$j" "$f" 2>/dev/null && break;; esac; done | strings -n 3 | head -200
             done
           } > probe.txt
           wc -l probe.txt
