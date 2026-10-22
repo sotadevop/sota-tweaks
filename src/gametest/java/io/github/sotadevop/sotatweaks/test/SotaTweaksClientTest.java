@@ -202,7 +202,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		int slotY = context.computeOnClient(mc -> mc.player.inventoryMenu.slots.getLast().y);
 		check(slotY == ElytraSlotClient.NEXT_TO_OFFHAND_Y, "with vanilla textures the slot should sit above the offhand, y: " + slotY);
 
-		withResourcePack(context);
+		withResourcePack(context, server);
 
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 		context.waitTicks(10);
@@ -257,7 +257,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 	 * time and never committed), turns it on and takes the inventory screenshots again. That pack
 	 * fills the spot above the offhand, so Auto must move the slot above the armor.
 	 */
-	private static void withResourcePack(ClientGameTestContext context) {
+	private static void withResourcePack(ClientGameTestContext context, TestServerContext server) {
 		String pack = System.getenv("SOTA_TEST_PACK");
 		if (pack == null || !Files.exists(Path.of(pack))) {
 			return;
@@ -277,12 +277,21 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			repository.setSelected(selected);
 			reload.set(mc.reloadResourcePacks());
 		});
-		context.waitFor(mc -> reload.get().isDone(), 2400);
+		context.waitFor(mc -> reload.get().isDone() && mc.getOverlay() == null, 2400);
 		context.waitTicks(20);
 
 		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		context.waitTicks(10);
 		context.takeScreenshot("17-inventory-resource-pack");
+		server.runCommand("gamemode creative @a");
+		context.waitTicks(10);
+		openCreativeInventoryTabNextTime();
+		context.setScreen(() -> new CreativeModeInventoryScreen(Minecraft.getInstance().player,
+				Minecraft.getInstance().player.connection.enabledFeatures(), true));
+		context.waitTicks(10);
+		context.takeScreenshot("18-creative-resource-pack");
+		context.setScreen(() -> null);
+		server.runCommand("gamemode survival @a");
 		int slotY = context.computeOnClient(mc -> mc.player.inventoryMenu.slots.getLast().y);
 		check(slotY == ElytraSlotClient.ABOVE_ARMOR_Y, "with the resource pack, Auto should place the slot above the armor, y: " + slotY);
 		context.setScreen(() -> null);
@@ -295,7 +304,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			repository.setSelected(selected);
 			back.set(mc.reloadResourcePacks());
 		});
-		context.waitFor(mc -> back.get().isDone(), 2400);
+		context.waitFor(mc -> back.get().isDone() && mc.getOverlay() == null, 2400);
 		context.waitTicks(20);
 	}
 

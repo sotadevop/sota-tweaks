@@ -59,12 +59,14 @@ public final class ElytraSlotClient {
 	 * The piece copied for the next-to-offhand layout: the offhand slot plus 4 pixels of whatever
 	 * surrounds it on the left, right and top (vanilla: plain background; Recolourful Containers:
 	 * the rounded panel around the offhand). Drawn 18 pixels higher, it continues that surrounding
-	 * upward, so the elytra slot looks like part of the texture.
+	 * upward, so the elytra slot looks like part of the texture. Its last row is left out: there it
+	 * would cover the row just above the offhand, which in vanilla is the player box's border. The
+	 * slot frame itself is copied separately, complete.
 	 */
 	private static final int PIECE_X = OFFHAND_X - 5;
 	private static final int PIECE_Y = OFFHAND_Y - 5;
 	private static final int PIECE_W = 18 + 8;
-	private static final int PIECE_H = 18 + 4;
+	private static final int PIECE_H = 18 + 3;
 
 	/** The creative tab's offhand slot frame, copied next to the right armor column. */
 	private static final int CREATIVE_OFFHAND_FRAME_X = 34;
@@ -147,6 +149,8 @@ public final class ElytraSlotClient {
 		if (slot.x == NEXT_TO_OFFHAND_X && slot.y == NEXT_TO_OFFHAND_Y) {
 			graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY_TEXTURE,
 					left + PIECE_X, top + PIECE_Y - 18, PIECE_X, PIECE_Y, PIECE_W, PIECE_H, TEXTURE_GRID, TEXTURE_GRID, WHITE);
+			graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY_TEXTURE,
+					left + slot.x - 1, top + slot.y - 1, OFFHAND_X - 1, OFFHAND_Y - 1, 18, 18, TEXTURE_GRID, TEXTURE_GRID, WHITE);
 		} else {
 			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, left + slot.x - 1, top + slot.y - 1, 18, 18);
 		}
