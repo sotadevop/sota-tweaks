@@ -5,7 +5,9 @@ Fabric mod for Minecraft 26.3 that bundles my tweaks. Each one can be switched o
 | Tweak | What it does | Default |
 |---|---|---|
 | Beta Menu | Title screen, pause menu, options and world selection look like Beta 1.7.3: tiled dirt background, no blur, version text top left, no "Java Edition" badge. Option: original Beta dirt or the resource pack's dirt. | On |
-| No Durability | Items never wear out (tools, weapons, armor, elytra, shields, ...), for players and mobs. Already damaged items keep their damage; repairing still works. Option: hunger slider from 100% (vanilla) down to 0% (never hungry). | On, hunger 100% |
+| No Durability | Items never wear out (tools, weapons, armor, elytra, shields, ...), for players and mobs. Already damaged items keep their damage; repairing still works. | On |
+| Hunger | The hunger bar drains more slowly. Option: slider from 100% (vanilla) down to 0% (never hungry). | On, 100% |
+| Elytra Slot | An extra inventory slot (above the offhand; in creative, right of the armor) for an elytra, so you can wear it together with a chestplate. Right-click an elytra or shift-click it to put it there. Glides, wears, shows its wings and drops on death like a normal elytra. Switched off: you can't glide with it, but you can still take it out. | On |
 | Magic Mirror | New item. Right-click to teleport to your bed or charged respawn anchor, or world spawn if you have none. Works from every dimension, no cooldown, never used up. Recipe: 8 glass around a diamond. | On |
 | Keep Inventory | Keep items and experience on death, in every world. The world's own `keep_inventory` game rule is not changed. | On |
 
@@ -15,14 +17,14 @@ Switching the Magic Mirror off keeps the item and its recipe; right-clicking it 
 
 With Mod Menu installed: Mods, Sota Tweaks, Configure. One switch per tweak, "Options..." for the tweaks that have more settings; hover a switch for a description. Changes apply right away, also in a running world. Stored in `config/sotatweaks.json`.
 
-The first start takes over the settings from the old `betamenu.json` and `nodurability.json`.
+The first start takes over the settings from the old `betamenu.json` and `nodurability.json`; a 1.0 config file is upgraded to the new layout.
 
 ## Install
 
 Put the jar into the `mods` folder together with Fabric API. Mod Menu is optional (for the settings screen).
 Remove the old Beta Menu and No Durability jars; the game refuses to start while they are installed alongside this one.
 
-Singleplayer: the client is enough. Multiplayer: the server and every player need the mod, because of the Magic Mirror item. The server uses its own config file.
+Singleplayer: the client is enough. Multiplayer: the server and every player need the mod, because of the Magic Mirror item and the extra inventory slot. The server uses its own config file.
 
 ## Build
 
@@ -35,7 +37,9 @@ Requires Java 25.
 | Tweak | Hook |
 |---|---|
 | Beta Menu | `Screen` background methods, `TitleScreen` version text and fade-in, `LogoRenderer` badge (client only) |
-| No Durability | `ItemStack.processDurabilityChange` (every kind of wear) and `FoodData.addExhaustion` (every hunger cost) |
+| No Durability | `ItemStack.processDurabilityChange` (every kind of wear) |
+| Hunger | `FoodData.addExhaustion` (every hunger cost) |
+| Elytra Slot | Item stored as a saved, synced player attachment. Slot added to `InventoryMenu` (after all vanilla slots); `LivingEntity.canGlide` / `updateFallFlying` for gliding and wear; `WingsLayer` and `CapeLayer` for the wings; `Equippable.swapWithEquipmentSlot` for right-click; `Player.dropEquipment` for death; the creative slot packet's slot range |
 | Keep Inventory | The three places that read the `keep_inventory` game rule on death and respawn: `Player.dropEquipment`, `Player.getBaseExperienceReward`, `ServerPlayer.restoreFrom` |
 | Magic Mirror | Own item; uses the game's respawn logic (`findRespawnPositionAndUseSpawnBlock`) without using up anchor charges |
 
