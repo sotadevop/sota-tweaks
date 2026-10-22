@@ -26,6 +26,11 @@
 
 	"sotatweaks.elytraslot": "Elytra Slot",
 	"sotatweaks.elytraslot.description": "An extra inventory slot for an elytra, so you can wear it together with a chestplate.",
+	"sotatweaks.elytraslot.position": "Position: %s",
+	"sotatweaks.elytraslot.position.auto": "Auto",
+	"sotatweaks.elytraslot.position.next_to_offhand": "Above the offhand",
+	"sotatweaks.elytraslot.position.above_armor": "Above the armor",
+	"sotatweaks.elytraslot.position.hint": "Auto picks the offhand spot unless a resource pack fills it.",
 
 	"sotatweaks.magicmirror": "Magic Mirror",
 	"sotatweaks.magicmirror.description": "Right-click the mirror to teleport to your bed, or world spawn. Recipe: 8 glass around a diamond.",

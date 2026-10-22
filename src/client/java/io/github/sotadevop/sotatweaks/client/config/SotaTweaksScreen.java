@@ -44,7 +44,8 @@ public class SotaTweaksScreen extends Screen {
 		y = row(left, y, "sotatweaks.nodurability", () -> config.noDurability.enabled, v -> config.noDurability.enabled = v, null);
 		y = row(left, y, "sotatweaks.hunger", () -> config.hunger.enabled, v -> config.hunger.enabled = v,
 				HungerOptionsScreen::new);
-		y = row(left, y, "sotatweaks.elytraslot", () -> config.elytraSlot.enabled, v -> config.elytraSlot.enabled = v, null);
+		y = row(left, y, "sotatweaks.elytraslot", () -> config.elytraSlot.enabled, v -> config.elytraSlot.enabled = v,
+				ElytraSlotOptionsScreen::new);
 		y = row(left, y, "sotatweaks.magicmirror", () -> config.magicMirror.enabled, v -> config.magicMirror.enabled = v, null);
 		y = row(left, y, "sotatweaks.keepinventory", () -> config.keepInventory.enabled, v -> config.keepInventory.enabled = v, null);
 		this.rowsBottom = y;

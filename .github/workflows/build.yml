@@ -142,6 +142,16 @@ jobs:
       - name: Install virtual display
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri
 
+      # Recolourful Containers GUI + HUD (DARK), the resource pack the mod is used with. Downloaded at
+      # run time for the screenshot test only; it is all rights reserved, so it is never committed.
+      # If the download fails, the test simply skips the resource pack part.
+      - name: Download a resource pack to test against
+        run: |
+          url=$(curl -sf 'https://api.modrinth.com/v2/project/recolourful-containers-gui-hud-dark/version?game_versions=%5B%2226.3%22%5D' \
+            | python3 -c "import json,sys; print(json.load(sys.stdin)[0]['files'][0]['url'])") \
+            && curl -sfL "$url" -o "$RUNNER_TEMP/test_pack.zip" \
+            && echo "SOTA_TEST_PACK=$RUNNER_TEMP/test_pack.zip" >> "$GITHUB_ENV" || echo "No test pack"
+
       - name: Run the screenshot test
         run: |
           set -o pipefail

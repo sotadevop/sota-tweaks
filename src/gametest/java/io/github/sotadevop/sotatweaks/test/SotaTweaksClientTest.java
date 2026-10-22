@@ -4,6 +4,7 @@ import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import io.github.sotadevop.sotatweaks.client.config.BetaMenuOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.HungerOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.SotaTweaksScreen;
+import io.github.sotadevop.sotatweaks.client.elytraslot.ElytraSlotClient;
 import io.github.sotadevop.sotatweaks.elytraslot.ElytraSlot;
 import io.github.sotadevop.sotatweaks.magicmirror.MagicMirror;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -20,6 +21,7 @@ import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
@@ -31,6 +33,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
 
 import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Starts the real game (CI: runClientGameTest), takes screenshots of every screen the mod changes,
@@ -188,6 +197,10 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.takeScreenshot("14-creative-elytra-slot");
 		context.setScreen(() -> null);
 		server.runCommand("gamemode survival @a");
+		int slotY = context.computeOnClient(mc -> mc.player.inventoryMenu.slots.getLast().y);
+		check(slotY == ElytraSlotClient.NEXT_TO_OFFHAND_Y, "with vanilla textures the slot should sit above the offhand, y: " + slotY);
+
+		withResourcePack(context);
 
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 		context.waitTicks(10);
@@ -235,6 +248,49 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		} finally {
 			SotaTweaksConfig.get().keepInventory.enabled = true;
 		}
+	}
+
+	/**
+	 * If CI provides a resource pack (SOTA_TEST_PACK, Recolourful Containers DARK, downloaded at run
+	 * time and never committed), turns it on and takes the inventory screenshots again. That pack
+	 * fills the spot above the offhand, so Auto must move the slot above the armor.
+	 */
+	private static void withResourcePack(ClientGameTestContext context) {
+		String pack = System.getenv("SOTA_TEST_PACK");
+		if (pack == null || !Files.exists(Path.of(pack))) {
+			return;
+		}
+		String id = "file/test_pack.zip";
+		AtomicReference<CompletableFuture<Void>> reload = new AtomicReference<>();
+		context.runOnClient(mc -> {
+			Files.copy(Path.of(pack), mc.getResourcePackDirectory().resolve("test_pack.zip"), StandardCopyOption.REPLACE_EXISTING);
+			PackRepository repository = mc.getResourcePackRepository();
+			repository.reload();
+			List<String> selected = new ArrayList<>(repository.getSelectedIds());
+			selected.add(id);
+			repository.setSelected(selected);
+			reload.set(mc.reloadResourcePacks());
+		});
+		context.waitFor(mc -> reload.get().isDone(), 2400);
+		context.waitTicks(20);
+
+		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		context.waitTicks(10);
+		context.takeScreenshot("17-inventory-resource-pack");
+		int slotY = context.computeOnClient(mc -> mc.player.inventoryMenu.slots.getLast().y);
+		check(slotY == ElytraSlotClient.ABOVE_ARMOR_Y, "with the resource pack, Auto should place the slot above the armor, y: " + slotY);
+		context.setScreen(() -> null);
+
+		AtomicReference<CompletableFuture<Void>> back = new AtomicReference<>();
+		context.runOnClient(mc -> {
+			PackRepository repository = mc.getResourcePackRepository();
+			List<String> selected = new ArrayList<>(repository.getSelectedIds());
+			selected.remove(id);
+			repository.setSelected(selected);
+			back.set(mc.reloadResourcePacks());
+		});
+		context.waitFor(mc -> back.get().isDone(), 2400);
+		context.waitTicks(20);
 	}
 
 	/**

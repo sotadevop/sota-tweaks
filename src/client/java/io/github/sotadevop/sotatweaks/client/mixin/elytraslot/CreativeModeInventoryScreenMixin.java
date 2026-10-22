@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Elytra Slot in the creative inventory tab. Vanilla places the survival inventory's slots there
  * by number and has no spot for an extra one, so the elytra slot is moved to the free space right
- * of the armor slots (mirroring the offhand slot on the left), and its frame is drawn there.
+ * of the armor slots (mirroring the offhand slot on the left), and a copy of the offhand slot's
+ * frame from the active texture is drawn there, so it matches vanilla or a resource pack.
  */
 @Mixin(CreativeModeInventoryScreen.class)
 public abstract class CreativeModeInventoryScreenMixin {
@@ -45,7 +46,7 @@ public abstract class CreativeModeInventoryScreenMixin {
 		CreativeModeInventoryScreen screen = (CreativeModeInventoryScreen) (Object) this;
 		if (ElytraSlotClient.activeSlot(screen.getMenu()) != null) {
 			AbstractContainerScreenAccessor pos = (AbstractContainerScreenAccessor) screen;
-			ElytraSlotClient.drawSlotFrame(graphics, pos.sotatweaks$leftPos() + CREATIVE_X, pos.sotatweaks$topPos() + CREATIVE_Y);
+			ElytraSlotClient.drawCreativeFrame(graphics, pos.sotatweaks$leftPos(), pos.sotatweaks$topPos(), CREATIVE_X, CREATIVE_Y);
 		}
 	}
 }

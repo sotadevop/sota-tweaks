@@ -69,6 +69,17 @@ public final class SotaTweaksConfig {
 	/** An extra inventory slot for an elytra, so a chestplate and an elytra can be worn together. */
 	public static final class ElytraSlot {
 		public volatile boolean enabled = true;
+		/** Where the slot sits in the survival inventory (client only). */
+		public volatile Position position = Position.AUTO;
+
+		public enum Position {
+			/** Next to the offhand if the inventory texture has room there, else above the armor. */
+			AUTO,
+			/** Above the offhand slot, inside the inventory window. Looks native with vanilla textures. */
+			NEXT_TO_OFFHAND,
+			/** Above the armor column, just outside the window. For resource packs that fill the other spot. */
+			ABOVE_ARMOR
+		}
 	}
 
 	/** The Magic Mirror item. Off: the item stays, but right-clicking it does nothing. */
@@ -97,6 +108,10 @@ public final class SotaTweaksConfig {
 			SotaTweaksConfig loaded = GSON.fromJson(json, SotaTweaksConfig.class);
 			if (loaded != null) {
 				loaded.hunger.percent = Math.clamp(loaded.hunger.percent, 0, 100);
+				if (loaded.elytraSlot.position == null) {
+					// Gson sets unknown enum names to null, e.g. after a hand edit.
+					loaded.elytraSlot.position = ElytraSlot.Position.AUTO;
+				}
 				loaded.configVersion = CURRENT_VERSION;
 				instance = loaded;
 			}

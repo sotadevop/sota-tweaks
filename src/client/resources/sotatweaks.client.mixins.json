@@ -6,6 +6,7 @@
 		"betamenu.LogoRendererMixin",
 		"betamenu.ScreenMixin",
 		"betamenu.TitleScreenMixin",
+		"elytraslot.AbstractRecipeBookScreenMixin",
 		"elytraslot.AbstractContainerScreenAccessor",
 		"elytraslot.AvatarRendererMixin",
 		"elytraslot.CapeLayerMixin",
