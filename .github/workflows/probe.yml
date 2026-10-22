@@ -29,7 +29,7 @@ jobs:
 
       - name: Probe
         run: |
-          CLASSES=""; FIND=""; BYTECODE=""; METHODS=""; RESOURCES=""; CALLERS=""
+          CLASSES=""; FIND=""; BYTECODE=""; METHODS=""; RESOURCES=""; CALLERS=""; CAT=""
           source .github/probe-request.env
           jars=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null \
             | grep -E 'minecraft|fabric|lambdynamiclights' | grep -vE 'sources|javadoc' | sort -u)
@@ -92,6 +92,12 @@ jobs:
               echo "=== resources matching $RESOURCES"
               for j in $jars; do unzip -Z1 "$j" 2>/dev/null | grep -E "$RESOURCES" | sed "s|^|$(basename $j): |"; done | head -100
             fi
+            # CAT entries: jarNamePart::path - prints a resource file from the first matching jar.
+            for entry in $CAT; do
+              jn="${entry%%::*}"; f="${entry#*::}"
+              echo "=== file $jn $f"
+              for j in $jars; do case "$(basename $j)" in *$jn*) unzip -p "$j" "$f" 2>/dev/null && break;; esac; done | head -200
+            done
           } > probe.txt
           wc -l probe.txt
 
