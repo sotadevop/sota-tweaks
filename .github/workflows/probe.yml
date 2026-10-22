@@ -32,7 +32,7 @@ jobs:
           CLASSES=""; FIND=""; BYTECODE=""; METHODS=""; RESOURCES=""; CALLERS=""
           source .github/probe-request.env
           jars=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null \
-            | grep -E 'minecraft|fabric' | grep -vE 'sources|javadoc' | sort -u)
+            | grep -E 'minecraft|fabric|lambdynamiclights' | grep -vE 'sources|javadoc' | sort -u)
           mc=""
           for j in $jars; do
             if unzip -l "$j" 2>/dev/null | grep -q 'net/minecraft/client/Minecraft.class'; then mc="$j"; break; fi

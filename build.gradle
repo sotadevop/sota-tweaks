@@ -55,6 +55,10 @@ dependencies {
 	compileOnly("maven.modrinth:modmenu:${project.modmenu_version}") { transitive = false }
 	// Also present in dev runs, so the screenshot test can open Mod Menu's list.
 	localRuntime("maven.modrinth:modmenu:${project.modmenu_version}") { transitive = false }
+
+	// Optional: makes the light slot glow. Only compiled against; the integration is only loaded
+	// when LambDynamicLights is installed.
+	compileOnly("maven.modrinth:lambdynamiclights:${project.lambdynamiclights_version}") { transitive = false }
 }
 
 processResources {
