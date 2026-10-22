@@ -63,6 +63,15 @@ jobs:
                    assets/sotatweaks/textures/gui/sprites/container/slot/headgear.png \
                    assets/sotatweaks/textures/gui/sprites/container/slot/elytra.png \
                    assets/sotatweaks/textures/gui/sprites/container/slot/totem.png \
+                   assets/sotatweaks/textures/gui/sprites/container/slot/light.png \
+                   data/sotatweaks/tags/item/light_slot.json \
+                   data/sotatweaks/tags/item/torch_key.json \
+                   io/github/sotadevop/sotatweaks/torchkey/TorchKey.class \
+                   io/github/sotadevop/sotatweaks/client/torchkey/TorchKeyClient.class \
+                   io/github/sotadevop/sotatweaks/client/chestsearch/ChestSearch.class \
+                   io/github/sotadevop/sotatweaks/client/mixin/chestsearch/AbstractContainerScreenMixin.class \
+                   io/github/sotadevop/sotatweaks/client/compat/LambDynLightsCompat.class \
+                   io/github/sotadevop/sotatweaks/client/equipment/LightAtHipLayer.class \
                    io/github/sotadevop/sotatweaks/mixin/keepinventory/PlayerMixin.class \
                    io/github/sotadevop/sotatweaks/mixin/keepinventory/ServerPlayerMixin.class \
                    io/github/sotadevop/sotatweaks/magicmirror/MagicMirrorItem.class \
@@ -78,6 +87,7 @@ jobs:
             grep -qx "$f" contents.txt || { echo "::error title=Jar check::missing $f"; exit 1; }
           done
           if grep -q '/test/' contents.txt; then echo "::error title=Jar check::test classes in jar"; exit 1; fi
+          if grep -q '^dev/' contents.txt; then echo "::error title=Jar check::LambDynamicLights classes in jar"; exit 1; fi
           echo "$(wc -l < contents.txt) entries, all required files present"
 
       - name: Upload jar

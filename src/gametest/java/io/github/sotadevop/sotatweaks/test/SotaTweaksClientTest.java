@@ -1,12 +1,19 @@
 package io.github.sotadevop.sotatweaks.test;
 
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
+import io.github.sotadevop.sotatweaks.client.chestsearch.ChestSearch;
+import io.github.sotadevop.sotatweaks.client.chestsearch.ChestSearchField;
+import io.github.sotadevop.sotatweaks.client.compat.LambDynLightsCompat;
 import io.github.sotadevop.sotatweaks.client.config.BetaMenuOptionsScreen;
+import io.github.sotadevop.sotatweaks.client.config.ChestSearchOptionsScreen;
+import io.github.sotadevop.sotatweaks.client.config.EquipmentSlotsOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.HungerOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.SotaTweaksScreen;
 import io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlot;
 import io.github.sotadevop.sotatweaks.magicmirror.MagicMirror;
+import io.github.sotadevop.sotatweaks.torchkey.TorchKey;
+import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -15,11 +22,13 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -37,6 +46,8 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.gamerules.GameRules;
 
 import java.io.IOException;
@@ -73,6 +84,9 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			keepInventory(context, server);
 			magicMirror(context, server);
 			equipmentSlots(context, server);
+			torchKey(context, server);
+			chestSearch(context, server);
+			lambDynamicLights(context);
 		}
 	}
 
@@ -100,6 +114,14 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.setScreen(() -> new HungerOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
 		context.waitTicks(5);
 		context.takeScreenshot("06-settings-hunger");
+
+		context.setScreen(() -> new EquipmentSlotsOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
+		context.waitTicks(5);
+		context.takeScreenshot("06b-settings-equipment-slots");
+
+		context.setScreen(() -> new ChestSearchOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
+		context.waitTicks(5);
+		context.takeScreenshot("06c-settings-chest-search");
 
 		// Beta Menu switched off: the vanilla title screen must come back.
 		context.runOnClient(mc -> SotaTweaksConfig.get().betaMenu.enabled = false);
@@ -201,6 +223,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		server.runCommand("give @a minecraft:elytra");
 		server.runCommand("give @a minecraft:turtle_helmet");
 		server.runCommand("give @a minecraft:totem_of_undying");
+		server.runCommand("give @a minecraft:torch");
 		context.waitTicks(25);
 		for (ExtraSlot slot : ExtraSlot.values()) {
 			check(server.computeOnServer(s -> slot.isUnlocked(player(s))), slot + " slot should unlock after picking up an item for it");
@@ -216,8 +239,11 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TURTLE_HELMET));
 			p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND);
 			ExtraSlot.TOTEM.set(p, new ItemStack(Items.TOTEM_OF_UNDYING));
+			ExtraSlot.LIGHT.set(p, new ItemStack(Items.LANTERN));
 		});
 		context.waitTicks(10);
+		check(server.computeOnServer(s -> ExtraSlot.LIGHT.fits(new ItemStack(Items.SOUL_LANTERN)) && ExtraSlot.LIGHT.fits(new ItemStack(Items.TORCH))
+				&& !ExtraSlot.LIGHT.fits(new ItemStack(Items.GLOWSTONE))), "the light slot should take torches and lanterns only");
 		check(server.computeOnServer(s -> ExtraSlot.ELYTRA.get(player(s)).is(Items.ELYTRA)), "right-click should put the elytra into the elytra slot");
 		check(server.computeOnServer(s -> ExtraSlot.HEADGEAR.get(player(s)).is(Items.TURTLE_HELMET)), "right-click should put the turtle shell into the headgear slot");
 		check(server.computeOnServer(s -> player(s).getItemBySlot(EquipmentSlot.CHEST).is(Items.DIAMOND_CHESTPLATE)), "the chestplate should stay on");
@@ -228,7 +254,16 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		context.waitTicks(10);
 		context.takeScreenshot("13-inventory-equipment-slots");
+		// Four slots don't fit above the offhand, so they form the row above the armor.
+		checkLayout(context, false);
+		context.setScreen(() -> null);
+		SotaTweaksConfig.get().equipmentSlots.light = false;
+		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		context.waitTicks(10);
+		context.takeScreenshot("13b-inventory-three-slots");
 		checkLayout(context, true);
+		context.setScreen(() -> null);
+		SotaTweaksConfig.get().equipmentSlots.light = true;
 		server.runCommand("gamemode creative @a");
 		context.waitTicks(10);
 		openCreativeInventoryTabNextTime();
@@ -281,6 +316,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			ServerPlayer p = player(s);
 			ExtraSlot.HEADGEAR.set(p, new ItemStack(Items.CARVED_PUMPKIN));
 			ExtraSlot.TOTEM.set(p, new ItemStack(Items.TOTEM_OF_UNDYING));
+			ExtraSlot.LIGHT.set(p, new ItemStack(Items.LANTERN));
 		});
 		SotaTweaksConfig.get().keepInventory.enabled = false;
 		try {
@@ -289,13 +325,13 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			int dropped = server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.ITEM,
 					item -> item.getItem().is(Items.ELYTRA) || item.getItem().is(Items.CARVED_PUMPKIN)
-							|| item.getItem().is(Items.TOTEM_OF_UNDYING)).size());
+							|| item.getItem().is(Items.TOTEM_OF_UNDYING) || item.getItem().is(Items.LANTERN)).size());
 			context.runOnClient(mc -> mc.player.respawn());
 			server.waitFor(s -> player(s).isAlive());
 			context.waitFor(mc -> mc.player != null && mc.player.isAlive());
 			context.setScreen(() -> null);
 			context.waitTicks(10);
-			check(dropped == 3, "the elytra, headgear and totem should drop on death, dropped: " + dropped);
+			check(dropped == 4, "the elytra, headgear, totem and lantern should drop on death, dropped: " + dropped);
 			for (ExtraSlot slot : ExtraSlot.values()) {
 				check(server.computeOnServer(s -> slot.get(player(s)).isEmpty()), slot + " slot should be empty after dying");
 			}
@@ -305,8 +341,96 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * Checks where the three slots are: a column above the offhand, top to bottom headgear, elytra,
-	 * totem (vanilla textures), or a row above the armor, left to right (the resource pack).
+	 * Torch Key: places a torch from the inventory where the player looks, and never the one in the
+	 * light slot, even when that is the last torch.
+	 */
+	private static void torchKey(ClientGameTestContext context, TestServerContext server) {
+		useMirror(server);
+		context.waitTicks(20);
+		BlockPos feet = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.getInventory().clearContent();
+			p.getInventory().setItem(20, new ItemStack(Items.TORCH));
+			ExtraSlot.LIGHT.set(p, new ItemStack(Items.TORCH));
+			BlockPos pos = p.blockPosition();
+			s.overworld().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+			s.overworld().setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
+			p.teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+			p.setXRot(90f); // looking straight down
+			return pos;
+		});
+		context.waitTicks(5);
+		boolean placed = server.computeOnServer(s -> TorchKey.place(player(s)));
+		context.waitTicks(5);
+		check(placed, "the torch key should place a torch");
+		check(server.computeOnServer(s -> s.overworld().getBlockState(feet).is(Blocks.TORCH)), "a torch should stand on the block below");
+		check(server.computeOnServer(s -> player(s).getInventory().countItem(Items.TORCH) == 0), "the inventory torch should be used");
+		check(server.computeOnServer(s -> ExtraSlot.LIGHT.get(player(s)).is(Items.TORCH)), "the light slot torch should stay");
+
+		server.runOnServer(s -> s.overworld().setBlockAndUpdate(feet, Blocks.AIR.defaultBlockState()));
+		boolean again = server.computeOnServer(s -> TorchKey.place(player(s)));
+		check(!again, "with only the light slot torch left, the torch key should place nothing");
+		check(server.computeOnServer(s -> ExtraSlot.LIGHT.get(player(s)).is(Items.TORCH)), "the light slot torch should still be there");
+		server.runOnServer(s -> player(s).setXRot(0f));
+	}
+
+	/** Chest Search: fills a chest, opens it, searches by name, by enchantment and inside a shulker box. */
+	private static void chestSearch(ClientGameTestContext context, TestServerContext server) {
+		BlockPos chest = server.computeOnServer(s -> player(s).blockPosition().offset(2, 0, 0));
+		server.runCommand("setblock " + chest.getX() + " " + chest.getY() + " " + chest.getZ() + " minecraft:chest{Items:["
+				+ "{Slot:0b,id:\"minecraft:diamond\",count:5},"
+				+ "{Slot:1b,id:\"minecraft:cobblestone\",count:64},"
+				+ "{Slot:2b,id:\"minecraft:enchanted_book\",count:1,components:{\"minecraft:stored_enchantments\":{\"minecraft:mending\":1}}},"
+				+ "{Slot:3b,id:\"minecraft:shulker_box\",count:1,components:{\"minecraft:container\":[{slot:0,item:{id:\"minecraft:diamond\",count:1}}]}},"
+				+ "{Slot:13b,id:\"minecraft:oak_log\",count:32}]}");
+		context.waitTicks(5);
+		server.runOnServer(s -> player(s).openMenu((ChestBlockEntity) s.overworld().getBlockEntity(chest)));
+		context.waitForScreen(ContainerScreen.class);
+		context.waitTicks(5);
+		check(context.computeOnClient(mc -> ((ChestSearchField) screen(mc)).sotatweaks$searchField() != null),
+				"the chest screen should have a search field");
+
+		context.runOnClient(mc -> ((ChestSearchField) screen(mc)).sotatweaks$searchField().setValue("diamond"));
+		context.waitTicks(3);
+		context.takeScreenshot("20-chest-search");
+		check(matchingSlots(context, "diamond") == 2, "\"diamond\" should match the diamonds and the shulker box with a diamond");
+		check(matchingSlots(context, "mending") == 1, "\"mending\" should match the enchanted book");
+		SotaTweaksConfig.get().chestSearch.searchInside = false;
+		check(matchingSlots(context, "diamond") == 1, "without searching inside, only the diamonds should match");
+		SotaTweaksConfig.get().chestSearch.searchInside = true;
+
+		context.runOnClient(mc -> ((ChestSearchField) screen(mc)).sotatweaks$searchField().setValue(""));
+		context.setScreen(() -> null);
+		context.waitTicks(5);
+	}
+
+	private static net.minecraft.client.gui.screens.Screen screen(Minecraft mc) {
+		return mc.screen();
+	}
+
+	/** Counts the open chest's slots that match a search. */
+	private static int matchingSlots(ClientGameTestContext context, String query) {
+		return context.computeOnClient(mc -> {
+			int count = 0;
+			for (Slot slot : ((ContainerScreen) screen(mc)).getMenu().slots) {
+				if (!(slot.container instanceof net.minecraft.world.entity.player.Inventory) && ChestSearch.matches(slot.getItem(), query, 0)) {
+					count++;
+				}
+			}
+			return count;
+		});
+	}
+
+	/** With LambDynamicLights in the dev run, the light slot integration must have been picked up. */
+	private static void lambDynamicLights(ClientGameTestContext context) {
+		if (FabricLoader.getInstance().isModLoaded("lambdynlights")) {
+			check(LambDynLightsCompat.initialized, "LambDynamicLights should call the light slot integration");
+		}
+	}
+
+	/**
+	 * Checks where the shown slots are, in body order: a column above the offhand, top to bottom
+	 * (vanilla textures, up to three slots), or a row above the armor, left to right.
 	 */
 	private static void checkLayout(ClientGameTestContext context, boolean column) {
 		String layout = context.computeOnClient(mc -> {
@@ -316,7 +440,15 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			}
 			return positions.toString().trim();
 		});
-		String expected = column ? "HEADGEAR@77,8 ELYTRA@77,26 TOTEM@77,44" : "HEADGEAR@8,-19 ELYTRA@26,-19 TOTEM@44,-19";
+		String expected = context.computeOnClient(mc -> {
+			List<Slot> shown = EquipmentSlotsClient.shownSlots(mc.player.inventoryMenu);
+			StringBuilder positions = new StringBuilder();
+			for (int i = 0; i < shown.size(); i++) {
+				positions.append(EquipmentSlotsClient.typeOf(shown.get(i))).append('@')
+						.append(column ? "77," + (62 - 18 * (shown.size() - i)) : (8 + 18 * i) + ",-19").append(' ');
+			}
+			return positions.toString().trim();
+		});
 		check(layout.equals(expected), "slot layout should be " + expected + ", was " + layout);
 	}
 
