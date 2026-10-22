@@ -19,7 +19,7 @@ public final class TorchKeyClient {
 	private static final KeyMapping.Category CATEGORY =
 			KeyMapping.Category.register(Identifier.fromNamespaceAndPath(SotaTweaks.MOD_ID, "sotatweaks"));
 	public static final KeyMapping PLACE_TORCH = new KeyMapping("key.sotatweaks.place_torch",
-			InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), CATEGORY);
+			InputConstants.UNKNOWN.getValue(), CATEGORY);
 
 	private TorchKeyClient() {
 	}
@@ -32,7 +32,7 @@ public final class TorchKeyClient {
 	private static void tick(Minecraft minecraft) {
 		// consumeClick counts presses, so holding the key places one torch, not one per tick.
 		while (PLACE_TORCH.consumeClick()) {
-			if (SotaTweaksConfig.get().torchKey.enabled && minecraft.player != null && minecraft.screen == null
+			if (SotaTweaksConfig.get().torchKey.enabled && minecraft.player != null
 					&& ClientPlayNetworking.canSend(PlaceTorchPayload.TYPE)) {
 				ClientPlayNetworking.send(new PlaceTorchPayload());
 			}

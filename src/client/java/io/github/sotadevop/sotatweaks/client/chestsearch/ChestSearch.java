@@ -97,7 +97,7 @@ public final class ChestSearch {
 		if (stack.isEmpty()) {
 			return false;
 		}
-		if (contains(stack.getHoverName(), query) || contains(stack.getItem().getName(), query)) {
+		if (contains(stack.getHoverName(), query) || contains(stack.getItem().getName(stack), query)) {
 			return true;
 		}
 		SotaTweaksConfig.ChestSearch config = SotaTweaksConfig.get().chestSearch;

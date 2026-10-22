@@ -1,5 +1,6 @@
 package io.github.sotadevop.sotatweaks.client.mixin.chestsearch;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.sotadevop.sotatweaks.client.chestsearch.ChestSearch;
 import io.github.sotadevop.sotatweaks.client.chestsearch.ChestSearchField;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -10,7 +11,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -73,7 +73,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Che
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
 	private void sotatweaks$typeInSearch(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
 		EditBox field = this.sotatweaks$search;
-		if (field != null && field.isFocused() && event.key() != GLFW.GLFW_KEY_ESCAPE) {
+		if (field != null && field.isFocused() && event.key() != InputConstants.KEY_ESCAPE) {
 			field.keyPressed(event);
 			cir.setReturnValue(true);
 		}
