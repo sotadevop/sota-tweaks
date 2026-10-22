@@ -55,10 +55,14 @@ jobs:
                    io/github/sotadevop/sotatweaks/SotaTweaks.class \
                    io/github/sotadevop/sotatweaks/mixin/durability/ItemStackMixin.class \
                    io/github/sotadevop/sotatweaks/mixin/hunger/FoodDataMixin.class \
-                   io/github/sotadevop/sotatweaks/mixin/elytraslot/InventoryMenuMixin.class \
-                   io/github/sotadevop/sotatweaks/mixin/elytraslot/LivingEntityMixin.class \
-                   io/github/sotadevop/sotatweaks/client/mixin/elytraslot/WingsLayerMixin.class \
+                   io/github/sotadevop/sotatweaks/mixin/equipment/InventoryMenuMixin.class \
+                   io/github/sotadevop/sotatweaks/mixin/equipment/LivingEntityMixin.class \
+                   io/github/sotadevop/sotatweaks/mixin/equipment/EndermanMixin.class \
+                   io/github/sotadevop/sotatweaks/client/mixin/equipment/WingsLayerMixin.class \
+                   io/github/sotadevop/sotatweaks/client/mixin/equipment/HudMixin.class \
+                   assets/sotatweaks/textures/gui/sprites/container/slot/headgear.png \
                    assets/sotatweaks/textures/gui/sprites/container/slot/elytra.png \
+                   assets/sotatweaks/textures/gui/sprites/container/slot/totem.png \
                    io/github/sotadevop/sotatweaks/mixin/keepinventory/PlayerMixin.class \
                    io/github/sotadevop/sotatweaks/mixin/keepinventory/ServerPlayerMixin.class \
                    io/github/sotadevop/sotatweaks/magicmirror/MagicMirrorItem.class \
@@ -118,7 +122,7 @@ jobs:
 
   # Runs the client game test (src/gametest): starts the real game on a virtual screen with Mod Menu
   # installed, takes screenshots of every changed screen, and checks keep inventory, the Magic
-  # Mirror and the elytra slot in a singleplayer world. Mixin problems and failed checks fail the run.
+  # Mirror and the equipment slots in a singleplayer world. Mixin problems and failed checks fail the run.
   # The screenshots are pushed to the orphan branch ci-screenshots, replacing the previous ones, so
   # they can be viewed on GitHub or fetched with git.
   screenshots:

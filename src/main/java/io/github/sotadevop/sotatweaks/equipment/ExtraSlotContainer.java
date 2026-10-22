@@ -1,4 +1,4 @@
-package io.github.sotadevop.sotatweaks.elytraslot;
+package io.github.sotadevop.sotatweaks.equipment;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
@@ -6,18 +6,24 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The one-item container behind the elytra slot in the inventory screen.
+ * The one-item container behind an extra slot in the inventory screen.
  *
- * <p>On the server it reads and writes the player's attachment ({@link ElytraSlot#ITEM}), which is
- * what gets saved and synced. On the client it is a plain one-slot container that the game fills
- * through its normal menu sync, because clients never write the attachment themselves.
+ * <p>On the server it reads and writes the player's attachment for that slot, which is what gets
+ * saved and synced. On the client it is a plain one-slot container that the game fills through
+ * its normal menu sync, because clients never write the attachments themselves.
  */
-public class ElytraSlotContainer extends SimpleContainer {
+public class ExtraSlotContainer extends SimpleContainer {
 	private final Player owner;
+	private final ExtraSlot slot;
 
-	public ElytraSlotContainer(Player owner) {
+	public ExtraSlotContainer(Player owner, ExtraSlot slot) {
 		super(1);
 		this.owner = owner;
+		this.slot = slot;
+	}
+
+	public ExtraSlot slot() {
+		return this.slot;
 	}
 
 	/** The server player, or null on the client (then the plain container is used). */
@@ -26,52 +32,52 @@ public class ElytraSlotContainer extends SimpleContainer {
 	}
 
 	@Override
-	public ItemStack getItem(int slot) {
+	public ItemStack getItem(int index) {
 		ServerPlayer player = this.server();
-		return player == null ? super.getItem(slot) : ElytraSlot.get(player);
+		return player == null ? super.getItem(index) : this.slot.get(player);
 	}
 
 	@Override
-	public void setItem(int slot, ItemStack stack) {
+	public void setItem(int index, ItemStack stack) {
 		ServerPlayer player = this.server();
 		if (player == null) {
-			super.setItem(slot, stack);
+			super.setItem(index, stack);
 		} else {
-			ElytraSlot.set(player, stack);
+			this.slot.set(player, stack);
 		}
 	}
 
 	@Override
-	public ItemStack removeItem(int slot, int amount) {
+	public ItemStack removeItem(int index, int amount) {
 		ServerPlayer player = this.server();
 		if (player == null) {
-			return super.removeItem(slot, amount);
+			return super.removeItem(index, amount);
 		}
-		ItemStack current = ElytraSlot.get(player);
+		ItemStack current = this.slot.get(player);
 		if (current.isEmpty() || amount <= 0) {
 			return ItemStack.EMPTY;
 		}
 		int taken = Math.min(amount, current.getCount());
 		ItemStack result = current.copyWithCount(taken);
-		ElytraSlot.set(player, current.copyWithCount(current.getCount() - taken));
+		this.slot.set(player, current.copyWithCount(current.getCount() - taken));
 		return result;
 	}
 
 	@Override
-	public ItemStack removeItemNoUpdate(int slot) {
+	public ItemStack removeItemNoUpdate(int index) {
 		ServerPlayer player = this.server();
 		if (player == null) {
-			return super.removeItemNoUpdate(slot);
+			return super.removeItemNoUpdate(index);
 		}
-		ItemStack current = ElytraSlot.get(player);
-		ElytraSlot.set(player, ItemStack.EMPTY);
+		ItemStack current = this.slot.get(player);
+		this.slot.set(player, ItemStack.EMPTY);
 		return current;
 	}
 
 	@Override
 	public boolean isEmpty() {
 		ServerPlayer player = this.server();
-		return player == null ? super.isEmpty() : ElytraSlot.get(player).isEmpty();
+		return player == null ? super.isEmpty() : this.slot.get(player).isEmpty();
 	}
 
 	@Override
@@ -80,7 +86,7 @@ public class ElytraSlotContainer extends SimpleContainer {
 		if (player == null) {
 			super.clearContent();
 		} else {
-			ElytraSlot.set(player, ItemStack.EMPTY);
+			this.slot.set(player, ItemStack.EMPTY);
 		}
 	}
 
@@ -90,7 +96,7 @@ public class ElytraSlotContainer extends SimpleContainer {
 		super.setChanged();
 		ServerPlayer player = this.server();
 		if (player != null) {
-			ElytraSlot.resync(player);
+			this.slot.resync(player);
 		}
 	}
 

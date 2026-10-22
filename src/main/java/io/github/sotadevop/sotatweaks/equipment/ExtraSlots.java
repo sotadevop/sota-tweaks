@@ -1,0 +1,56 @@
+package io.github.sotadevop.sotatweaks.equipment;
+
+import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.gamerules.GameRules;
+
+/** Equipment Slots: what applies to all extra slots at once. */
+public final class ExtraSlots {
+	private ExtraSlots() {
+	}
+
+	/** Called once at start-up; touching the enum registers the attachments. */
+	public static void register() {
+		ExtraSlot.values();
+	}
+
+	/**
+	 * The switched-on, empty slot an item would go into on right-click, or null. Works on both
+	 * sides: clients see the slots through the synced attachments.
+	 */
+	public static ExtraSlot freeSlotFor(Player player, ItemStack stack) {
+		for (ExtraSlot slot : ExtraSlot.values()) {
+			if (slot.enabled() && slot.fits(stack) && slot.get(player).isEmpty()) {
+				return slot;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Drops the slots' items when the player dies, unless items are kept (the keep_inventory game
+	 * rule or the Keep Inventory tweak). Curse of Vanishing destroys an item instead, like in the
+	 * normal inventory.
+	 */
+	public static void dropOnDeath(ServerPlayer player, ServerLevel level) {
+		boolean keep = level.getGameRules().get(GameRules.KEEP_INVENTORY) || SotaTweaksConfig.get().keepInventory.enabled;
+		if (keep) {
+			return;
+		}
+		for (ExtraSlot slot : ExtraSlot.values()) {
+			ItemStack stack = slot.get(player);
+			if (stack.isEmpty()) {
+				continue;
+			}
+			slot.set(player, ItemStack.EMPTY);
+			if (!EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
+				player.spawnAtLocation(level, stack);
+			}
+		}
+	}
+}

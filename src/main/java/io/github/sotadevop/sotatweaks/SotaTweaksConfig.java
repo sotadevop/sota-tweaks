@@ -25,8 +25,8 @@ import java.nio.file.Path;
  * part of No Durability.
  */
 public final class SotaTweaksConfig {
-	/** Layout version of the file; 2 since Hunger became its own tweak. */
-	private static final int CURRENT_VERSION = 2;
+	/** Layout version of the file; 2: Hunger became its own tweak; 3: Elytra Slot became Equipment Slots. */
+	private static final int CURRENT_VERSION = 3;
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path DIR = FabricLoader.getInstance().getConfigDir();
@@ -38,7 +38,7 @@ public final class SotaTweaksConfig {
 	public final BetaMenu betaMenu = new BetaMenu();
 	public final NoDurability noDurability = new NoDurability();
 	public final Hunger hunger = new Hunger();
-	public final ElytraSlot elytraSlot = new ElytraSlot();
+	public final EquipmentSlots equipmentSlots = new EquipmentSlots();
 	public final MagicMirror magicMirror = new MagicMirror();
 	public final KeepInventory keepInventory = new KeepInventory();
 
@@ -66,18 +66,25 @@ public final class SotaTweaksConfig {
 		}
 	}
 
-	/** An extra inventory slot for an elytra, so a chestplate and an elytra can be worn together. */
-	public static final class ElytraSlot {
+	/**
+	 * Extra slots for things worn only for their effect, so the armor slots stay free for armor:
+	 * headgear (turtle shell, carved pumpkin, mob heads), elytra and totem.
+	 */
+	public static final class EquipmentSlots {
+		/** Main switch for all three slots. */
 		public volatile boolean enabled = true;
-		/** Where the slot sits in the survival inventory (client only). */
+		public volatile boolean headgear = true;
+		public volatile boolean elytra = true;
+		public volatile boolean totem = true;
+		/** Where the slots sit in the survival inventory (client only). */
 		public volatile Position position = Position.AUTO;
 
 		public enum Position {
-			/** Next to the offhand if the inventory texture has room there, else above the armor. */
+			/** Above the offhand if the inventory texture has room there, else above the armor. */
 			AUTO,
-			/** Above the offhand slot, inside the inventory window. Looks native with vanilla textures. */
+			/** A column above the offhand slot, inside the inventory window. Native look with vanilla textures. */
 			NEXT_TO_OFFHAND,
-			/** Above the armor column, just outside the window. For resource packs that fill the other spot. */
+			/** A row above the armor column, just outside the window. For resource packs that fill the other spot. */
 			ABOVE_ARMOR
 		}
 	}
@@ -108,9 +115,9 @@ public final class SotaTweaksConfig {
 			SotaTweaksConfig loaded = GSON.fromJson(json, SotaTweaksConfig.class);
 			if (loaded != null) {
 				loaded.hunger.percent = Math.clamp(loaded.hunger.percent, 0, 100);
-				if (loaded.elytraSlot.position == null) {
+				if (loaded.equipmentSlots.position == null) {
 					// Gson sets unknown enum names to null, e.g. after a hand edit.
-					loaded.elytraSlot.position = ElytraSlot.Position.AUTO;
+					loaded.equipmentSlots.position = EquipmentSlots.Position.AUTO;
 				}
 				loaded.configVersion = CURRENT_VERSION;
 				instance = loaded;
@@ -135,16 +142,31 @@ public final class SotaTweaksConfig {
 	}
 
 	/**
-	 * Version 1 (Sota Tweaks 1.0) kept the hunger slider and a separate wear toggle inside
-	 * noDurability. Moves them to the new layout so nothing resets. Returns true if anything changed.
+	 * Moves settings from older layouts to the current one so nothing resets. Returns true if
+	 * anything changed.
+	 * <ul>
+	 * <li>Version 1 (Sota Tweaks 1.0) kept the hunger slider and a separate wear toggle inside
+	 * noDurability.</li>
+	 * <li>Version 2 (1.1) had a single elytraSlot section.</li>
+	 * </ul>
 	 */
 	private static boolean upgrade(JsonObject json) {
 		int version = json.has("configVersion") ? json.get("configVersion").getAsInt() : 1;
 		if (version >= CURRENT_VERSION) {
 			return false;
 		}
+		JsonObject elytraSlot = object(json, "elytraSlot");
+		if (elytraSlot != null) {
+			JsonObject slots = new JsonObject();
+			slots.addProperty("elytra", bool(elytraSlot, "enabled", true));
+			if (elytraSlot.has("position")) {
+				slots.add("position", elytraSlot.get("position"));
+			}
+			json.add("equipmentSlots", slots);
+			json.remove("elytraSlot");
+		}
 		JsonObject noDurability = object(json, "noDurability");
-		if (noDurability != null) {
+		if (version < 2 && noDurability != null) {
 			boolean enabled = bool(noDurability, "enabled", true);
 			boolean noWear = bool(noDurability, "noWear", true);
 			JsonObject hunger = new JsonObject();
@@ -156,7 +178,7 @@ public final class SotaTweaksConfig {
 			noDurability.remove("noWear");
 			noDurability.remove("hungerPercent");
 		}
-		SotaTweaks.LOGGER.info("Upgraded {} to the current layout (Hunger is now its own tweak)", FILE);
+		SotaTweaks.LOGGER.info("Upgraded {} from layout version {} to {}", FILE, version, CURRENT_VERSION);
 		return true;
 	}
 

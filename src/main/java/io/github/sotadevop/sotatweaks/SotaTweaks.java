@@ -1,13 +1,13 @@
 package io.github.sotadevop.sotatweaks;
 
-import io.github.sotadevop.sotatweaks.elytraslot.ElytraSlot;
+import io.github.sotadevop.sotatweaks.equipment.ExtraSlots;
 import io.github.sotadevop.sotatweaks.magicmirror.MagicMirror;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Entry point on both sides. The gameplay tweaks (durability, hunger, elytra slot, keep inventory,
+ * Entry point on both sides. The gameplay tweaks (durability, hunger, equipment slots, keep inventory,
  * Magic Mirror) are applied by the server; in singleplayer that is the integrated server inside the
  * client.
  */
@@ -18,7 +18,7 @@ public class SotaTweaks implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		SotaTweaksConfig.load();
-		ElytraSlot.register();
+		ExtraSlots.register();
 		MagicMirror.register();
 		LOGGER.info("Sota Tweaks loaded");
 	}

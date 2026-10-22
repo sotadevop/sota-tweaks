@@ -1,4 +1,4 @@
-package io.github.sotadevop.sotatweaks.client.mixin.elytraslot;
+package io.github.sotadevop.sotatweaks.client.mixin.equipment;
 
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;

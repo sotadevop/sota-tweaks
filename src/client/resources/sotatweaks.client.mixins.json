@@ -6,14 +6,17 @@
 		"betamenu.LogoRendererMixin",
 		"betamenu.ScreenMixin",
 		"betamenu.TitleScreenMixin",
-		"elytraslot.AbstractRecipeBookScreenMixin",
-		"elytraslot.AbstractContainerScreenAccessor",
-		"elytraslot.AvatarRendererMixin",
-		"elytraslot.CapeLayerMixin",
-		"elytraslot.CreativeModeInventoryScreenMixin",
-		"elytraslot.InventoryScreenMixin",
-		"elytraslot.SlotAccessor",
-		"elytraslot.WingsLayerMixin"
+		"equipment.AbstractContainerScreenAccessor",
+		"equipment.AbstractRecipeBookScreenMixin",
+		"equipment.AvatarRendererMixin",
+		"equipment.CapeLayerMixin",
+		"equipment.CreativeModeInventoryScreenMixin",
+		"equipment.HudMixin",
+		"equipment.HumanoidMobRendererMixin",
+		"equipment.InventoryScreenMixin",
+		"equipment.LivingEntityRendererMixin",
+		"equipment.SlotAccessor",
+		"equipment.WingsLayerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

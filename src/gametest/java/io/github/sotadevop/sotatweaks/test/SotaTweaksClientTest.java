@@ -4,8 +4,8 @@ import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import io.github.sotadevop.sotatweaks.client.config.BetaMenuOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.HungerOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.SotaTweaksScreen;
-import io.github.sotadevop.sotatweaks.client.elytraslot.ElytraSlotClient;
-import io.github.sotadevop.sotatweaks.elytraslot.ElytraSlot;
+import io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient;
+import io.github.sotadevop.sotatweaks.equipment.ExtraSlot;
 import io.github.sotadevop.sotatweaks.magicmirror.MagicMirror;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -19,13 +19,20 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.Enderman;
+import net.minecraft.world.entity.monster.skeleton.Skeleton;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -35,6 +42,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -64,7 +72,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 
 			keepInventory(context, server);
 			magicMirror(context, server);
-			elytraSlot(context, server);
+			equipmentSlots(context, server);
 		}
 	}
 
@@ -167,46 +175,55 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * Right-clicks an elytra while wearing a chestplate, checks it lands in the elytra slot, glides
-	 * with both, checks wear and death drops, and takes screenshots of the inventory and the wings.
+	 * Equipment Slots: puts an elytra and a turtle shell in by right-click while wearing a helmet and
+	 * a chestplate, and a totem by command; checks the layout, screenshots the inventory, then
+	 * checks each slot's effect (gliding and wear, water breathing, mob head, pumpkin, totem) and
+	 * the death drops.
 	 */
-	private static void elytraSlot(ClientGameTestContext context, TestServerContext server) {
+	private static void equipmentSlots(ClientGameTestContext context, TestServerContext server) {
 		// The mirror test leaves the player high in the air; the mirror brings them safely to spawn.
 		useMirror(server);
 		context.waitTicks(20);
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
 			p.getInventory().clearContent();
+			p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
 			p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
 			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.ELYTRA));
 			p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND);
+			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TURTLE_HELMET));
+			p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND);
+			ExtraSlot.TOTEM.set(p, new ItemStack(Items.TOTEM_OF_UNDYING));
 		});
 		context.waitTicks(10);
-		check(server.computeOnServer(s -> ElytraSlot.get(player(s)).is(Items.ELYTRA)), "right-click should put the elytra into the elytra slot");
+		check(server.computeOnServer(s -> ExtraSlot.ELYTRA.get(player(s)).is(Items.ELYTRA)), "right-click should put the elytra into the elytra slot");
+		check(server.computeOnServer(s -> ExtraSlot.HEADGEAR.get(player(s)).is(Items.TURTLE_HELMET)), "right-click should put the turtle shell into the headgear slot");
 		check(server.computeOnServer(s -> player(s).getItemBySlot(EquipmentSlot.CHEST).is(Items.DIAMOND_CHESTPLATE)), "the chestplate should stay on");
-		check(server.computeOnServer(s -> player(s).getMainHandItem().isEmpty()), "the elytra should leave the hand");
-		check(context.computeOnClient(mc -> ElytraSlot.get(mc.player).is(Items.ELYTRA)), "the client should receive the elytra slot");
+		check(server.computeOnServer(s -> player(s).getItemBySlot(EquipmentSlot.HEAD).is(Items.DIAMOND_HELMET)), "the helmet should stay on");
+		check(server.computeOnServer(s -> player(s).getMainHandItem().isEmpty()), "the items should leave the hand");
+		check(context.computeOnClient(mc -> ExtraSlot.ELYTRA.get(mc.player).is(Items.ELYTRA)), "the client should receive the elytra slot");
 
 		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		context.waitTicks(10);
-		context.takeScreenshot("13-inventory-elytra-slot");
+		context.takeScreenshot("13-inventory-equipment-slots");
+		checkLayout(context, true);
 		server.runCommand("gamemode creative @a");
 		context.waitTicks(10);
 		openCreativeInventoryTabNextTime();
 		context.setScreen(() -> new CreativeModeInventoryScreen(Minecraft.getInstance().player,
 				Minecraft.getInstance().player.connection.enabledFeatures(), true));
 		context.waitTicks(10);
-		context.takeScreenshot("14-creative-elytra-slot");
+		context.takeScreenshot("14-creative-equipment-slots");
 		context.setScreen(() -> null);
 		server.runCommand("gamemode survival @a");
-		int slotY = context.computeOnClient(mc -> mc.player.inventoryMenu.slots.getLast().y);
-		check(slotY == ElytraSlotClient.NEXT_TO_OFFHAND_Y, "with vanilla textures the slot should sit above the offhand, y: " + slotY);
 
 		withResourcePack(context, server);
 
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 		context.waitTicks(10);
-		context.takeScreenshot("15-chestplate-and-wings");
+		context.takeScreenshot("15-headgear-and-wings");
+		check(server.computeOnServer(s -> player(s).hasEffect(MobEffects.WATER_BREATHING)),
+				"the turtle shell in the headgear slot should give water breathing");
 
 		server.runCommand("tp @a 0 220 0");
 		context.waitTicks(8);
@@ -223,7 +240,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			context.waitTicks(3);
 			server.runOnServer(s -> player(s).tryToStartFallFlying());
 			context.waitTicks(70);
-			int elytraDamage = server.computeOnServer(s -> ElytraSlot.get(player(s)).getDamageValue());
+			int elytraDamage = server.computeOnServer(s -> ExtraSlot.ELYTRA.get(player(s)).getDamageValue());
 			int chestDamage = server.computeOnServer(s -> player(s).getItemBySlot(EquipmentSlot.CHEST).getDamageValue());
 			check(elytraDamage > 0, "gliding should wear the elytra in the slot, damage: " + elytraDamage);
 			check(chestDamage == 0, "gliding should not wear the chestplate, damage: " + chestDamage);
@@ -231,25 +248,108 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			SotaTweaksConfig.get().noDurability.enabled = true;
 		}
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+		useMirror(server);
+		context.waitTicks(20);
 
-		// Without keep inventory, the elytra drops on death like everything else.
-		server.runCommand("tp @a 0 120 0");
+		headgearEffects(context, server);
+		totemSlot(context, server);
+
+		// Without keep inventory, the slots' items drop on death like everything else.
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ExtraSlot.HEADGEAR.set(p, new ItemStack(Items.CARVED_PUMPKIN));
+			ExtraSlot.TOTEM.set(p, new ItemStack(Items.TOTEM_OF_UNDYING));
+		});
 		SotaTweaksConfig.get().keepInventory.enabled = false;
 		try {
 			server.runCommand("kill @a");
 			context.waitFor(mc -> mc.player != null && mc.player.isDeadOrDying());
 			context.waitTicks(10);
-			int dropped = server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.ITEM, item -> item.getItem().is(Items.ELYTRA)).size());
+			int dropped = server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.ITEM,
+					item -> item.getItem().is(Items.ELYTRA) || item.getItem().is(Items.CARVED_PUMPKIN)
+							|| item.getItem().is(Items.TOTEM_OF_UNDYING)).size());
 			context.runOnClient(mc -> mc.player.respawn());
 			server.waitFor(s -> player(s).isAlive());
 			context.waitFor(mc -> mc.player != null && mc.player.isAlive());
 			context.setScreen(() -> null);
 			context.waitTicks(10);
-			check(dropped == 1, "the elytra should drop on death, dropped: " + dropped);
-			check(server.computeOnServer(s -> ElytraSlot.get(player(s)).isEmpty()), "the elytra slot should be empty after dying");
+			check(dropped == 3, "the elytra, headgear and totem should drop on death, dropped: " + dropped);
+			for (ExtraSlot slot : ExtraSlot.values()) {
+				check(server.computeOnServer(s -> slot.get(player(s)).isEmpty()), slot + " slot should be empty after dying");
+			}
 		} finally {
 			SotaTweaksConfig.get().keepInventory.enabled = true;
 		}
+	}
+
+	/**
+	 * Checks where the three slots are: a column above the offhand, top to bottom headgear, elytra,
+	 * totem (vanilla textures), or a row above the armor, left to right (the resource pack).
+	 */
+	private static void checkLayout(ClientGameTestContext context, boolean column) {
+		String layout = context.computeOnClient(mc -> {
+			StringBuilder positions = new StringBuilder();
+			for (Slot slot : EquipmentSlotsClient.shownSlots(mc.player.inventoryMenu)) {
+				positions.append(EquipmentSlotsClient.typeOf(slot)).append('@').append(slot.x).append(',').append(slot.y).append(' ');
+			}
+			return positions.toString().trim();
+		});
+		String expected = column ? "HEADGEAR@77,8 ELYTRA@77,26 TOTEM@77,44" : "HEADGEAR@8,-19 ELYTRA@26,-19 TOTEM@44,-19";
+		check(layout.equals(expected), "slot layout should be " + expected + ", was " + layout);
+	}
+
+	/** Mob head: skeletons see you at half the distance. Carved pumpkin: Endermen ignore your gaze. */
+	private static void headgearEffects(ClientGameTestContext context, TestServerContext server) {
+		double[] visibility = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			Skeleton skeleton = EntityTypes.SKELETON.create(s.overworld(), EntitySpawnReason.COMMAND);
+			skeleton.setPos(p.getX() + 3, p.getY(), p.getZ());
+			ExtraSlot.HEADGEAR.set(p, ItemStack.EMPTY);
+			double without = p.getVisibilityPercent(s.overworld(), skeleton);
+			ExtraSlot.HEADGEAR.set(p, new ItemStack(Items.SKELETON_SKULL));
+			double with = p.getVisibilityPercent(s.overworld(), skeleton);
+			return new double[] {without, with};
+		});
+		check(Math.abs(visibility[1] - visibility[0] * 0.5) < 1e-6,
+				"a skeleton skull in the headgear slot should halve skeleton visibility: " + visibility[0] + " -> " + visibility[1]);
+
+		boolean[] stared = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			Enderman enderman = EntityTypes.ENDERMAN.create(s.overworld(), EntitySpawnReason.COMMAND);
+			enderman.setPos(p.getX() + 4, p.getY(), p.getZ());
+			p.lookAt(EntityAnchorArgument.Anchor.EYES, enderman.getEyePosition());
+			try {
+				Method staredBy = Enderman.class.getDeclaredMethod("isBeingStaredBy", Player.class);
+				staredBy.setAccessible(true);
+				ExtraSlot.HEADGEAR.set(p, ItemStack.EMPTY);
+				boolean without = (boolean) staredBy.invoke(enderman, p);
+				ExtraSlot.HEADGEAR.set(p, new ItemStack(Items.CARVED_PUMPKIN));
+				boolean with = (boolean) staredBy.invoke(enderman, p);
+				return new boolean[] {without, with};
+			} catch (ReflectiveOperationException e) {
+				throw new IllegalStateException(e);
+			}
+		});
+		check(stared[0], "without a pumpkin, looking at the Enderman should count as staring");
+		check(!stared[1], "with a pumpkin in the headgear slot, the Enderman should not notice the stare");
+		context.waitTicks(10);
+		context.takeScreenshot("19-pumpkin-overlay");
+	}
+
+	/** A totem in the slot saves you, and is used before one held in the hand. */
+	private static void totemSlot(ClientGameTestContext context, TestServerContext server) {
+		boolean[] result = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			ExtraSlot.TOTEM.set(p, new ItemStack(Items.TOTEM_OF_UNDYING));
+			p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
+			p.hurtServer(s.overworld(), s.overworld().damageSources().generic(), 1000f);
+			return new boolean[] {p.isAlive(), ExtraSlot.TOTEM.get(p).isEmpty(), p.getOffhandItem().is(Items.TOTEM_OF_UNDYING)};
+		});
+		context.waitTicks(20);
+		check(result[0], "the totem slot should save the player");
+		check(result[1], "the totem in the slot should be used up");
+		check(result[2], "the totem held in the offhand should stay (the slot goes first)");
+		server.runOnServer(s -> player(s).setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY));
 	}
 
 	/**
@@ -284,6 +384,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		context.waitTicks(10);
 		context.takeScreenshot("17-inventory-resource-pack");
+		context.setScreen(() -> null);
 		server.runCommand("gamemode creative @a");
 		context.waitTicks(10);
 		openCreativeInventoryTabNextTime();
@@ -293,8 +394,9 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.takeScreenshot("18-creative-resource-pack");
 		context.setScreen(() -> null);
 		server.runCommand("gamemode survival @a");
-		int slotY = context.computeOnClient(mc -> mc.player.inventoryMenu.slots.getLast().y);
-		check(slotY == ElytraSlotClient.ABOVE_ARMOR_Y, "with the resource pack, Auto should place the slot above the armor, y: " + slotY);
+		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		context.waitTicks(5);
+		checkLayout(context, false);
 		context.setScreen(() -> null);
 
 		AtomicReference<CompletableFuture<Void>> back = new AtomicReference<>();
@@ -306,8 +408,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			back.set(mc.reloadResourcePacks());
 		});
 		context.waitFor(mc -> back.get().isDone(), 2400);
-		context.waitTicks(100);
-		context.waitTicks(20);
+		context.waitTicks(120);
 	}
 
 	/**

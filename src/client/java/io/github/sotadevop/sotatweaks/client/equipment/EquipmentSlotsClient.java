@@ -1,0 +1,242 @@
+package io.github.sotadevop.sotatweaks.client.equipment;
+
+import com.mojang.blaze3d.platform.NativeImage;
+import io.github.sotadevop.sotatweaks.SotaTweaks;
+import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
+import io.github.sotadevop.sotatweaks.SotaTweaksConfig.EquipmentSlots.Position;
+import io.github.sotadevop.sotatweaks.client.mixin.equipment.SlotAccessor;
+import io.github.sotadevop.sotatweaks.equipment.ExtraSlot;
+import io.github.sotadevop.sotatweaks.equipment.ExtraSlotContainer;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Equipment Slots, client side: rendering data, where the slots go, and how their frames are drawn.
+ *
+ * <p>Frames are never drawn with fixed colors. They are copied from the inventory texture that is
+ * active right now, so they look like vanilla without a resource pack and take on a pack's style
+ * with one (Recolourful Containers, for example). Nothing checks for a specific pack or mod.
+ *
+ * <p>The shown slots are always sorted by body position: headgear, elytra, totem. In the column
+ * above the offhand that is top to bottom; in the rows above the armor and in creative, left to
+ * right. Switched-off empty slots are hidden and the others close up.
+ */
+public final class EquipmentSlotsClient {
+	/**
+	 * The elytra slot's item, copied into a player's render state each frame, so the wings layer can
+	 * draw it. Empty when nothing should be drawn.
+	 */
+	public static final RenderStateDataKey<ItemStack> WINGS = RenderStateDataKey.create(() -> "sotatweaks:elytra_slot_wings");
+
+	public static final Identifier INVENTORY_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/inventory.png");
+	public static final Identifier CREATIVE_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/creative_inventory/tab_inventory.png");
+	/** The game's plain slot frame. Vanilla ships it, and resource packs restyle it. */
+	private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
+
+	/** No tint: the texture is drawn as it is. */
+	private static final int WHITE = 0xFFFFFFFF;
+	/** GUI textures are laid out on a 256 x 256 grid; packs with bigger images scale it up. */
+	private static final int TEXTURE_GRID = 256;
+	private static final int SLOT = 18;
+
+	/** Vanilla's offhand slot: item at 77/62, frame from 76/61, 18 x 18. */
+	private static final int OFFHAND_X = 77;
+	private static final int OFFHAND_Y = 62;
+
+	/** Row above the armor column: first slot over the helmet, then to the right. */
+	private static final int ABOVE_ARMOR_X = 8;
+	public static final int ABOVE_ARMOR_Y = -19;
+
+	/** Creative tab: a row right of the armor slots, level with the offhand on the left. */
+	private static final int CREATIVE_X = 127;
+	private static final int CREATIVE_Y = 20;
+	private static final int CREATIVE_OFFHAND_FRAME_X = 34;
+	private static final int CREATIVE_OFFHAND_FRAME_Y = 19;
+
+	/**
+	 * The piece copied for each slot of the column: the offhand slot plus 4 pixels of whatever
+	 * surrounds it on the left, right and top (vanilla: plain background; Recolourful Containers:
+	 * the panel around the offhand), drawn 18, 36, 54 pixels higher so the surroundings continue
+	 * upward. Its last row is left out (in vanilla it would cover the player box's border); the
+	 * slot frames are copied separately, complete.
+	 */
+	private static final int PIECE_X = OFFHAND_X - 5;
+	private static final int PIECE_Y = OFFHAND_Y - 5;
+	private static final int PIECE_W = SLOT + 8;
+	private static final int PIECE_H = SLOT + 3;
+
+	/** Result of the texture check, cached until the selected resource packs change. */
+	private static String checkedPacks;
+	private static boolean roomAboveOffhand = true;
+
+	private EquipmentSlotsClient() {
+	}
+
+	/** The stack whose wings should be drawn on this player, or EMPTY. */
+	public static ItemStack wingsFor(Player player) {
+		return ExtraSlot.ELYTRA.getIfEnabled(player);
+	}
+
+	/** The headgear to draw on this player's head instead of the helmet, or EMPTY. */
+	public static ItemStack headgearFor(Player player) {
+		return ExtraSlot.HEADGEAR.getIfEnabled(player);
+	}
+
+	/** For renderers: the head item to draw, which is the headgear if a player has one. */
+	public static ItemStack headItemToDraw(LivingEntity entity, EquipmentSlot slot, ItemStack worn) {
+		if (slot == EquipmentSlot.HEAD && entity instanceof Player player) {
+			ItemStack headgear = headgearFor(player);
+			if (!headgear.isEmpty()) {
+				return headgear;
+			}
+		}
+		return worn;
+	}
+
+	/** Which extra slot a menu slot is, or null. Works for the slots and creative's wrappers. */
+	public static ExtraSlot typeOf(Slot slot) {
+		return slot.container instanceof ExtraSlotContainer container ? container.slot() : null;
+	}
+
+	/** The menu's shown extra slots, in body order. */
+	public static List<Slot> shownSlots(AbstractContainerMenu menu) {
+		List<Slot> shown = new ArrayList<>();
+		for (Slot slot : menu.slots) {
+			if (typeOf(slot) != null && slot.isActive()) {
+				shown.add(slot);
+			}
+		}
+		shown.sort(Comparator.comparingInt(slot -> typeOf(slot).ordinal()));
+		return shown;
+	}
+
+	/** The layout to use now: the setting, or for AUTO what the active inventory texture allows. */
+	public static Position layout() {
+		Position chosen = SotaTweaksConfig.get().equipmentSlots.position;
+		if (chosen != Position.AUTO) {
+			return chosen;
+		}
+		return roomAboveOffhand() ? Position.NEXT_TO_OFFHAND : Position.ABOVE_ARMOR;
+	}
+
+	/** Places the shown slots of the survival inventory for the current layout. */
+	public static void placeSurvival(AbstractContainerMenu menu) {
+		List<Slot> shown = shownSlots(menu);
+		boolean column = layout() == Position.NEXT_TO_OFFHAND;
+		for (int i = 0; i < shown.size(); i++) {
+			SlotAccessor slot = (SlotAccessor) shown.get(i);
+			if (column) {
+				slot.sotatweaks$setX(OFFHAND_X);
+				slot.sotatweaks$setY(OFFHAND_Y - SLOT * (shown.size() - i));
+			} else {
+				slot.sotatweaks$setX(ABOVE_ARMOR_X + SLOT * i);
+				slot.sotatweaks$setY(ABOVE_ARMOR_Y);
+			}
+		}
+	}
+
+	/** Places the shown slots in the creative inventory tab. */
+	public static void placeCreative(AbstractContainerMenu menu) {
+		List<Slot> shown = shownSlots(menu);
+		for (int i = 0; i < shown.size(); i++) {
+			((SlotAccessor) shown.get(i)).sotatweaks$setX(CREATIVE_X + SLOT * i);
+			((SlotAccessor) shown.get(i)).sotatweaks$setY(CREATIVE_Y);
+		}
+	}
+
+	/**
+	 * Whether the inventory texture is empty above the offhand slot, for all three slots: every
+	 * pixel of that area the same, fully opaque color. True for vanilla; false for packs that draw
+	 * something there (Recolourful Containers has its crafting table art and see-through gaps).
+	 */
+	private static boolean roomAboveOffhand() {
+		Minecraft minecraft = Minecraft.getInstance();
+		String packs = String.join(",", minecraft.getResourcePackRepository().getSelectedIds());
+		if (packs.equals(checkedPacks)) {
+			return roomAboveOffhand;
+		}
+		checkedPacks = packs;
+		roomAboveOffhand = true;
+		Optional<Resource> resource = minecraft.getResourceManager().getResource(INVENTORY_TEXTURE);
+		if (resource.isEmpty()) {
+			return true;
+		}
+		try (InputStream in = resource.get().open(); NativeImage image = NativeImage.read(in)) {
+			int scale = Math.max(1, image.getWidth() / TEXTURE_GRID);
+			int left = (OFFHAND_X - 1) * scale;
+			int top = (OFFHAND_Y - 1 - SLOT * ExtraSlot.values().length) * scale;
+			int bottom = (OFFHAND_Y - 1) * scale;
+			int first = image.getPixel(left, top);
+			boolean free = (first >>> 24) == 0xFF;
+			for (int y = top; free && y < bottom; y++) {
+				for (int x = left; x < left + SLOT * scale; x++) {
+					if (image.getPixel(x, y) != first) {
+						free = false;
+						break;
+					}
+				}
+			}
+			roomAboveOffhand = free;
+		} catch (Exception e) {
+			SotaTweaks.LOGGER.warn("Could not inspect {}, placing the extra slots above the offhand", INVENTORY_TEXTURE, e);
+		}
+		return roomAboveOffhand;
+	}
+
+	/** Draws the frames of the shown slots in the survival inventory, for their current positions. */
+	public static void drawSurvivalFrames(GuiGraphicsExtractor graphics, int left, int top, List<Slot> shown) {
+		if (shown.isEmpty()) {
+			return;
+		}
+		if (layout() == Position.NEXT_TO_OFFHAND) {
+			for (int k = 1; k <= shown.size(); k++) {
+				graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY_TEXTURE, left + PIECE_X, top + PIECE_Y - SLOT * k,
+						PIECE_X, PIECE_Y, PIECE_W, PIECE_H, TEXTURE_GRID, TEXTURE_GRID, WHITE);
+			}
+			for (Slot slot : shown) {
+				graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY_TEXTURE, left + slot.x - 1, top + slot.y - 1,
+						OFFHAND_X - 1, OFFHAND_Y - 1, SLOT, SLOT, TEXTURE_GRID, TEXTURE_GRID, WHITE);
+			}
+		} else {
+			for (Slot slot : shown) {
+				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, left + slot.x - 1, top + slot.y - 1, SLOT, SLOT);
+			}
+		}
+	}
+
+	/** Draws the frames in the creative inventory tab: copies of that tab's offhand frame. */
+	public static void drawCreativeFrames(GuiGraphicsExtractor graphics, int left, int top, List<Slot> shown) {
+		for (Slot slot : shown) {
+			graphics.blit(RenderPipelines.GUI_TEXTURED, CREATIVE_TEXTURE, left + slot.x - 1, top + slot.y - 1,
+					CREATIVE_OFFHAND_FRAME_X, CREATIVE_OFFHAND_FRAME_Y, SLOT, SLOT, TEXTURE_GRID, TEXTURE_GRID, WHITE);
+		}
+	}
+
+	/** Whether a mouse position is over one of the shown slots (relative to the window). */
+	public static boolean isOverShownSlot(List<Slot> shown, double x, double y) {
+		for (Slot slot : shown) {
+			double dx = x - slot.x;
+			double dy = y - slot.y;
+			if (dx >= -1 && dx < 17 && dy >= -1 && dy < 17) {
+				return true;
+			}
+		}
+		return false;
+	}
+}
