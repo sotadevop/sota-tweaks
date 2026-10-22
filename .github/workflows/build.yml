@@ -54,7 +54,11 @@ jobs:
           for f in fabric.mod.json sotatweaks.mixins.json sotatweaks.client.mixins.json \
                    io/github/sotadevop/sotatweaks/SotaTweaks.class \
                    io/github/sotadevop/sotatweaks/mixin/durability/ItemStackMixin.class \
-                   io/github/sotadevop/sotatweaks/mixin/durability/FoodDataMixin.class \
+                   io/github/sotadevop/sotatweaks/mixin/hunger/FoodDataMixin.class \
+                   io/github/sotadevop/sotatweaks/mixin/elytraslot/InventoryMenuMixin.class \
+                   io/github/sotadevop/sotatweaks/mixin/elytraslot/LivingEntityMixin.class \
+                   io/github/sotadevop/sotatweaks/client/mixin/elytraslot/WingsLayerMixin.class \
+                   assets/sotatweaks/textures/gui/sprites/container/slot/elytra.png \
                    io/github/sotadevop/sotatweaks/mixin/keepinventory/PlayerMixin.class \
                    io/github/sotadevop/sotatweaks/mixin/keepinventory/ServerPlayerMixin.class \
                    io/github/sotadevop/sotatweaks/magicmirror/MagicMirrorItem.class \
@@ -113,8 +117,8 @@ jobs:
           .github/scripts/annotate.sh report.txt 0 "Test"
 
   # Runs the client game test (src/gametest): starts the real game on a virtual screen with Mod Menu
-  # installed, takes screenshots of every changed screen, and checks keep inventory and the Magic
-  # Mirror in a singleplayer world. Mixin problems and failed checks fail the run.
+  # installed, takes screenshots of every changed screen, and checks keep inventory, the Magic
+  # Mirror and the elytra slot in a singleplayer world. Mixin problems and failed checks fail the run.
   # The screenshots are pushed to the orphan branch ci-screenshots, replacing the previous ones, so
   # they can be viewed on GitHub or fetched with git.
   screenshots:

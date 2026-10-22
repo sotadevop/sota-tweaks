@@ -1,4 +1,4 @@
-package io.github.sotadevop.sotatweaks.mixin.durability;
+package io.github.sotadevop.sotatweaks.mixin.hunger;
 
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import net.minecraft.world.food.FoodData;
@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * No Durability: slows down hunger.
+ * Hunger: slows down hunger.
  *
  * <p>Everything that makes you hungry (walking, sprinting, jumping, mining, fighting, healing,
  * the Hunger effect) adds "exhaustion" through {@code FoodData.addExhaustion}; every 4 points of
@@ -18,6 +18,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class FoodDataMixin {
 	@ModifyVariable(method = "addExhaustion", at = @At("HEAD"), argsOnly = true)
 	private float sotatweaks$scaleHunger(float exhaustion) {
-		return exhaustion * SotaTweaksConfig.get().noDurability.hungerMultiplier();
+		return exhaustion * SotaTweaksConfig.get().hunger.multiplier();
 	}
 }

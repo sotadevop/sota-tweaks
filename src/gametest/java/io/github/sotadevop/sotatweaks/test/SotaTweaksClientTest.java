@@ -2,20 +2,27 @@ package io.github.sotadevop.sotatweaks.test;
 
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import io.github.sotadevop.sotatweaks.client.config.BetaMenuOptionsScreen;
-import io.github.sotadevop.sotatweaks.client.config.NoDurabilityOptionsScreen;
+import io.github.sotadevop.sotatweaks.client.config.HungerOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.SotaTweaksScreen;
+import io.github.sotadevop.sotatweaks.elytraslot.ElytraSlot;
 import io.github.sotadevop.sotatweaks.magicmirror.MagicMirror;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -42,6 +49,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 
 			keepInventory(context, server);
 			magicMirror(context, server);
+			elytraSlot(context, server);
 		}
 	}
 
@@ -66,9 +74,9 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		context.takeScreenshot("05-settings-beta-menu");
 
-		context.setScreen(() -> new NoDurabilityOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
+		context.setScreen(() -> new HungerOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
 		context.waitTicks(5);
-		context.takeScreenshot("06-settings-no-durability");
+		context.takeScreenshot("06-settings-hunger");
 
 		// Beta Menu switched off: the vanilla title screen must come back.
 		context.runOnClient(mc -> SotaTweaksConfig.get().betaMenu.enabled = false);
@@ -140,6 +148,84 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 					"switched-off mirror should not teleport");
 		} finally {
 			SotaTweaksConfig.get().magicMirror.enabled = true;
+		}
+	}
+
+	/**
+	 * Right-clicks an elytra while wearing a chestplate, checks it lands in the elytra slot, glides
+	 * with both, checks wear and death drops, and takes screenshots of the inventory and the wings.
+	 */
+	private static void elytraSlot(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.getInventory().clearContent();
+			p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.ELYTRA));
+			p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND);
+		});
+		context.waitTicks(10);
+		check(server.computeOnServer(s -> ElytraSlot.get(player(s)).is(Items.ELYTRA)), "right-click should put the elytra into the elytra slot");
+		check(server.computeOnServer(s -> player(s).getItemBySlot(EquipmentSlot.CHEST).is(Items.DIAMOND_CHESTPLATE)), "the chestplate should stay on");
+		check(server.computeOnServer(s -> player(s).getMainHandItem().isEmpty()), "the elytra should leave the hand");
+		check(context.computeOnClient(mc -> ElytraSlot.get(mc.player).is(Items.ELYTRA)), "the client should receive the elytra slot");
+
+		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		context.waitTicks(10);
+		context.takeScreenshot("13-inventory-elytra-slot");
+		server.runCommand("gamemode creative @a");
+		context.waitTicks(10);
+		context.setScreen(() -> new CreativeModeInventoryScreen(Minecraft.getInstance().player,
+				Minecraft.getInstance().player.connection.enabledFeatures(), true));
+		context.waitTicks(10);
+		context.takeScreenshot("14-creative-elytra-slot");
+		context.setScreen(() -> null);
+		server.runCommand("gamemode survival @a");
+
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+		context.waitTicks(10);
+		context.takeScreenshot("15-chestplate-and-wings");
+
+		server.runCommand("tp @a 0 220 0");
+		context.waitTicks(8);
+		check(server.computeOnServer(s -> player(s).tryToStartFallFlying()), "should start gliding with a chestplate and the elytra slot");
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		context.waitTicks(10);
+		context.takeScreenshot("16-gliding");
+		check(server.computeOnServer(s -> player(s).isFallFlying()), "should still be gliding");
+
+		// With No Durability off, gliding wears the elytra in the slot, not the chestplate.
+		SotaTweaksConfig.get().noDurability.enabled = false;
+		try {
+			server.runCommand("tp @a 0 220 0");
+			context.waitTicks(3);
+			server.runOnServer(s -> player(s).tryToStartFallFlying());
+			context.waitTicks(70);
+			int elytraDamage = server.computeOnServer(s -> ElytraSlot.get(player(s)).getDamageValue());
+			int chestDamage = server.computeOnServer(s -> player(s).getItemBySlot(EquipmentSlot.CHEST).getDamageValue());
+			check(elytraDamage > 0, "gliding should wear the elytra in the slot, damage: " + elytraDamage);
+			check(chestDamage == 0, "gliding should not wear the chestplate, damage: " + chestDamage);
+		} finally {
+			SotaTweaksConfig.get().noDurability.enabled = true;
+		}
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+
+		// Without keep inventory, the elytra drops on death like everything else.
+		server.runCommand("tp @a 0 120 0");
+		SotaTweaksConfig.get().keepInventory.enabled = false;
+		try {
+			server.runCommand("kill @a");
+			context.waitFor(mc -> mc.player != null && mc.player.isDeadOrDying());
+			context.waitTicks(10);
+			int dropped = server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.ITEM, item -> item.getItem().is(Items.ELYTRA)).size());
+			context.runOnClient(mc -> mc.player.respawn());
+			server.waitFor(s -> player(s).isAlive());
+			context.waitFor(mc -> mc.player != null && mc.player.isAlive());
+			context.setScreen(() -> null);
+			context.waitTicks(10);
+			check(dropped == 1, "the elytra should drop on death, dropped: " + dropped);
+			check(server.computeOnServer(s -> ElytraSlot.get(player(s)).isEmpty()), "the elytra slot should be empty after dying");
+		} finally {
+			SotaTweaksConfig.get().keepInventory.enabled = true;
 		}
 	}
 

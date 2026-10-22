@@ -2,8 +2,8 @@ package io.github.sotadevop.sotatweaks;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -20,18 +20,25 @@ import java.nio.file.Path;
  * fields are volatile: a change in the screen is seen by the server on its next tick. On a dedicated
  * server, the server's own file applies. A missing or broken file falls back to the defaults.
  *
- * <p>On first start, the settings of the old separate mods (config/betamenu.json and
- * config/nodurability.json) are taken over once, so nothing resets after the merge.
+ * <p>Older files are upgraded when loaded: the settings of the old separate mods
+ * (config/betamenu.json, config/nodurability.json) and the 1.0 layout, where the hunger slider was
+ * part of No Durability.
  */
 public final class SotaTweaksConfig {
+	/** Layout version of the file; 2 since Hunger became its own tweak. */
+	private static final int CURRENT_VERSION = 2;
+
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path DIR = FabricLoader.getInstance().getConfigDir();
 	private static final Path FILE = DIR.resolve("sotatweaks.json");
 
 	private static SotaTweaksConfig instance = new SotaTweaksConfig();
 
+	public int configVersion = CURRENT_VERSION;
 	public final BetaMenu betaMenu = new BetaMenu();
 	public final NoDurability noDurability = new NoDurability();
+	public final Hunger hunger = new Hunger();
+	public final ElytraSlot elytraSlot = new ElytraSlot();
 	public final MagicMirror magicMirror = new MagicMirror();
 	public final KeepInventory keepInventory = new KeepInventory();
 
@@ -42,22 +49,26 @@ public final class SotaTweaksConfig {
 		public volatile boolean betaDirt = true;
 	}
 
-	/** Item wear and hunger. {@code enabled = false} restores vanilla for both. */
+	/** Items don't lose durability. */
 	public static final class NoDurability {
 		public volatile boolean enabled = true;
-		/** true: items don't lose durability. */
-		public volatile boolean noWear = true;
-		/** Hunger speed in percent of vanilla: 100 = vanilla, 25 = four times slower, 0 = never hungry. */
-		public volatile int hungerPercent = 100;
+	}
 
-		public boolean blocksWear() {
-			return enabled && noWear;
-		}
+	/** Slower hunger. {@code enabled = false} restores vanilla hunger whatever the slider says. */
+	public static final class Hunger {
+		public volatile boolean enabled = true;
+		/** Hunger speed in percent of vanilla: 100 = vanilla, 25 = four times slower, 0 = never hungry. */
+		public volatile int percent = 100;
 
 		/** Multiplier for exhaustion, 0.0 to 1.0; 1.0 while the tweak is off. */
-		public float hungerMultiplier() {
-			return enabled ? Math.clamp(hungerPercent, 0, 100) / 100f : 1f;
+		public float multiplier() {
+			return enabled ? Math.clamp(percent, 0, 100) / 100f : 1f;
 		}
+	}
+
+	/** An extra inventory slot for an elytra, so a chestplate and an elytra can be worn together. */
+	public static final class ElytraSlot {
+		public volatile boolean enabled = true;
 	}
 
 	/** The Magic Mirror item. Off: the item stays, but right-clicking it does nothing. */
@@ -76,17 +87,23 @@ public final class SotaTweaksConfig {
 
 	public static void load() {
 		if (!Files.exists(FILE)) {
-			migrateOldConfigs();
+			migrateOldMods();
 			save();
 			return;
 		}
 		try (Reader reader = Files.newBufferedReader(FILE)) {
-			SotaTweaksConfig loaded = GSON.fromJson(reader, SotaTweaksConfig.class);
+			JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+			boolean upgraded = upgrade(json);
+			SotaTweaksConfig loaded = GSON.fromJson(json, SotaTweaksConfig.class);
 			if (loaded != null) {
-				loaded.noDurability.hungerPercent = Math.clamp(loaded.noDurability.hungerPercent, 0, 100);
+				loaded.hunger.percent = Math.clamp(loaded.hunger.percent, 0, 100);
+				loaded.configVersion = CURRENT_VERSION;
 				instance = loaded;
 			}
-		} catch (IOException | JsonParseException e) {
+			if (upgraded) {
+				save();
+			}
+		} catch (IOException | RuntimeException e) {
 			SotaTweaks.LOGGER.warn("Could not read {}, using defaults", FILE, e);
 		}
 	}
@@ -102,24 +119,57 @@ public final class SotaTweaksConfig {
 		}
 	}
 
+	/**
+	 * Version 1 (Sota Tweaks 1.0) kept the hunger slider and a separate wear toggle inside
+	 * noDurability. Moves them to the new layout so nothing resets. Returns true if anything changed.
+	 */
+	private static boolean upgrade(JsonObject json) {
+		int version = json.has("configVersion") ? json.get("configVersion").getAsInt() : 1;
+		if (version >= CURRENT_VERSION) {
+			return false;
+		}
+		JsonObject noDurability = object(json, "noDurability");
+		if (noDurability != null) {
+			boolean enabled = bool(noDurability, "enabled", true);
+			boolean noWear = bool(noDurability, "noWear", true);
+			JsonObject hunger = new JsonObject();
+			// In 1.0 the hunger slider only applied while No Durability was switched on.
+			hunger.addProperty("enabled", enabled);
+			hunger.addProperty("percent", noDurability.has("hungerPercent") ? noDurability.get("hungerPercent").getAsInt() : 100);
+			json.add("hunger", hunger);
+			noDurability.addProperty("enabled", enabled && noWear);
+			noDurability.remove("noWear");
+			noDurability.remove("hungerPercent");
+		}
+		SotaTweaks.LOGGER.info("Upgraded {} to the current layout (Hunger is now its own tweak)", FILE);
+		return true;
+	}
+
 	/** Takes over the settings of the old Beta Menu and No Durability mods, if their files exist. */
-	private static void migrateOldConfigs() {
+	private static void migrateOldMods() {
 		JsonObject beta = readJson(DIR.resolve("betamenu.json"));
-		if (beta != null && beta.has("betaDirt")) {
-			instance.betaMenu.betaDirt = beta.get("betaDirt").getAsBoolean();
+		if (beta != null) {
+			instance.betaMenu.betaDirt = bool(beta, "betaDirt", true);
 		}
 		JsonObject durability = readJson(DIR.resolve("nodurability.json"));
 		if (durability != null) {
-			if (durability.has("noWear")) {
-				instance.noDurability.noWear = durability.get("noWear").getAsBoolean();
-			}
+			instance.noDurability.enabled = bool(durability, "noWear", true);
 			if (durability.has("hungerPercent")) {
-				instance.noDurability.hungerPercent = Math.clamp(durability.get("hungerPercent").getAsInt(), 0, 100);
+				instance.hunger.percent = Math.clamp(durability.get("hungerPercent").getAsInt(), 0, 100);
 			}
 		}
 		if (beta != null || durability != null) {
 			SotaTweaks.LOGGER.info("Took over settings from the old Beta Menu / No Durability config files");
 		}
+	}
+
+	private static JsonObject object(JsonObject json, String key) {
+		JsonElement element = json.get(key);
+		return element != null && element.isJsonObject() ? element.getAsJsonObject() : null;
+	}
+
+	private static boolean bool(JsonObject json, String key, boolean fallback) {
+		return json.has(key) ? json.get(key).getAsBoolean() : fallback;
 	}
 
 	private static JsonObject readJson(Path file) {

@@ -23,6 +23,6 @@ public abstract class ItemStackMixin {
 	 */
 	@ModifyReturnValue(method = "processDurabilityChange", at = @At("RETURN"))
 	private int sotatweaks$noWear(int damage) {
-		return SotaTweaksConfig.get().noDurability.blocksWear() ? Math.min(damage, 0) : damage;
+		return SotaTweaksConfig.get().noDurability.enabled ? Math.min(damage, 0) : damage;
 	}
 }

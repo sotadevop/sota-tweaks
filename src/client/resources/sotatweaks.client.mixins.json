@@ -5,7 +5,14 @@
 	"client": [
 		"betamenu.LogoRendererMixin",
 		"betamenu.ScreenMixin",
-		"betamenu.TitleScreenMixin"
+		"betamenu.TitleScreenMixin",
+		"elytraslot.AbstractContainerScreenAccessor",
+		"elytraslot.AvatarRendererMixin",
+		"elytraslot.CapeLayerMixin",
+		"elytraslot.CreativeModeInventoryScreenMixin",
+		"elytraslot.InventoryScreenMixin",
+		"elytraslot.SlotAccessor",
+		"elytraslot.WingsLayerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

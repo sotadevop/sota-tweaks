@@ -3,8 +3,14 @@
 	"package": "io.github.sotadevop.sotatweaks.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"durability.FoodDataMixin",
 		"durability.ItemStackMixin",
+		"elytraslot.AbstractContainerMenuInvoker",
+		"elytraslot.EquippableMixin",
+		"elytraslot.InventoryMenuMixin",
+		"elytraslot.LivingEntityMixin",
+		"elytraslot.PlayerMixin",
+		"elytraslot.ServerGamePacketListenerImplMixin",
+		"hunger.FoodDataMixin",
 		"keepinventory.PlayerMixin",
 		"keepinventory.ServerPlayerMixin"
 	],

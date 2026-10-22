@@ -15,14 +15,17 @@
 	"sotatweaks.betamenu.dirt.pack": "Resource pack dirt",
 
 	"sotatweaks.nodurability": "No Durability",
-	"sotatweaks.nodurability.description": "Items never wear out and hunger can be slowed down.",
-	"sotatweaks.nodurability.wear": "Item durability",
-	"sotatweaks.nodurability.wear.off": "Never wears out",
-	"sotatweaks.nodurability.wear.on": "Vanilla",
-	"sotatweaks.nodurability.hunger": "Hunger: %s",
-	"sotatweaks.nodurability.hunger.vanilla": "100% (Vanilla)",
-	"sotatweaks.nodurability.hunger.none": "Off (never hungry)",
-	"sotatweaks.nodurability.hunger.hint": "Left: eat less often. Right: vanilla.",
+	"sotatweaks.nodurability.description": "Items never wear out: tools, weapons, armor, elytra and everything else with a durability bar.",
+
+	"sotatweaks.hunger": "Hunger",
+	"sotatweaks.hunger.description": "The hunger bar drains more slowly, or not at all.",
+	"sotatweaks.hunger.slider": "Hunger: %s",
+	"sotatweaks.hunger.vanilla": "100% (Vanilla)",
+	"sotatweaks.hunger.none": "Off (never hungry)",
+	"sotatweaks.hunger.hint": "Left: eat less often. Right: vanilla.",
+
+	"sotatweaks.elytraslot": "Elytra Slot",
+	"sotatweaks.elytraslot.description": "An extra inventory slot for an elytra, so you can wear it together with a chestplate.",
 
 	"sotatweaks.magicmirror": "Magic Mirror",
 	"sotatweaks.magicmirror.description": "Right-click the mirror to teleport to your bed, or world spawn. Recipe: 8 glass around a diamond.",

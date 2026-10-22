@@ -23,8 +23,8 @@ import java.lang.reflect.Field;
 public class NoDurabilityTest {
 	private static void defaults() {
 		SotaTweaksConfig.get().noDurability.enabled = true;
-		SotaTweaksConfig.get().noDurability.noWear = true;
-		SotaTweaksConfig.get().noDurability.hungerPercent = 100;
+		SotaTweaksConfig.get().hunger.enabled = true;
+		SotaTweaksConfig.get().hunger.percent = 100;
 	}
 
 	private static Zombie zombieWith(GameTestHelper helper, EquipmentSlot slot, ItemStack stack) {
@@ -91,7 +91,7 @@ public class NoDurabilityTest {
 	public void toggleOffRestoresWear(GameTestHelper helper) {
 		try {
 			defaults();
-			SotaTweaksConfig.get().noDurability.noWear = false;
+			SotaTweaksConfig.get().noDurability.enabled = false;
 			ItemStack shovel = new ItemStack(Items.IRON_SHOVEL);
 			Zombie zombie = zombieWith(helper, EquipmentSlot.MAINHAND, shovel);
 
@@ -104,20 +104,33 @@ public class NoDurabilityTest {
 		helper.succeed();
 	}
 
-	/** The tweak's main switch turns both wear and hunger back to vanilla. */
+	/** Hunger's own switch restores vanilla hunger whatever the slider says, and doesn't touch wear. */
 	@GameTest
-	public void mainSwitchOffRestoresVanilla(GameTestHelper helper) {
+	public void hungerSwitchOffRestoresVanilla(GameTestHelper helper) {
 		try {
 			defaults();
-			SotaTweaksConfig.get().noDurability.hungerPercent = 0;
-			SotaTweaksConfig.get().noDurability.enabled = false;
+			SotaTweaksConfig.get().hunger.percent = 0;
+			SotaTweaksConfig.get().hunger.enabled = false;
+			helper.assertValueEqual(exhaustionAfter(4.0f), 4.0f, "exhaustion with the hunger tweak off");
+
 			ItemStack hoe = new ItemStack(Items.IRON_HOE);
 			Zombie zombie = zombieWith(helper, EquipmentSlot.MAINHAND, hoe);
-
 			hoe.hurtAndBreak(7, zombie, EquipmentSlot.MAINHAND);
+			helper.assertValueEqual(hoe.getDamageValue(), 0, "hoe damage: No Durability is still on");
+		} finally {
+			defaults();
+		}
+		helper.succeed();
+	}
 
-			helper.assertValueEqual(hoe.getDamageValue(), 7, "hoe damage with the tweak off");
-			helper.assertValueEqual(exhaustionAfter(4.0f), 4.0f, "exhaustion with the tweak off");
+	/** No Durability switched off doesn't change hunger anymore. */
+	@GameTest
+	public void durabilityOffKeepsHungerSetting(GameTestHelper helper) {
+		try {
+			defaults();
+			SotaTweaksConfig.get().noDurability.enabled = false;
+			SotaTweaksConfig.get().hunger.percent = 25;
+			helper.assertValueEqual(exhaustionAfter(4.0f), 1.0f, "exhaustion at 25% with No Durability off");
 		} finally {
 			defaults();
 		}
@@ -130,10 +143,10 @@ public class NoDurabilityTest {
 			defaults();
 			helper.assertValueEqual(exhaustionAfter(4.0f), 4.0f, "exhaustion at 100%");
 
-			SotaTweaksConfig.get().noDurability.hungerPercent = 25;
+			SotaTweaksConfig.get().hunger.percent = 25;
 			helper.assertValueEqual(exhaustionAfter(4.0f), 1.0f, "exhaustion at 25%");
 
-			SotaTweaksConfig.get().noDurability.hungerPercent = 0;
+			SotaTweaksConfig.get().hunger.percent = 0;
 			helper.assertValueEqual(exhaustionAfter(4.0f), 0.0f, "exhaustion at 0%");
 		} finally {
 			defaults();

@@ -37,12 +37,14 @@ public class SotaTweaksScreen extends Screen {
 	protected void init() {
 		SotaTweaksConfig config = SotaTweaksConfig.get();
 		int left = this.width / 2 - (TOGGLE_WIDTH + GAP + OPTIONS_WIDTH) / 2;
-		int y = this.height / 6;
+		int y = this.height / 6 - 8;
 
 		y = row(left, y, "sotatweaks.betamenu", () -> config.betaMenu.enabled, v -> config.betaMenu.enabled = v,
 				BetaMenuOptionsScreen::new);
-		y = row(left, y, "sotatweaks.nodurability", () -> config.noDurability.enabled, v -> config.noDurability.enabled = v,
-				NoDurabilityOptionsScreen::new);
+		y = row(left, y, "sotatweaks.nodurability", () -> config.noDurability.enabled, v -> config.noDurability.enabled = v, null);
+		y = row(left, y, "sotatweaks.hunger", () -> config.hunger.enabled, v -> config.hunger.enabled = v,
+				HungerOptionsScreen::new);
+		y = row(left, y, "sotatweaks.elytraslot", () -> config.elytraSlot.enabled, v -> config.elytraSlot.enabled = v, null);
 		y = row(left, y, "sotatweaks.magicmirror", () -> config.magicMirror.enabled, v -> config.magicMirror.enabled = v, null);
 		y = row(left, y, "sotatweaks.keepinventory", () -> config.keepInventory.enabled, v -> config.keepInventory.enabled = v, null);
 		this.rowsBottom = y;
