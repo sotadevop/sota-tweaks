@@ -144,6 +144,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Install virtual display
+        timeout-minutes: 10
         run: sudo apt-get update -q && sudo apt-get install -y -q xvfb mesa-vulkan-drivers libgl1-mesa-dri
 
       # Recolourful Containers GUI + HUD (DARK), the resource pack the mod is used with. Downloaded at
@@ -157,6 +158,7 @@ jobs:
             && echo "SOTA_TEST_PACK=$RUNNER_TEMP/test_pack.zip" >> "$GITHUB_ENV" || echo "No test pack"
 
       - name: Run the screenshot test
+        timeout-minutes: 30
         run: |
           set -o pipefail
           xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee test.log

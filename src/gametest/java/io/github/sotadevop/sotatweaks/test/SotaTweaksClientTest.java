@@ -189,6 +189,26 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			p.getInventory().clearContent();
 			p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
 			p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
+		});
+		context.waitTicks(20);
+		// The slots start locked; nothing has unlocked them yet.
+		for (ExtraSlot slot : ExtraSlot.values()) {
+			check(!server.computeOnServer(s -> slot.isUnlocked(player(s))), slot + " slot should start locked");
+		}
+		check(context.computeOnClient(mc -> EquipmentSlotsClient.shownSlots(mc.player.inventoryMenu).isEmpty()),
+				"locked slots should not show in the inventory");
+		// Picking up a fitting item unlocks a slot.
+		server.runCommand("give @a minecraft:elytra");
+		server.runCommand("give @a minecraft:turtle_helmet");
+		server.runCommand("give @a minecraft:totem_of_undying");
+		context.waitTicks(25);
+		for (ExtraSlot slot : ExtraSlot.values()) {
+			check(server.computeOnServer(s -> slot.isUnlocked(player(s))), slot + " slot should unlock after picking up an item for it");
+		}
+		check(context.computeOnClient(mc -> ExtraSlot.TOTEM.isUnlocked(mc.player)), "the client should learn that the slots are unlocked");
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.getInventory().clearContent();
 			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.ELYTRA));
 			p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND);
 			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TURTLE_HELMET));

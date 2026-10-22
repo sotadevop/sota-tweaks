@@ -5,7 +5,9 @@ import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
@@ -40,6 +42,11 @@ public enum ExtraSlot {
 	TOTEM("totem_slot", stack -> stack.has(DataComponents.DEATH_PROTECTION));
 
 	public final AttachmentType<ItemStack> attachment;
+	/**
+	 * Whether the player has unlocked this slot, by having an item for it once. Saved with the
+	 * player, kept on death, and synced only to that player (their inventory screen needs it).
+	 */
+	public final AttachmentType<Boolean> unlocked;
 	/** Gray outline shown while the slot is empty, like the armor slots' outlines. */
 	public final Identifier emptyIcon;
 	private final Predicate<ItemStack> fits;
@@ -50,6 +57,11 @@ public enum ExtraSlot {
 				.syncWith(ItemStack.OPTIONAL_STREAM_CODEC, AttachmentSyncPredicate.all())
 				.copyOnDeath()
 				.buildAndRegister(Identifier.fromNamespaceAndPath(SotaTweaks.MOD_ID, id));
+		this.unlocked = AttachmentRegistry.<Boolean>builder()
+				.persistent(Codec.BOOL)
+				.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly())
+				.copyOnDeath()
+				.buildAndRegister(Identifier.fromNamespaceAndPath(SotaTweaks.MOD_ID, id + "_unlocked"));
 		this.emptyIcon = Identifier.fromNamespaceAndPath(SotaTweaks.MOD_ID, "container/slot/" + name().toLowerCase(Locale.ROOT));
 		this.fits = fits;
 	}
@@ -65,6 +77,23 @@ public enum ExtraSlot {
 			case ELYTRA -> config.elytra;
 			case TOTEM -> config.totem;
 		};
+	}
+
+	/**
+	 * Whether the slot is shown and usable for this player: switched on and unlocked. A slot that
+	 * still holds something always shows, so the item can be taken out.
+	 */
+	public boolean available(Player player) {
+		return this.enabled() && this.isUnlocked(player);
+	}
+
+	public boolean isUnlocked(Player player) {
+		return Boolean.TRUE.equals(player.getAttached(this.unlocked)) || !this.get(player).isEmpty();
+	}
+
+	/** Unlocks the slot (server only). */
+	public void unlock(ServerPlayer player) {
+		player.setAttached(this.unlocked, true);
 	}
 
 	/** Whether the item belongs in this slot. */

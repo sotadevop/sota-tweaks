@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Equipment Slots: death drops, and the turtle shell's water breathing from the headgear slot. */
+/** Equipment Slots: unlocking, death drops, and the turtle shell's water breathing from the headgear slot. */
 @Mixin(Player.class)
 public abstract class PlayerMixin {
 	@Shadow
@@ -33,6 +33,14 @@ public abstract class PlayerMixin {
 	 * the water, so the timer refills whenever you surface. Same here for the headgear slot,
 	 * unless a turtle shell is already worn as a helmet (vanilla handles that one).
 	 */
+	/** Twice a second, unlocks the slots the player has found an item for. */
+	@Inject(method = "tick", at = @At("TAIL"))
+	private void sotatweaks$checkUnlocks(CallbackInfo ci) {
+		if ((Object) this instanceof ServerPlayer player && player.tickCount % 10 == 0) {
+			ExtraSlots.checkUnlocks(player);
+		}
+	}
+
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void sotatweaks$turtleShellHeadgear(CallbackInfo ci) {
 		Player player = (Player) (Object) this;

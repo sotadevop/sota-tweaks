@@ -1,13 +1,17 @@
 package io.github.sotadevop.sotatweaks.equipment;
 
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.gamerules.GameRules;
+
+import java.util.Locale;
 
 /** Equipment Slots: what applies to all extra slots at once. */
 public final class ExtraSlots {
@@ -25,11 +29,32 @@ public final class ExtraSlots {
 	 */
 	public static ExtraSlot freeSlotFor(Player player, ItemStack stack) {
 		for (ExtraSlot slot : ExtraSlot.values()) {
-			if (slot.enabled() && slot.fits(stack) && slot.get(player).isEmpty()) {
+			if (slot.available(player) && slot.fits(stack) && slot.get(player).isEmpty()) {
 				return slot;
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Unlocks every slot the player has an item for: anywhere in the inventory, worn, or held. Runs
+	 * on the server twice a second. A slot stays unlocked once unlocked, also after death.
+	 */
+	public static void checkUnlocks(ServerPlayer player) {
+		for (ExtraSlot slot : ExtraSlot.values()) {
+			if (Boolean.TRUE.equals(player.getAttached(slot.unlocked)) || !slot.enabled()) {
+				continue;
+			}
+			boolean found = !slot.get(player).isEmpty() || player.getInventory().contains(slot::fits);
+			for (EquipmentSlot worn : EquipmentSlot.values()) {
+				found |= slot.fits(player.getItemBySlot(worn));
+			}
+			if (found) {
+				slot.unlock(player);
+				player.sendOverlayMessage(Component.translatable("sotatweaks.equipmentslots.unlocked",
+						Component.translatable("sotatweaks.equipmentslots." + slot.name().toLowerCase(Locale.ROOT))));
+			}
+		}
 	}
 
 	/**
