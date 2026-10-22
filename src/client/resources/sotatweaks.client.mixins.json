@@ -6,6 +6,7 @@
 		"betamenu.LogoRendererMixin",
 		"betamenu.ScreenMixin",
 		"betamenu.TitleScreenMixin",
+		"chestsearch.AbstractContainerScreenMixin",
 		"equipment.AbstractContainerScreenAccessor",
 		"equipment.AbstractRecipeBookScreenMixin",
 		"equipment.AvatarRendererMixin",
@@ -14,6 +15,7 @@
 		"equipment.HudMixin",
 		"equipment.HumanoidMobRendererMixin",
 		"equipment.InventoryScreenMixin",
+		"equipment.LivingEntityRendererInvoker",
 		"equipment.LivingEntityRendererMixin",
 		"equipment.SlotAccessor",
 		"equipment.WingsLayerMixin"

@@ -27,15 +27,18 @@ public class EquipmentSlotsOptionsScreen extends OptionsScreen {
 		y = this.toggle(x, y, "headgear", config.headgear, value -> config.headgear = value);
 		y = this.toggle(x, y, "elytra", config.elytra, value -> config.elytra = value);
 		y = this.toggle(x, y, "totem", config.totem, value -> config.totem = value);
+		y = this.toggle(x, y, "light", config.light, value -> config.light = value);
 		this.addRenderableWidget(Button.builder(positionLabel(config.position), button -> {
 					Position[] all = Position.values();
 					config.position = all[(config.position.ordinal() + 1) % all.length];
 					button.setMessage(positionLabel(config.position));
 				})
 				.bounds(x, y, WIDGET_WIDTH, WIDGET_HEIGHT)
+				.tooltip(Tooltip.create(Component.translatable("sotatweaks.equipmentslots.position.hint2")))
 				.build());
-		this.hintY = y + ROW_HEIGHT + 6;
-		return y + 2 * ROW_HEIGHT;
+		// Kept compact so Done still fits on a 240 pixel high screen (GUI scale 2 at 480p).
+		this.hintY = y + WIDGET_HEIGHT + 4;
+		return y + WIDGET_HEIGHT + 16;
 	}
 
 	private int toggle(int x, int y, String slot, boolean value, Consumer<Boolean> set) {

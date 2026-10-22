@@ -1,0 +1,127 @@
+package io.github.sotadevop.sotatweaks.client.chestsearch;
+
+import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
+import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+
+import java.util.Locale;
+
+/**
+ * Chest Search: a search field in the title row of chest-like screens. Items in the container that
+ * don't match are dimmed; the player's own inventory below is left alone.
+ *
+ * <p>Purely client-side drawing: nothing is sent to the server, so it also works on servers
+ * without the mod, and it does not interfere with mods that handle clicks (Mouse Tweaks).
+ */
+public final class ChestSearch {
+	private static final int FIELD_WIDTH = 80;
+	private static final int MIN_FIELD_WIDTH = 50;
+	private static final int FIELD_HEIGHT = 11;
+	/** Black at 75%: dimmed slots still show what is in them. */
+	private static final int DIM = 0xC0000000;
+	/** Nested containers are searched this deep (a bundle in a shulker box, but no further). */
+	private static final int MAX_DEPTH = 2;
+
+	/** The last search text, for the "Remember search" option. Only kept while the game runs. */
+	private static String remembered = "";
+
+	private ChestSearch() {
+	}
+
+	/** Chests, trapped chests, barrels, the ender chest (all ContainerScreen) and shulker boxes. */
+	public static boolean appliesTo(Screen screen) {
+		return SotaTweaksConfig.get().chestSearch.enabled
+				&& (screen instanceof ContainerScreen || screen instanceof ShulkerBoxScreen);
+	}
+
+	/**
+	 * Creates the field in the right part of the title row, narrower if the title is long.
+	 *
+	 * @param left       the window's left edge on screen
+	 * @param top        the window's top edge on screen
+	 * @param titleRight where the title text ends, relative to the window
+	 */
+	public static EditBox createField(Font font, int left, int top, int imageWidth, int titleRight) {
+		int right = imageWidth - 7;
+		int width = Math.clamp(right - titleRight - 6, MIN_FIELD_WIDTH, FIELD_WIDTH);
+		EditBox field = new EditBox(font, left + right - width, top + 4, width, FIELD_HEIGHT,
+				Component.translatable("sotatweaks.chestsearch"));
+		field.setMaxLength(50);
+		field.setHint(Component.translatable("sotatweaks.chestsearch.hint"));
+		if (SotaTweaksConfig.get().chestSearch.remember) {
+			field.setValue(remembered);
+		}
+		field.setResponder(text -> remembered = text);
+		return field;
+	}
+
+	/** Dims the container's slots that don't match. Called with the pose already moved to the window. */
+	public static void dimNonMatching(GuiGraphicsExtractor graphics, AbstractContainerMenu menu, EditBox field) {
+		String query = field.getValue().trim().toLowerCase(Locale.ROOT);
+		if (query.isEmpty()) {
+			return;
+		}
+		// Items are drawn on their own layer; the next stratum is drawn on top of them.
+		graphics.nextStratum();
+		for (Slot slot : menu.slots) {
+			if (slot.container instanceof Inventory || !slot.isActive()) {
+				continue;
+			}
+			if (!matches(slot.getItem(), query, 0)) {
+				graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, DIM);
+			}
+		}
+	}
+
+	/**
+	 * Whether an item matches the lower-case query: its name (or custom name), optionally its
+	 * enchantments, and optionally what is stored inside it.
+	 */
+	public static boolean matches(ItemStack stack, String query, int depth) {
+		if (stack.isEmpty()) {
+			return false;
+		}
+		if (contains(stack.getHoverName(), query) || contains(stack.getItem().getName(), query)) {
+			return true;
+		}
+		SotaTweaksConfig.ChestSearch config = SotaTweaksConfig.get().chestSearch;
+		if (config.matchEnchantments) {
+			for (Object2IntMap.Entry<Holder<Enchantment>> entry : EnchantmentHelper.getEnchantmentsForCrafting(stack).entrySet()) {
+				if (contains(entry.getKey().value().description(), query)) {
+					return true;
+				}
+			}
+		}
+		if (config.searchInside && depth < MAX_DEPTH) {
+			ItemContainerContents container = stack.get(DataComponents.CONTAINER);
+			if (container != null && container.nonEmptyItemCopyStream().anyMatch(inner -> matches(inner, query, depth + 1))) {
+				return true;
+			}
+			BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
+			if (bundle != null && bundle.items().stream().anyMatch(inner -> matches(inner.create(), query, depth + 1))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean contains(Component text, String query) {
+		return text.getString().toLowerCase(Locale.ROOT).contains(query);
+	}
+}

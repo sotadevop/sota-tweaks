@@ -3,7 +3,7 @@
 	"id": "sotatweaks",
 	"version": "${version}",
 	"name": "Sota Tweaks",
-	"description": "Sota's tweaks in one mod: Beta 1.7.3 menus, no item durability with a hunger slider, the Magic Mirror home teleport and keep inventory. Each can be switched off in the settings.",
+	"description": "Sota's tweaks in one mod: Beta 1.7.3 menus, no item durability, a hunger slider, keep inventory, the Magic Mirror home teleport, extra equipment slots (headgear, elytra, totem, light), a torch key and a chest search. Each can be switched off in the settings.",
 	"authors": [
 		"sotadevop"
 	],
@@ -17,8 +17,14 @@
 		"main": [
 			"io.github.sotadevop.sotatweaks.SotaTweaks"
 		],
+		"client": [
+			"io.github.sotadevop.sotatweaks.client.SotaTweaksClient"
+		],
 		"modmenu": [
 			"io.github.sotadevop.sotatweaks.client.config.SotaTweaksModMenu"
+		],
+		"lambdynlights:initializer": [
+			"io.github.sotadevop.sotatweaks.client.compat.LambDynLightsCompat"
 		]
 	},
 	"mixins": [
@@ -35,7 +41,8 @@
 		"fabric-api": "*"
 	},
 	"suggests": {
-		"modmenu": "*"
+		"modmenu": "*",
+		"lambdynlights": "*"
 	},
 	"breaks": {
 		"betamenu": "*",

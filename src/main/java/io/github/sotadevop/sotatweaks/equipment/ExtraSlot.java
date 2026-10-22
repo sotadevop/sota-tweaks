@@ -7,6 +7,9 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,7 +42,16 @@ public enum ExtraSlot {
 	/** An elytra (or any chest glider), so it can be worn together with a chestplate. */
 	ELYTRA("elytra_slot", ExtraSlot::isChestGlider),
 	/** A totem of undying (anything with death protection), used before one held in a hand. */
-	TOTEM("totem_slot", stack -> stack.has(DataComponents.DEATH_PROTECTION));
+	TOTEM("totem_slot", stack -> stack.has(DataComponents.DEATH_PROTECTION)),
+	/**
+	 * One torch or lantern, carried at the hip (item tag sotatweaks:light_slot). It glows when
+	 * LambDynamicLights is installed. The Torch Key never takes it.
+	 */
+	LIGHT("light_slot", stack -> stack.is(ExtraSlot.LIGHT_SLOT_ITEMS));
+
+	/** What the light slot accepts; a tag, so data packs can add to it. */
+	public static final TagKey<Item> LIGHT_SLOT_ITEMS = TagKey.create(Registries.ITEM,
+			Identifier.fromNamespaceAndPath(SotaTweaks.MOD_ID, "light_slot"));
 
 	public final AttachmentType<ItemStack> attachment;
 	/**
@@ -76,6 +88,7 @@ public enum ExtraSlot {
 			case HEADGEAR -> config.headgear;
 			case ELYTRA -> config.elytra;
 			case TOTEM -> config.totem;
+			case LIGHT -> config.light;
 		};
 	}
 

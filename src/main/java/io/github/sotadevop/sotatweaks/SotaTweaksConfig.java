@@ -41,6 +41,8 @@ public final class SotaTweaksConfig {
 	public final EquipmentSlots equipmentSlots = new EquipmentSlots();
 	public final MagicMirror magicMirror = new MagicMirror();
 	public final KeepInventory keepInventory = new KeepInventory();
+	public final TorchKey torchKey = new TorchKey();
+	public final ChestSearch chestSearch = new ChestSearch();
 
 	/** Beta 1.7.3 look for the title screen, pause menu, options and world selection (client only). */
 	public static final class BetaMenu {
@@ -68,14 +70,15 @@ public final class SotaTweaksConfig {
 
 	/**
 	 * Extra slots for things worn only for their effect, so the armor slots stay free for armor:
-	 * headgear (turtle shell, carved pumpkin, mob heads), elytra and totem.
+	 * headgear (turtle shell, carved pumpkin, mob heads), elytra, totem and light (one torch or lantern).
 	 */
 	public static final class EquipmentSlots {
-		/** Main switch for all three slots. */
+		/** Main switch for all the slots. */
 		public volatile boolean enabled = true;
 		public volatile boolean headgear = true;
 		public volatile boolean elytra = true;
 		public volatile boolean totem = true;
+		public volatile boolean light = true;
 		/** Where the slots sit in the survival inventory (client only). */
 		public volatile Position position = Position.AUTO;
 
@@ -97,6 +100,25 @@ public final class SotaTweaksConfig {
 	/** Keep items and experience on death, in every world, without changing the world's game rule. */
 	public static final class KeepInventory {
 		public volatile boolean enabled = true;
+	}
+
+	/**
+	 * A key that places a torch from the inventory where you look, without switching items. Never
+	 * takes the torch of the light slot. The key itself is set in Controls (unbound at first).
+	 */
+	public static final class TorchKey {
+		public volatile boolean enabled = true;
+	}
+
+	/** A search field in chests, barrels, shulker boxes and the ender chest that highlights matching items (client only). */
+	public static final class ChestSearch {
+		public volatile boolean enabled = true;
+		/** Also match the names of an item's enchantments. */
+		public volatile boolean matchEnchantments = true;
+		/** Also match items stored inside shulker boxes and bundles. */
+		public volatile boolean searchInside = true;
+		/** Keep the search text when the next container is opened, until the game closes. */
+		public volatile boolean remember = false;
 	}
 
 	public static SotaTweaksConfig get() {

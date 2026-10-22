@@ -32,16 +32,35 @@
 	"sotatweaks.equipmentslots.elytra.description": "An elytra, worn together with your chestplate.",
 	"sotatweaks.equipmentslots.totem": "Totem slot",
 	"sotatweaks.equipmentslots.totem.description": "A totem of undying that saves you without holding it. Used before a held one.",
+	"sotatweaks.equipmentslots.light": "Light slot",
+	"sotatweaks.equipmentslots.light.description": "One torch or lantern, carried at your hip. It lights up the area around you if LambDynamicLights is installed.",
 	"sotatweaks.equipmentslots.unlocked": "%s unlocked",
 	"sotatweaks.equipmentslots.position": "Position: %s",
 	"sotatweaks.equipmentslots.position.auto": "Auto",
 	"sotatweaks.equipmentslots.position.next_to_offhand": "Above the offhand",
 	"sotatweaks.equipmentslots.position.above_armor": "Above the armor",
 	"sotatweaks.equipmentslots.position.hint": "Auto picks the offhand spot unless a resource pack fills it.",
+	"sotatweaks.equipmentslots.position.hint2": "Above the offhand fits 3 slots; with 4 they go above the armor.",
 
 	"sotatweaks.magicmirror": "Magic Mirror",
 	"sotatweaks.magicmirror.description": "Right-click the mirror to teleport to your bed, or world spawn. Recipe: 8 glass around a diamond.",
 
 	"sotatweaks.keepinventory": "Keep Inventory",
-	"sotatweaks.keepinventory.description": "Keep your items and experience when you die, in every world."
+	"sotatweaks.keepinventory.description": "Keep your items and experience when you die, in every world.",
+
+	"sotatweaks.torchkey": "Torch Key",
+	"sotatweaks.torchkey.description": "A key that places a torch from your inventory where you look, without switching items. Set the key in Controls. Never uses the torch in the light slot.",
+	"sotatweaks.torchkey.none": "No torches in your inventory",
+	"key.sotatweaks.place_torch": "Place Torch",
+	"key.category.sotatweaks.sotatweaks": "Sota Tweaks",
+
+	"sotatweaks.chestsearch": "Chest Search",
+	"sotatweaks.chestsearch.description": "A search field in chests, barrels, shulker boxes and the ender chest. Matching items are highlighted, the rest is dimmed.",
+	"sotatweaks.chestsearch.enchantments": "Match enchantments",
+	"sotatweaks.chestsearch.enchantments.description": "Also find items by their enchantments, for example \"mending\".",
+	"sotatweaks.chestsearch.inside": "Search inside containers",
+	"sotatweaks.chestsearch.inside.description": "Also find items stored in shulker boxes and bundles.",
+	"sotatweaks.chestsearch.remember": "Remember search",
+	"sotatweaks.chestsearch.remember.description": "Keep the search text for the next chest you open, until you clear it or quit the game.",
+	"sotatweaks.chestsearch.hint": "Search..."
 }

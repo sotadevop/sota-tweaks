@@ -14,19 +14,26 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * Main settings screen, opened from Mod Menu's "Configure" button: one row per tweak with an on/off
- * switch, plus an "Options..." button for the tweaks that have more settings. Hovering a switch shows
+ * Main settings screen, opened from Mod Menu's "Configure" button: one row per tweak, in two
+ * columns, with an on/off switch, plus an "Options..." button for the tweaks that have more settings. Hovering a switch shows
  * what the tweak does. Every change is saved at once and applies immediately.
  */
 public class SotaTweaksScreen extends Screen {
-	private static final int TOGGLE_WIDTH = 200;
-	private static final int OPTIONS_WIDTH = 100;
-	private static final int GAP = 8;
+	private static final int TOGGLE_WIDTH = 146;
+	private static final int OPTIONS_WIDTH = 54;
+	private static final int GAP = 4;
+	/** Two columns of rows, so all tweaks fit on a 427 x 240 screen (GUI scale 2 at 480p). */
+	private static final int COLUMN_GAP = 10;
+	private static final int ROWS_PER_COLUMN = 4;
+	private static final int COLUMN_WIDTH = TOGGLE_WIDTH + GAP + OPTIONS_WIDTH;
 	private static final int ROW_HEIGHT = 24;
 	private static final int BUTTON_HEIGHT = 20;
 
 	private final Screen parent;
 	private int rowsBottom;
+	private int left;
+	private int top;
+	private int rowIndex;
 
 	public SotaTweaksScreen(Screen parent) {
 		super(Component.translatable("sotatweaks.settings.title"));
@@ -36,18 +43,21 @@ public class SotaTweaksScreen extends Screen {
 	@Override
 	protected void init() {
 		SotaTweaksConfig config = SotaTweaksConfig.get();
-		int left = this.width / 2 - (TOGGLE_WIDTH + GAP + OPTIONS_WIDTH) / 2;
-		int y = this.height / 6 - 8;
+		this.rowIndex = 0;
+		this.left = this.width / 2 - COLUMN_WIDTH - COLUMN_GAP / 2;
+		this.top = this.height / 6;
 
-		y = row(left, y, "sotatweaks.betamenu", () -> config.betaMenu.enabled, v -> config.betaMenu.enabled = v,
-				BetaMenuOptionsScreen::new);
-		y = row(left, y, "sotatweaks.nodurability", () -> config.noDurability.enabled, v -> config.noDurability.enabled = v, null);
-		y = row(left, y, "sotatweaks.hunger", () -> config.hunger.enabled, v -> config.hunger.enabled = v,
-				HungerOptionsScreen::new);
-		y = row(left, y, "sotatweaks.equipmentslots", () -> config.equipmentSlots.enabled, v -> config.equipmentSlots.enabled = v,
+		row("sotatweaks.betamenu", () -> config.betaMenu.enabled, v -> config.betaMenu.enabled = v, BetaMenuOptionsScreen::new);
+		row("sotatweaks.nodurability", () -> config.noDurability.enabled, v -> config.noDurability.enabled = v, null);
+		row("sotatweaks.hunger", () -> config.hunger.enabled, v -> config.hunger.enabled = v, HungerOptionsScreen::new);
+		row("sotatweaks.keepinventory", () -> config.keepInventory.enabled, v -> config.keepInventory.enabled = v, null);
+		row("sotatweaks.equipmentslots", () -> config.equipmentSlots.enabled, v -> config.equipmentSlots.enabled = v,
 				EquipmentSlotsOptionsScreen::new);
-		y = row(left, y, "sotatweaks.magicmirror", () -> config.magicMirror.enabled, v -> config.magicMirror.enabled = v, null);
-		y = row(left, y, "sotatweaks.keepinventory", () -> config.keepInventory.enabled, v -> config.keepInventory.enabled = v, null);
+		row("sotatweaks.magicmirror", () -> config.magicMirror.enabled, v -> config.magicMirror.enabled = v, null);
+		row("sotatweaks.torchkey", () -> config.torchKey.enabled, v -> config.torchKey.enabled = v, null);
+		row("sotatweaks.chestsearch", () -> config.chestSearch.enabled, v -> config.chestSearch.enabled = v,
+				ChestSearchOptionsScreen::new);
+		int y = this.top + ROWS_PER_COLUMN * ROW_HEIGHT;
 		this.rowsBottom = y;
 
 		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
@@ -56,13 +66,16 @@ public class SotaTweaksScreen extends Screen {
 	}
 
 	/**
-	 * Adds one tweak's row and returns the y of the next row.
+	 * Adds one tweak's row in the next free place: down the left column, then the right one.
 	 *
 	 * @param key           translation key of the tweak; "{key}.description" is used as the tooltip
 	 * @param optionsScreen opens the tweak's own settings, or null if it has none
 	 */
-	private int row(int x, int y, String key, Supplier<Boolean> enabled, Consumer<Boolean> setEnabled,
+	private void row(String key, Supplier<Boolean> enabled, Consumer<Boolean> setEnabled,
 			Function<Screen, Screen> optionsScreen) {
+		int x = this.left + (this.rowIndex / ROWS_PER_COLUMN) * (COLUMN_WIDTH + COLUMN_GAP);
+		int y = this.top + (this.rowIndex % ROWS_PER_COLUMN) * ROW_HEIGHT;
+		this.rowIndex++;
 		Button options = null;
 		if (optionsScreen != null) {
 			options = Button.builder(Component.translatable("sotatweaks.settings.options"),
@@ -86,7 +99,6 @@ public class SotaTweaksScreen extends Screen {
 		if (options != null) {
 			this.addRenderableWidget(options);
 		}
-		return y + ROW_HEIGHT;
 	}
 
 	@Override

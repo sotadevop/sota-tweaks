@@ -59,6 +59,9 @@ public final class EquipmentSlotsClient {
 	private static final int OFFHAND_X = 77;
 	private static final int OFFHAND_Y = 62;
 
+	/** The column above the offhand has room for this many slots; with more, the row above the armor is used. */
+	public static final int COLUMN_MAX = 3;
+
 	/** Row above the armor column: first slot over the helmet, then to the right. */
 	private static final int ABOVE_ARMOR_X = 8;
 	public static final int ABOVE_ARMOR_Y = -19;
@@ -66,6 +69,7 @@ public final class EquipmentSlotsClient {
 	/** Creative tab: a row right of the armor slots, level with the offhand on the left. */
 	private static final int CREATIVE_X = 127;
 	private static final int CREATIVE_Y = 20;
+	private static final int CREATIVE_PER_ROW = 3;
 	private static final int CREATIVE_OFFHAND_FRAME_X = 34;
 	private static final int CREATIVE_OFFHAND_FRAME_Y = 19;
 
@@ -135,10 +139,18 @@ public final class EquipmentSlotsClient {
 		return roomAboveOffhand() ? Position.NEXT_TO_OFFHAND : Position.ABOVE_ARMOR;
 	}
 
+	/**
+	 * Whether the shown slots go in the column above the offhand: that layout is chosen and they
+	 * fit there. Otherwise they form the row above the armor.
+	 */
+	public static boolean useColumn(List<Slot> shown) {
+		return layout() == Position.NEXT_TO_OFFHAND && shown.size() <= COLUMN_MAX;
+	}
+
 	/** Places the shown slots of the survival inventory for the current layout. */
 	public static void placeSurvival(AbstractContainerMenu menu) {
 		List<Slot> shown = shownSlots(menu);
-		boolean column = layout() == Position.NEXT_TO_OFFHAND;
+		boolean column = useColumn(shown);
 		for (int i = 0; i < shown.size(); i++) {
 			SlotAccessor slot = (SlotAccessor) shown.get(i);
 			if (column) {
@@ -151,17 +163,22 @@ public final class EquipmentSlotsClient {
 		}
 	}
 
-	/** Places the shown slots in the creative inventory tab. */
+	/**
+	 * Places the shown slots in the creative inventory tab: rows of up to three, centered on the
+	 * offhand's height (the tab has room for three side by side).
+	 */
 	public static void placeCreative(AbstractContainerMenu menu) {
 		List<Slot> shown = shownSlots(menu);
+		int rows = (shown.size() + CREATIVE_PER_ROW - 1) / CREATIVE_PER_ROW;
+		int top = CREATIVE_Y - SLOT * (rows - 1) / 2;
 		for (int i = 0; i < shown.size(); i++) {
-			((SlotAccessor) shown.get(i)).sotatweaks$setX(CREATIVE_X + SLOT * i);
-			((SlotAccessor) shown.get(i)).sotatweaks$setY(CREATIVE_Y);
+			((SlotAccessor) shown.get(i)).sotatweaks$setX(CREATIVE_X + SLOT * (i % CREATIVE_PER_ROW));
+			((SlotAccessor) shown.get(i)).sotatweaks$setY(top + SLOT * (i / CREATIVE_PER_ROW));
 		}
 	}
 
 	/**
-	 * Whether the inventory texture is empty above the offhand slot, for all three slots: every
+	 * Whether the inventory texture is empty above the offhand slot, for the whole column: every
 	 * pixel of that area the same, fully opaque color. True for vanilla; false for packs that draw
 	 * something there (Recolourful Containers has its crafting table art and see-through gaps).
 	 */
@@ -180,7 +197,7 @@ public final class EquipmentSlotsClient {
 		try (InputStream in = resource.get().open(); NativeImage image = NativeImage.read(in)) {
 			int scale = Math.max(1, image.getWidth() / TEXTURE_GRID);
 			int left = (OFFHAND_X - 1) * scale;
-			int top = (OFFHAND_Y - 1 - SLOT * ExtraSlot.values().length) * scale;
+			int top = (OFFHAND_Y - 1 - SLOT * COLUMN_MAX) * scale;
 			int bottom = (OFFHAND_Y - 1) * scale;
 			int first = image.getPixel(left, top);
 			boolean free = (first >>> 24) == 0xFF;
@@ -204,7 +221,7 @@ public final class EquipmentSlotsClient {
 		if (shown.isEmpty()) {
 			return;
 		}
-		if (layout() == Position.NEXT_TO_OFFHAND) {
+		if (useColumn(shown)) {
 			for (int k = 1; k <= shown.size(); k++) {
 				graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY_TEXTURE, left + PIECE_X, top + PIECE_Y - SLOT * k,
 						PIECE_X, PIECE_Y, PIECE_W, PIECE_H, TEXTURE_GRID, TEXTURE_GRID, WHITE);

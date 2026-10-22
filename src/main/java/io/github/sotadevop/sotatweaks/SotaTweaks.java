@@ -2,6 +2,7 @@ package io.github.sotadevop.sotatweaks;
 
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlots;
 import io.github.sotadevop.sotatweaks.magicmirror.MagicMirror;
+import io.github.sotadevop.sotatweaks.torchkey.TorchKey;
 import net.fabricmc.api.ModInitializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +21,7 @@ public class SotaTweaks implements ModInitializer {
 		SotaTweaksConfig.load();
 		ExtraSlots.register();
 		MagicMirror.register();
+		TorchKey.register();
 		LOGGER.info("Sota Tweaks loaded");
 	}
 }
