@@ -1,3 +1,5 @@
+import javax.inject.Inject
+
 plugins {
 	// Since 26.1 Minecraft ships unobfuscated, so Loom no longer remaps names.
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
@@ -71,30 +73,41 @@ dependencies {
 }
 
 // LambDynamicLights jar -> META-INF/jars/lambdynamiclights-api-*.jar -> META-INF/jars/yumi-commons-*.jar
-tasks.register("unpackLambDynLightsApi") {
-	def mod = configurations.lambDynLights
-	def out = layout.buildDirectory.dir("lambdynlights-api")
-	inputs.files(mod)
-	outputs.dir(out)
-	doLast {
-		def dir = out.get().asFile
-		project.delete(dir)
-		dir.mkdirs()
-		project.copy {
-			from(project.zipTree(mod.singleFile)) { include "META-INF/jars/lambdynamiclights-api-*.jar" }
+// A task class with injected services, as the configuration cache doesn't allow using `project` at run time.
+abstract class UnpackLambDynLightsApi extends DefaultTask {
+	@InputFiles
+	abstract ConfigurableFileCollection getModJar()
+
+	@OutputDirectory
+	abstract DirectoryProperty getOutputDir()
+
+	@Inject
+	abstract FileSystemOperations getFiles()
+
+	@Inject
+	abstract ArchiveOperations getArchives()
+
+	@TaskAction
+	void unpack() {
+		File dir = outputDir.get().asFile
+		files.delete { delete dir }
+		unpackJars(modJar.singleFile, "lambdynamiclights-api-*.jar", dir)
+		dir.listFiles().findAll { it.name.startsWith("lambdynamiclights-api") }.each { unpackJars(it, "yumi-commons-*.jar", dir) }
+	}
+
+	private void unpackJars(File jar, String pattern, File dir) {
+		files.copy {
+			from(archives.zipTree(jar)) { include "META-INF/jars/" + pattern }
 			into dir
 			eachFile { it.path = it.name }
 			includeEmptyDirs = false
 		}
-		dir.listFiles().findAll { it.name.startsWith("lambdynamiclights-api") }.each { api ->
-			project.copy {
-				from(project.zipTree(api)) { include "META-INF/jars/yumi-commons-*.jar" }
-				into dir
-				eachFile { it.path = it.name }
-				includeEmptyDirs = false
-			}
-		}
 	}
+}
+
+tasks.register("unpackLambDynLightsApi", UnpackLambDynLightsApi) {
+	modJar.from(configurations.lambDynLights)
+	outputDir = layout.buildDirectory.dir("lambdynlights-api")
 }
 
 processResources {
