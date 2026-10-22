@@ -71,14 +71,14 @@ public final class EquipmentSlotsClient {
 
 	/**
 	 * The piece copied for each slot of the column: the offhand slot plus 4 pixels of whatever
-	 * surrounds it on the left, right and top (vanilla: plain background; Recolourful Containers:
-	 * the panel around the offhand), drawn 18, 36, 54 pixels higher so the surroundings continue
-	 * upward. Its last row is left out (in vanilla it would cover the player box's border); the
-	 * slot frames are copied separately, complete.
+	 * surrounds it on the right and top, drawn 18, 36, 54 pixels higher so the surroundings
+	 * continue upward. The left side is not copied: in vanilla it is the player box, and copies of
+	 * it would show as black marks above the box. Its last row is left out too (it would cover the
+	 * row just above the offhand); the slot frames are copied separately, complete.
 	 */
-	private static final int PIECE_X = OFFHAND_X - 5;
+	private static final int PIECE_X = OFFHAND_X - 1;
 	private static final int PIECE_Y = OFFHAND_Y - 5;
-	private static final int PIECE_W = SLOT + 8;
+	private static final int PIECE_W = SLOT + 4;
 	private static final int PIECE_H = SLOT + 3;
 
 	/** Result of the texture check, cached until the selected resource packs change. */
