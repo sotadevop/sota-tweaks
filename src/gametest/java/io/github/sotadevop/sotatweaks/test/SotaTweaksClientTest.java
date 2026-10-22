@@ -18,15 +18,19 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
+
+import java.lang.reflect.Field;
 
 /**
  * Starts the real game (CI: runClientGameTest), takes screenshots of every screen the mod changes,
@@ -156,6 +160,9 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 	 * with both, checks wear and death drops, and takes screenshots of the inventory and the wings.
 	 */
 	private static void elytraSlot(ClientGameTestContext context, TestServerContext server) {
+		// The mirror test leaves the player high in the air; the mirror brings them safely to spawn.
+		useMirror(server);
+		context.waitTicks(20);
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
 			p.getInventory().clearContent();
@@ -174,6 +181,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.takeScreenshot("13-inventory-elytra-slot");
 		server.runCommand("gamemode creative @a");
 		context.waitTicks(10);
+		openCreativeInventoryTabNextTime();
 		context.setScreen(() -> new CreativeModeInventoryScreen(Minecraft.getInstance().player,
 				Minecraft.getInstance().player.connection.enabledFeatures(), true));
 		context.waitTicks(10);
@@ -226,6 +234,20 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			check(server.computeOnServer(s -> ElytraSlot.get(player(s)).isEmpty()), "the elytra slot should be empty after dying");
 		} finally {
 			SotaTweaksConfig.get().keepInventory.enabled = true;
+		}
+	}
+
+	/**
+	 * The creative screen opens on the tab that was selected last (a private static field), which is
+	 * the first tab in a fresh game. Sets it to the survival inventory tab, where the elytra slot is.
+	 */
+	private static void openCreativeInventoryTabNextTime() {
+		try {
+			Field selected = CreativeModeInventoryScreen.class.getDeclaredField("selectedTab");
+			selected.setAccessible(true);
+			selected.set(null, BuiltInRegistries.CREATIVE_MODE_TAB.getValueOrThrow(CreativeModeTabs.INVENTORY));
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException(e);
 		}
 	}
 
