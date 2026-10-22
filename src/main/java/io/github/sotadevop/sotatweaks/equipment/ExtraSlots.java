@@ -1,6 +1,11 @@
 package io.github.sotadevop.sotatweaks.equipment;
 
+import io.github.sotadevop.sotatweaks.SotaTweaks;
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,6 +20,13 @@ import java.util.Locale;
 
 /** Equipment Slots: what applies to all extra slots at once. */
 public final class ExtraSlots {
+	/**
+	 * What the light slot accepts (sotatweaks:light_slot): torches and lanterns. A tag, so data
+	 * packs can add to it. Kept here, as enum constants can't use static fields of their own enum.
+	 */
+	public static final TagKey<Item> LIGHT_SLOT_ITEMS = TagKey.create(Registries.ITEM,
+			Identifier.fromNamespaceAndPath(SotaTweaks.MOD_ID, "light_slot"));
+
 	private ExtraSlots() {
 	}
 
