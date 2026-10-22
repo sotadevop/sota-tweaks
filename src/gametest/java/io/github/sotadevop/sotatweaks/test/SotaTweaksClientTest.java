@@ -277,8 +277,9 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			repository.setSelected(selected);
 			reload.set(mc.reloadResourcePacks());
 		});
-		context.waitFor(mc -> reload.get().isDone() && mc.getOverlay() == null, 2400);
-		context.waitTicks(20);
+		context.waitFor(mc -> reload.get().isDone(), 2400);
+		// The "Mojang Studios" loading overlay fades out for a few seconds after the reload.
+		context.waitTicks(120);
 
 		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		context.waitTicks(10);
@@ -304,7 +305,8 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			repository.setSelected(selected);
 			back.set(mc.reloadResourcePacks());
 		});
-		context.waitFor(mc -> back.get().isDone() && mc.getOverlay() == null, 2400);
+		context.waitFor(mc -> back.get().isDone(), 2400);
+		context.waitTicks(100);
 		context.waitTicks(20);
 	}
 
