@@ -32,6 +32,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -263,7 +265,11 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		String id = "file/test_pack.zip";
 		AtomicReference<CompletableFuture<Void>> reload = new AtomicReference<>();
 		context.runOnClient(mc -> {
-			Files.copy(Path.of(pack), mc.getResourcePackDirectory().resolve("test_pack.zip"), StandardCopyOption.REPLACE_EXISTING);
+			try {
+				Files.copy(Path.of(pack), mc.getResourcePackDirectory().resolve("test_pack.zip"), StandardCopyOption.REPLACE_EXISTING);
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
 			PackRepository repository = mc.getResourcePackRepository();
 			repository.reload();
 			List<String> selected = new ArrayList<>(repository.getSelectedIds());
