@@ -208,7 +208,9 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		check(context.computeOnClient(mc -> ExtraSlot.TOTEM.isUnlocked(mc.player)), "the client should learn that the slots are unlocked");
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
-			p.getInventory().clearContent();
+			p.getInventory().clearContent(); // Also clears the armor in 26.3, so it is put back.
+			p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
+			p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
 			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.ELYTRA));
 			p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND);
 			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TURTLE_HELMET));
