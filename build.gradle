@@ -92,10 +92,14 @@ abstract class UnpackLambDynLightsApi extends DefaultTask {
 		File dir = outputDir.get().asFile
 		files.delete { delete dir }
 		unpackJars(modJar.singleFile, "lambdynamiclights-api-*.jar", dir)
-		dir.listFiles().findAll { it.name.startsWith("lambdynamiclights-api") }.each { unpackJars(it, "yumi-commons-*.jar", dir) }
+		for (File api : dir.listFiles()) {
+			if (api.name.startsWith("lambdynamiclights-api")) {
+				unpackJars(api, "yumi-commons-*.jar", dir)
+			}
+		}
 	}
 
-	private void unpackJars(File jar, String pattern, File dir) {
+	void unpackJars(File jar, String pattern, File dir) {
 		files.copy {
 			from(archives.zipTree(jar)) { include "META-INF/jars/" + pattern }
 			into dir
