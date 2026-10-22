@@ -1,0 +1,16 @@
+# One-off: deletes the throwaway pack-inspect branch (it held files of an all-rights-reserved
+# resource pack, used only to design the elytra slot frame). Removed again after it ran.
+name: Cleanup
+on:
+  push:
+    paths:
+      - '.github/workflows/cleanup.yml'
+permissions:
+  contents: write
+jobs:
+  cleanup:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" --delete pack-inspect || true
+        env:
+          GH_TOKEN: ${{ github.token }}
