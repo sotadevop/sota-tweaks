@@ -19,11 +19,14 @@ public class LightAtHipLayer<S extends HumanoidRenderState, M extends HumanoidMo
 	/** The light slot's item, prepared for drawing; set each frame in the player's render state. */
 	public static final RenderStateDataKey<ItemStackRenderState> LIGHT = RenderStateDataKey.create(() -> "sotatweaks:light_slot");
 
-	/** Position on the body in model pixels: right of center, at the belt, just in front of the body. */
+	/**
+	 * Position on the body in model pixels: right of center, hanging from the belt, in front of the
+	 * body far enough to stay in front of a chestplate (armor is drawn about 1 pixel larger).
+	 */
 	private static final float X = -2.5f;
-	private static final float Y = 11.5f;
-	private static final float Z = -2.6f;
-	private static final float SCALE = 0.5f;
+	private static final float Y = 12.5f;
+	private static final float Z = -3.6f;
+	private static final float SCALE = 0.6f;
 
 	public LightAtHipLayer(RenderLayerParent<S, M> parent) {
 		super(parent);
