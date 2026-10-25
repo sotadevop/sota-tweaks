@@ -257,13 +257,18 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		// Four slots don't fit above the offhand, so they form the row above the armor.
 		checkLayout(context, false);
 		context.setScreen(() -> null);
+		// A switched-off slot still shows while it holds something, so empty it first.
+		server.runOnServer(s -> ExtraSlot.LIGHT.set(player(s), ItemStack.EMPTY));
 		SotaTweaksConfig.get().equipmentSlots.light = false;
+		context.waitTicks(5);
 		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		context.waitTicks(10);
 		context.takeScreenshot("13b-inventory-three-slots");
 		checkLayout(context, true);
 		context.setScreen(() -> null);
 		SotaTweaksConfig.get().equipmentSlots.light = true;
+		server.runOnServer(s -> ExtraSlot.LIGHT.set(player(s), new ItemStack(Items.LANTERN)));
+		context.waitTicks(5);
 		server.runCommand("gamemode creative @a");
 		context.waitTicks(10);
 		openCreativeInventoryTabNextTime();
