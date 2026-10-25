@@ -405,7 +405,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 	}
 
 	private static net.minecraft.client.gui.screens.Screen screen(Minecraft mc) {
-		return mc.screen();
+		return mc.gui.screen();
 	}
 
 	/** Counts the open chest's slots that match a search. */
