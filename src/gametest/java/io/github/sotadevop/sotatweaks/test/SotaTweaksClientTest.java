@@ -361,10 +361,11 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			s.overworld().setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 			s.overworld().setBlockAndUpdate(pos.below(), Blocks.STONE.defaultBlockState());
 			p.teleportTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-			p.setXRot(90f); // looking straight down
 			return pos;
 		});
-		context.waitTicks(5);
+		// The client owns the view direction and sends it every tick, so look down there.
+		context.runOnClient(mc -> mc.player.setXRot(90f));
+		context.waitTicks(10);
 		boolean placed = server.computeOnServer(s -> TorchKey.place(player(s)));
 		context.waitTicks(5);
 		check(placed, "the torch key should place a torch");
@@ -376,7 +377,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		boolean again = server.computeOnServer(s -> TorchKey.place(player(s)));
 		check(!again, "with only the light slot torch left, the torch key should place nothing");
 		check(server.computeOnServer(s -> ExtraSlot.LIGHT.get(player(s)).is(Items.TORCH)), "the light slot torch should still be there");
-		server.runOnServer(s -> player(s).setXRot(0f));
+		context.runOnClient(mc -> mc.player.setXRot(0f));
 	}
 
 	/** Chest Search: fills a chest, opens it, searches by name, by enchantment and inside a shulker box. */
