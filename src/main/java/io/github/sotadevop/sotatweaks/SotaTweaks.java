@@ -1,5 +1,6 @@
 package io.github.sotadevop.sotatweaks;
 
+import io.github.sotadevop.sotatweaks.companions.Companions;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlots;
 import io.github.sotadevop.sotatweaks.magicmirror.MagicMirror;
 import io.github.sotadevop.sotatweaks.pearl.PermanentPearl;
@@ -24,6 +25,7 @@ public class SotaTweaks implements ModInitializer {
 		MagicMirror.register();
 		PermanentPearl.register();
 		TorchKey.register();
+		Companions.register();
 		LOGGER.info("Sota Tweaks loaded");
 	}
 }

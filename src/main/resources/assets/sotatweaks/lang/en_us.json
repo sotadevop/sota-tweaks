@@ -54,6 +54,14 @@
 	"sotatweaks.permanentpearl": "Permanent Pearl",
 	"sotatweaks.permanentpearl.description": "An ender pearl that never runs out. Same cooldown and landing damage as a normal pearl. Recipe: 8 ender pearls around a diamond.",
 
+	"sotatweaks.companions": "Companions",
+	"sotatweaks.companions.description": "Your tamed animals come back next to you after being killed, with everything they had. Only a direct hit from you kills them for good.",
+	"sotatweaks.companions.slider": "Comes back after: %s",
+	"sotatweaks.companions.now": "a moment",
+	"sotatweaks.companions.hint": "Left: right away. Right: 30 minutes.",
+	"sotatweaks.companions.knocked_out": "%s was knocked out and will come back to you in %s",
+	"sotatweaks.companions.back": "%s is back",
+
 	"sotatweaks.torchkey": "Torch Key",
 	"sotatweaks.torchkey.description": "A key that places a torch from your inventory where you look, without switching items. Set the key in Controls. Never uses the torch in the light slot.",
 	"sotatweaks.torchkey.none": "No torches in your inventory",

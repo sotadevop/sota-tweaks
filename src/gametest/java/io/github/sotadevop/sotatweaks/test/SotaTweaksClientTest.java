@@ -6,10 +6,12 @@ import io.github.sotadevop.sotatweaks.client.chestsearch.ChestSearchField;
 import io.github.sotadevop.sotatweaks.client.compat.LambDynLightsCompat;
 import io.github.sotadevop.sotatweaks.client.config.BetaMenuOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.ChestSearchOptionsScreen;
+import io.github.sotadevop.sotatweaks.client.config.CompanionsOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.EquipmentSlotsOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.HungerOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.SotaTweaksScreen;
 import io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient;
+import io.github.sotadevop.sotatweaks.companions.Companions;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlot;
 import io.github.sotadevop.sotatweaks.magicmirror.MagicMirror;
 import io.github.sotadevop.sotatweaks.pearl.PermanentPearl;
@@ -31,6 +33,7 @@ import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.level.ServerPlayer;
@@ -39,6 +42,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.player.Player;
@@ -88,6 +92,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			torchKey(context, server);
 			chestSearch(context, server);
 			permanentPearl(context, server);
+			companions(context, server);
 			lambDynamicLights(context);
 		}
 	}
@@ -120,6 +125,10 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.setScreen(() -> new EquipmentSlotsOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
 		context.waitTicks(5);
 		context.takeScreenshot("06b-settings-equipment-slots");
+
+		context.setScreen(() -> new CompanionsOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
+		context.waitTicks(5);
+		context.takeScreenshot("06d-settings-companions");
 
 		context.setScreen(() -> new ChestSearchOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
 		context.waitTicks(5);
@@ -469,6 +478,47 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			SotaTweaksConfig.get().permanentPearl.enabled = true;
 		}
 		server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+	}
+
+	/**
+	 * Companions: a tamed wolf killed by something else comes back next to its owner with its name;
+	 * killed by its owner's own hit, it is gone for good.
+	 */
+	private static void companions(ClientGameTestContext context, TestServerContext server) {
+		useMirror(server);
+		context.waitTicks(20);
+		SotaTweaksConfig.get().companions.delay = 0;
+		try {
+			server.runOnServer(s -> {
+				ServerPlayer p = player(s);
+				Wolf wolf = EntityTypes.WOLF.create(s.overworld(), EntitySpawnReason.COMMAND);
+				wolf.setPos(p.getX() + 2, p.getY(), p.getZ());
+				wolf.tame(p);
+				wolf.setCustomName(Component.literal("Rex"));
+				s.overworld().addFreshEntity(wolf);
+			});
+			context.waitTicks(5);
+			server.runOnServer(s -> rex(s).forEach(w -> w.hurtServer(s.overworld(), s.overworld().damageSources().generic(), 1000f)));
+			context.waitTicks(5);
+			context.waitTicks(40);
+			check(server.computeOnServer(s -> rex(s).size() == 1), "Rex should come back after being killed");
+			check(server.computeOnServer(s -> rex(s).getFirst().isTame() && player(s).getUUID().equals(Companions.ownerOf(rex(s).getFirst()))),
+					"Rex should still be tame and belong to the player");
+			check(server.computeOnServer(s -> rex(s).getFirst().distanceTo(player(s)) < 6), "Rex should come back next to the player");
+			check(server.computeOnServer(s -> Companions.pending(s).isEmpty()), "nothing should be waiting any more");
+
+			server.runOnServer(s -> rex(s).forEach(w -> w.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 1000f)));
+			context.waitTicks(40);
+			check(server.computeOnServer(s -> rex(s).isEmpty() && Companions.pending(s).isEmpty()),
+					"killed by the owner's own hit, Rex should be gone for good");
+		} finally {
+			SotaTweaksConfig.get().companions.delay = 300;
+		}
+	}
+
+	private static List<Wolf> rex(MinecraftServer server) {
+		return server.overworld().getEntities(EntityTypes.WOLF,
+				wolf -> wolf.isAlive() && wolf.getCustomName() != null && wolf.getCustomName().getString().equals("Rex"));
 	}
 
 	/** With LambDynamicLights in the dev run, the light slot integration must have been picked up. */

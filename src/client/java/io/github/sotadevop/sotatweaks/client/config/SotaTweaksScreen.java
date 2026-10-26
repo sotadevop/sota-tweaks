@@ -55,6 +55,8 @@ public class SotaTweaksScreen extends Screen {
 				EquipmentSlotsOptionsScreen::new);
 		row("sotatweaks.magicmirror", () -> config.magicMirror.enabled, v -> config.magicMirror.enabled = v, null);
 		row("sotatweaks.permanentpearl", () -> config.permanentPearl.enabled, v -> config.permanentPearl.enabled = v, null);
+		row("sotatweaks.companions", () -> config.companions.enabled, v -> config.companions.enabled = v,
+				CompanionsOptionsScreen::new);
 		row("sotatweaks.torchkey", () -> config.torchKey.enabled, v -> config.torchKey.enabled = v, null);
 		row("sotatweaks.chestsearch", () -> config.chestSearch.enabled, v -> config.chestSearch.enabled = v,
 				ChestSearchOptionsScreen::new);

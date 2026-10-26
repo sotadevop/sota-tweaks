@@ -43,6 +43,7 @@ public final class SotaTweaksConfig {
 	public final KeepInventory keepInventory = new KeepInventory();
 	public final PermanentPearl permanentPearl = new PermanentPearl();
 	public final TorchKey torchKey = new TorchKey();
+	public final Companions companions = new Companions();
 	public final ChestSearch chestSearch = new ChestSearch();
 
 	/** Beta 1.7.3 look for the title screen, pause menu, options and world selection (client only). */
@@ -101,6 +102,18 @@ public final class SotaTweaksConfig {
 	/** Keep items and experience on death, in every world, without changing the world's game rule. */
 	public static final class KeepInventory {
 		public volatile boolean enabled = true;
+	}
+
+	/** Owned animals come back after being killed, unless their owner killed them with a direct hit. */
+	public static final class Companions {
+		public static final int MAX_DELAY_SECONDS = 30 * 60;
+		public volatile boolean enabled = true;
+		/** How long until a companion comes back, in seconds (0 to 30 minutes). */
+		public volatile int delay = 5 * 60;
+
+		public int delaySeconds() {
+			return Math.clamp(this.delay, 0, MAX_DELAY_SECONDS);
+		}
 	}
 
 	/** The Permanent Ender Pearl item. Off: the item stays, but throwing it does nothing. */
