@@ -6,6 +6,9 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+
+import java.util.List;
 
 /**
  * Shared layout for one tweak's own settings: title, a gray description line, the widgets the
@@ -15,6 +18,7 @@ abstract class OptionsScreen extends Screen {
 	protected static final int WIDGET_WIDTH = 200;
 	protected static final int WIDGET_HEIGHT = 20;
 	protected static final int ROW_HEIGHT = 24;
+	private static final int LINE_HEIGHT = 10;
 
 	private final Screen parent;
 	private final Component description;
@@ -29,7 +33,7 @@ abstract class OptionsScreen extends Screen {
 	@Override
 	protected final void init() {
 		int x = this.width / 2 - WIDGET_WIDTH / 2;
-		this.widgetsTop = this.height / 6 + 16;
+		this.widgetsTop = this.height / 6 + 22;
 		int y = this.addOptions(x, this.widgetsTop);
 		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
 				.bounds(x, y + ROW_HEIGHT, WIDGET_WIDTH, WIDGET_HEIGHT)
@@ -43,7 +47,13 @@ abstract class OptionsScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 		graphics.centeredText(this.font, this.title, this.width / 2, 15, 0xFFFFFFFF);
-		graphics.centeredText(this.font, this.description, this.width / 2, this.widgetsTop - 16, 0xFFA0A0A0);
+		// Wrapped, ending just above the widgets, so long descriptions stay readable on small screens.
+		List<FormattedCharSequence> lines = this.font.split(this.description, Math.min(this.width - 20, 360));
+		int y = this.widgetsTop - 6 - LINE_HEIGHT * lines.size();
+		for (FormattedCharSequence line : lines) {
+			graphics.centeredText(this.font, line, this.width / 2, y, 0xFFA0A0A0);
+			y += LINE_HEIGHT;
+		}
 	}
 
 	@Override
