@@ -10,8 +10,10 @@ Fabric mod for Minecraft 26.3 that bundles my tweaks. Each one can be switched o
 | Equipment Slots | Extra slots for things worn only for their effect, so the armor slots stay armor: **headgear** (turtle shell, carved pumpkin, mob heads; shown on the head instead of the helmet, effects work as if worn), **elytra** (glides, wears and shows its wings next to a chestplate), **totem** (saves you, used before a held totem) and **light** (exactly one torch or lantern, shown at the belt; it lights up the area if LambDynamicLights is installed). Each slot unlocks the first time you have an item for it. Right-click or shift-click puts items in; they drop on death unless kept. Each slot can be switched off; switched off, an item still in it can be taken out. | On |
 | Magic Mirror | New item. Right-click to teleport to your bed or charged respawn anchor, or world spawn if you have none. Works from every dimension, no cooldown, never used up. Recipe: 8 glass around a diamond. | On |
 | Keep Inventory | Keep items and experience on death, in every world. The world's own `keep_inventory` game rule is not changed. | On |
+| Permanent Pearl | New item: an ender pearl that never runs out. Throws a real ender pearl, so the 1 second cooldown and the landing damage stay. Recipe: 8 ender pearls around a diamond. | On |
+| Companions | Animals you own (tamed wolves, cats, parrots, horses, donkeys, mules, llamas, camels, ...) don't die: they are saved with everything they have and come back next to you after a delay (slider, 0 to 30 minutes, default 5). Only a direct hit by you (melee) kills them for good; your arrows, lava, mobs, `/kill` etc. don't. If you're offline, they wait for you. | On, 5 min |
 | Torch Key | A key (Controls, "Place Torch", unbound at first) that places a torch where you look without switching items. Takes torches (normal, soul, copper) from the inventory, held item and hotbar first; never the torch in the light slot, even if it is your last one. | On |
-| Chest Search | A search field in chests, barrels, shulker boxes and the ender chest. Items in the container that don't match are dimmed. Options: also match enchantments (on), also look inside shulker boxes and bundles (on), remember the text for the next chest (off). Client only. | On |
+| Chest Search | A search field just above chests, barrels, shulker boxes and the ender chest (outside the window, so it never covers buttons of mods like Inventory Profiles Next). Items in the container that don't match are dimmed. Options: also match enchantments (on), also look inside shulker boxes and bundles (on), remember the text for the next chest (off). Client only. | On |
 
 Switching the Magic Mirror off keeps the item and its recipe; right-clicking it just does nothing.
 
@@ -25,7 +27,7 @@ CI tests both: plain vanilla, and Recolourful Containers GUI + HUD (DARK), which
 
 ## Settings
 
-With Mod Menu installed: Mods, Sota Tweaks, Configure. One switch per tweak, "Options..." for the tweaks that have more settings (Beta Menu, Hunger, Equipment Slots, Chest Search); hover a switch for a description. Changes apply right away, also in a running world. Stored in `config/sotatweaks.json`.
+With Mod Menu installed: Mods, Sota Tweaks, Configure. One switch per tweak, "Options..." for the tweaks that have more settings (Beta Menu, Hunger, Equipment Slots, Companions, Chest Search); hover a switch for a description. Changes apply right away, also in a running world. Stored in `config/sotatweaks.json`.
 
 The first start takes over the settings from the old `betamenu.json` and `nodurability.json`; a 1.0 config file is upgraded to the new layout.
 
@@ -51,6 +53,8 @@ Requires Java 25.
 | Hunger | `FoodData.addExhaustion` (every hunger cost) |
 | Equipment Slots | Items stored as saved, synced player attachments (plus a saved "unlocked" flag per slot). Slot added to `InventoryMenu` (after all vanilla slots); `LivingEntity.canGlide` / `updateFallFlying` for gliding and wear; `WingsLayer` and `CapeLayer` for the wings; `Equippable.swapWithEquipmentSlot` for right-click; `Player.dropEquipment` for death; the creative slot packet's slot range. Headgear: `Player.turtleHelmetTick`, `LivingEntity.getVisibilityPercent` (mob_visibility), `Enderman.isBeingStaredBy`, the HUD camera overlay, the renderers' head item. Totem: `LivingEntity.checkTotemDeathProtection`. Light: an extra render layer on the player; LambDynamicLights' `lambdynlights:initializer` entrypoint registers the slot as a player light source |
 | Torch Key | Key mapping and an empty client-to-server packet; the server does the ray cast (normal reach) and places through `BlockItem.place`, with the usual build permission checks |
+| Permanent Pearl | Own item; vanilla's ender pearl throw without using up the item, `use_cooldown` 1 s |
+| Companions | Fabric `ALLOW_DEATH`: owned entity (`OwnableEntity` with an owner) saved to NBT and discarded instead of dying; waiting list stored as a persistent attachment on the Overworld; server tick brings it back next to the online owner |
 | Chest Search | `AbstractContainerScreen`: field added in `init`, dimming drawn after the slots, keys go to the field while it is focused. Drawing only, no packets |
 | Keep Inventory | The three places that read the `keep_inventory` game rule on death and respawn: `Player.dropEquipment`, `Player.getBaseExperienceReward`, `ServerPlayer.restoreFrom` |
 | Magic Mirror | Own item; uses the game's respawn logic (`findRespawnPositionAndUseSpawnBlock`) without using up anchor charges |

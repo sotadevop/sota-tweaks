@@ -516,7 +516,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		}
 	}
 
-	private static List<Wolf> rex(MinecraftServer server) {
+	private static List<? extends Wolf> rex(MinecraftServer server) {
 		return server.overworld().getEntities(EntityTypes.WOLF,
 				wolf -> wolf.isAlive() && wolf.getCustomName() != null && wolf.getCustomName().getString().equals("Rex"));
 	}
