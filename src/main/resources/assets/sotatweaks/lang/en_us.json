@@ -2,6 +2,9 @@
 	"item.sotatweaks.magic_mirror": "Magic Mirror",
 	"item.sotatweaks.magic_mirror.tooltip": "Right-click to return home",
 	"item.sotatweaks.magic_mirror.disabled": "The Magic Mirror is switched off in the Sota Tweaks settings",
+	"item.sotatweaks.permanent_ender_pearl": "Permanent Ender Pearl",
+	"item.sotatweaks.permanent_ender_pearl.tooltip": "Never runs out",
+	"item.sotatweaks.permanent_ender_pearl.disabled": "The Permanent Ender Pearl is switched off in the Sota Tweaks settings",
 	"item.sotatweaks.magic_mirror.no_home": "Your bed or respawn anchor is missing or blocked, so you were sent to world spawn",
 
 	"sotatweaks.settings.title": "Sota Tweaks",
@@ -47,6 +50,9 @@
 
 	"sotatweaks.keepinventory": "Keep Inventory",
 	"sotatweaks.keepinventory.description": "Keep your items and experience when you die, in every world.",
+
+	"sotatweaks.permanentpearl": "Permanent Pearl",
+	"sotatweaks.permanentpearl.description": "An ender pearl that never runs out. Same cooldown and landing damage as a normal pearl. Recipe: 8 ender pearls around a diamond.",
 
 	"sotatweaks.torchkey": "Torch Key",
 	"sotatweaks.torchkey.description": "A key that places a torch from your inventory where you look, without switching items. Set the key in Controls. Never uses the torch in the light slot.",

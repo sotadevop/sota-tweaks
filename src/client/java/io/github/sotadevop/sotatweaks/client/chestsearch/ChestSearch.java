@@ -23,16 +23,17 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import java.util.Locale;
 
 /**
- * Chest Search: a search field in the title row of chest-like screens. Items in the container that
+ * Chest Search: a search field above chest-like screens. Items in the container that
  * don't match are dimmed; the player's own inventory below is left alone.
  *
  * <p>Purely client-side drawing: nothing is sent to the server, so it also works on servers
  * without the mod, and it does not interfere with mods that handle clicks (Mouse Tweaks).
  */
 public final class ChestSearch {
-	private static final int FIELD_WIDTH = 80;
-	private static final int MIN_FIELD_WIDTH = 50;
-	private static final int FIELD_HEIGHT = 11;
+	private static final int FIELD_WIDTH = 90;
+	private static final int FIELD_HEIGHT = 12;
+	/** Space between the field and the window. */
+	private static final int GAP = 2;
 	/** Black at 75%: dimmed slots still show what is in them. */
 	private static final int DIM = 0xC0000000;
 	/** Nested containers are searched this deep (a bundle in a shulker box, but no further). */
@@ -51,17 +52,22 @@ public final class ChestSearch {
 	}
 
 	/**
-	 * Creates the field in the right part of the title row, narrower if the title is long.
+	 * Creates the field just above the window's top left corner, outside the window, so it never
+	 * covers the title or buttons other mods put in the title row (Inventory Profiles Next's sort
+	 * buttons, for example). Without room above (a large chest on a very small screen), it goes to
+	 * the left of the window instead.
 	 *
-	 * @param left       the window's left edge on screen
-	 * @param top        the window's top edge on screen
-	 * @param titleRight where the title text ends, relative to the window
+	 * @param left the window's left edge on screen
+	 * @param top  the window's top edge on screen
 	 */
-	public static EditBox createField(Font font, int left, int top, int imageWidth, int titleRight) {
-		int right = imageWidth - 7;
-		int width = Math.clamp(right - titleRight - 6, MIN_FIELD_WIDTH, FIELD_WIDTH);
-		EditBox field = new EditBox(font, left + right - width, top + 4, width, FIELD_HEIGHT,
-				Component.translatable("sotatweaks.chestsearch"));
+	public static EditBox createField(Font font, int left, int top) {
+		int x = left;
+		int y = top - FIELD_HEIGHT - GAP;
+		if (y < 0) {
+			x = Math.max(0, left - FIELD_WIDTH - GAP);
+			y = top;
+		}
+		EditBox field = new EditBox(font, x, y, FIELD_WIDTH, FIELD_HEIGHT, Component.translatable("sotatweaks.chestsearch"));
 		field.setMaxLength(50);
 		field.setHint(Component.translatable("sotatweaks.chestsearch.hint"));
 		if (SotaTweaksConfig.get().chestSearch.remember) {

@@ -4,7 +4,11 @@ import io.github.sotadevop.sotatweaks.SotaTweaks;
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,7 +18,10 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
@@ -63,7 +70,25 @@ public final class TorchKey {
 		// BlockItem.place picks the wall or standing torch, plays the sound, triggers advancements and
 		// takes one from this exact stack (not in creative). The hand only matters for those triggers.
 		BlockPlaceContext context = new BlockPlaceContext(player.level(), player, InteractionHand.MAIN_HAND, torch, blockHit);
-		return ((BlockItem) torch.getItem()).place(context).consumesAction();
+		if (!((BlockItem) torch.getItem()).place(context).consumesAction()) {
+			return false;
+		}
+		playPlaceSoundFor(player, context.getClickedPos());
+		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		return true;
+	}
+
+	/**
+	 * BlockItem.place plays the place sound for everyone except the placing player, because on a
+	 * normal right-click that player's client already played it. Here the client didn't place
+	 * anything itself, so the sound is sent to that player too, with vanilla's volume and pitch.
+	 */
+	private static void playPlaceSoundFor(ServerPlayer player, BlockPos pos) {
+		BlockState state = player.level().getBlockState(pos);
+		SoundType sound = state.getSoundType();
+		player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound.getPlaceSound()),
+				SoundSource.BLOCKS, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+				(sound.getVolume() + 1f) / 2f, sound.getPitch() * 0.8f, player.getRandom().nextLong()));
 	}
 
 	/**

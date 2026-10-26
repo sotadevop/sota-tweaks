@@ -28,8 +28,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class AbstractContainerScreenMixin extends Screen implements ChestSearchField {
 	@Shadow protected int leftPos;
 	@Shadow protected int topPos;
-	@Shadow @Final protected int imageWidth;
-	@Shadow protected int titleLabelX;
 	@Shadow @Final protected AbstractContainerMenu menu;
 
 	@Unique
@@ -52,8 +50,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Che
 		if (!ChestSearch.appliesTo(this)) {
 			return;
 		}
-		int titleRight = this.titleLabelX + this.font.width(this.title);
-		this.sotatweaks$search = ChestSearch.createField(this.font, this.leftPos, this.topPos, this.imageWidth, titleRight);
+		this.sotatweaks$search = ChestSearch.createField(this.font, this.leftPos, this.topPos);
 		if (previous != null) {
 			this.sotatweaks$search.setValue(previous);
 		}

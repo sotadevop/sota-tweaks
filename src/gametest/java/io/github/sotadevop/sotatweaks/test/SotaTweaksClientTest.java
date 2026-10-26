@@ -12,6 +12,7 @@ import io.github.sotadevop.sotatweaks.client.config.SotaTweaksScreen;
 import io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlot;
 import io.github.sotadevop.sotatweaks.magicmirror.MagicMirror;
+import io.github.sotadevop.sotatweaks.pearl.PermanentPearl;
 import io.github.sotadevop.sotatweaks.torchkey.TorchKey;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -86,6 +87,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			equipmentSlots(context, server);
 			torchKey(context, server);
 			chestSearch(context, server);
+			permanentPearl(context, server);
 			lambDynamicLights(context);
 		}
 	}
@@ -425,6 +427,48 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			}
 			return count;
 		});
+	}
+
+	/**
+	 * Permanent Ender Pearl: throwing it spawns a real ender pearl, keeps the item and starts the
+	 * normal cooldown. Switched off, nothing is thrown.
+	 */
+	private static void permanentPearl(ClientGameTestContext context, TestServerContext server) {
+		useMirror(server);
+		context.waitTicks(20);
+		server.runOnServer(s -> {
+			player(s).getInventory().clearContent();
+			player(s).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PermanentPearl.ITEM));
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("21-permanent-pearl");
+		Object[] thrown = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			int before = s.overworld().getEntities(EntityTypes.ENDER_PEARL, e -> true).size();
+			p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND);
+			int after = s.overworld().getEntities(EntityTypes.ENDER_PEARL, e -> true).size();
+			ItemStack held = p.getMainHandItem();
+			return new Object[] {after - before, held.is(PermanentPearl.ITEM) && held.getCount() == 1,
+					p.getCooldowns().isOnCooldown(held)};
+		});
+		check((int) thrown[0] == 1, "throwing should spawn one ender pearl, spawned " + thrown[0]);
+		check((boolean) thrown[1], "the permanent pearl should stay in the hand");
+		check((boolean) thrown[2], "throwing should start the normal pearl cooldown");
+		context.waitTicks(60);
+
+		SotaTweaksConfig.get().permanentPearl.enabled = false;
+		try {
+			int spawned = server.computeOnServer(s -> {
+				ServerPlayer p = player(s);
+				int before = s.overworld().getEntities(EntityTypes.ENDER_PEARL, e -> true).size();
+				p.getMainHandItem().use(p.level(), p, InteractionHand.MAIN_HAND);
+				return s.overworld().getEntities(EntityTypes.ENDER_PEARL, e -> true).size() - before;
+			});
+			check(spawned == 0, "a switched-off pearl should not be thrown");
+		} finally {
+			SotaTweaksConfig.get().permanentPearl.enabled = true;
+		}
+		server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
 	}
 
 	/** With LambDynamicLights in the dev run, the light slot integration must have been picked up. */

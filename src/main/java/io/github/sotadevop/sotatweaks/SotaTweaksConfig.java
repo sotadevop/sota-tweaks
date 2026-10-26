@@ -41,6 +41,7 @@ public final class SotaTweaksConfig {
 	public final EquipmentSlots equipmentSlots = new EquipmentSlots();
 	public final MagicMirror magicMirror = new MagicMirror();
 	public final KeepInventory keepInventory = new KeepInventory();
+	public final PermanentPearl permanentPearl = new PermanentPearl();
 	public final TorchKey torchKey = new TorchKey();
 	public final ChestSearch chestSearch = new ChestSearch();
 
@@ -99,6 +100,11 @@ public final class SotaTweaksConfig {
 
 	/** Keep items and experience on death, in every world, without changing the world's game rule. */
 	public static final class KeepInventory {
+		public volatile boolean enabled = true;
+	}
+
+	/** The Permanent Ender Pearl item. Off: the item stays, but throwing it does nothing. */
+	public static final class PermanentPearl {
 		public volatile boolean enabled = true;
 	}
 
