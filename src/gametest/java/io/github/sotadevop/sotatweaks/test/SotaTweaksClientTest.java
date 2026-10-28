@@ -582,7 +582,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		// A panel slot writes into the item.
 		server.runOnServer(s -> {
 			for (Slot slot : player(s).inventoryMenu.slots) {
-				if (slot instanceof BackpackSlot) {
+				if (slot instanceof BackpackSlot && !slot.hasItem()) {
 					slot.set(new ItemStack(Items.GOLD_INGOT, 3));
 					break;
 				}
