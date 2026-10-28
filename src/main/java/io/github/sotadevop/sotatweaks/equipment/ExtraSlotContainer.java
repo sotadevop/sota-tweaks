@@ -58,6 +58,10 @@ public class ExtraSlotContainer extends SimpleContainer {
 			return ItemStack.EMPTY;
 		}
 		int taken = Math.min(amount, current.getCount());
+		if (taken == current.getCount()) {
+			this.slot.set(player, ItemStack.EMPTY);
+			return current;
+		}
 		ItemStack result = current.copyWithCount(taken);
 		this.slot.set(player, current.copyWithCount(current.getCount() - taken));
 		return result;

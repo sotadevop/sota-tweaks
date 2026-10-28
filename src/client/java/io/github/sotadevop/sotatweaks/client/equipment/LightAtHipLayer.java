@@ -1,6 +1,7 @@
 package io.github.sotadevop.sotatweaks.client.equipment;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
@@ -41,6 +42,8 @@ public class LightAtHipLayer<S extends HumanoidRenderState, M extends HumanoidMo
 		poseStack.pushPose();
 		this.getParentModel().body.translateAndRotate(poseStack);
 		poseStack.translate(X / 16f, Y / 16f, Z / 16f);
+		// Model space has y pointing down; without this turn the item hangs upside down.
+		poseStack.mulPose(Axis.ZP.rotationDegrees(180f));
 		poseStack.scale(SCALE, SCALE, SCALE);
 		item.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		poseStack.popPose();

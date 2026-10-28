@@ -4,7 +4,9 @@ import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
@@ -32,6 +34,8 @@ import java.util.Locale;
 public final class ChestSearch {
 	private static final int FIELD_WIDTH = 90;
 	private static final int FIELD_HEIGHT = 12;
+	/** The square "x" button right of the field. */
+	private static final int CLEAR_SIZE = 12;
 	/** Space between the field and the window. */
 	private static final int GAP = 2;
 	/** Black at 75%: dimmed slots still show what is in them. */
@@ -64,7 +68,7 @@ public final class ChestSearch {
 		int x = left;
 		int y = top - FIELD_HEIGHT - GAP;
 		if (y < 0) {
-			x = Math.max(0, left - FIELD_WIDTH - GAP);
+			x = Math.max(0, left - FIELD_WIDTH - GAP - CLEAR_SIZE - GAP);
 			y = top;
 		}
 		EditBox field = new EditBox(font, x, y, FIELD_WIDTH, FIELD_HEIGHT, Component.translatable("sotatweaks.chestsearch"));
@@ -75,6 +79,23 @@ public final class ChestSearch {
 		}
 		field.setResponder(text -> remembered = text);
 		return field;
+	}
+
+	/**
+	 * The "x" button right of the field: empties it. Only shown while there is text. Also takes over
+	 * the field's change listener, to show and hide itself and to remember the text.
+	 */
+	public static Button createClearButton(EditBox field) {
+		Button clear = Button.builder(Component.literal("x"), button -> field.setValue(""))
+				.bounds(field.getX() + field.getWidth() + GAP, field.getY(), CLEAR_SIZE, CLEAR_SIZE)
+				.tooltip(Tooltip.create(Component.translatable("sotatweaks.chestsearch.clear")))
+				.build();
+		clear.visible = !field.getValue().isEmpty();
+		field.setResponder(text -> {
+			remembered = text;
+			clear.visible = !text.isEmpty();
+		});
+		return clear;
 	}
 
 	/** Dims the container's slots that don't match. Called with the pose already moved to the window. */

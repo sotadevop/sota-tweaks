@@ -2,6 +2,7 @@ package io.github.sotadevop.sotatweaks.equipment;
 
 import io.github.sotadevop.sotatweaks.SotaTweaks;
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
+import io.github.sotadevop.sotatweaks.backpack.Backpack;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -38,6 +39,8 @@ public enum ExtraSlot {
 	HEADGEAR("headgear_slot", ExtraSlot::isHeadgear),
 	/** An elytra (or any chest glider), so it can be worn together with a chestplate. */
 	ELYTRA("elytra_slot", ExtraSlot::isChestGlider),
+	/** The backpack: its 27 slots show as a panel under the inventory while it is worn. */
+	BACKPACK("backpack_slot", stack -> stack.is(Backpack.ITEM)),
 	/** A totem of undying (anything with death protection), used before one held in a hand. */
 	TOTEM("totem_slot", stack -> stack.has(DataComponents.DEATH_PROTECTION)),
 	/**
@@ -73,6 +76,10 @@ public enum ExtraSlot {
 
 	/** Whether the slot is switched on (the main switch and its own). */
 	public boolean enabled() {
+		if (this == BACKPACK) {
+			// The backpack is its own tweak, with its own switch.
+			return SotaTweaksConfig.get().backpack.enabled;
+		}
 		SotaTweaksConfig.EquipmentSlots config = SotaTweaksConfig.get().equipmentSlots;
 		if (!config.enabled) {
 			return false;
@@ -82,6 +89,7 @@ public enum ExtraSlot {
 			case ELYTRA -> config.elytra;
 			case TOTEM -> config.totem;
 			case LIGHT -> config.light;
+			case BACKPACK -> true;
 		};
 	}
 

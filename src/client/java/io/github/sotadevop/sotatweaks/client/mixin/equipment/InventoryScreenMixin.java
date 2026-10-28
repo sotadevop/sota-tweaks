@@ -1,5 +1,6 @@
 package io.github.sotadevop.sotatweaks.client.mixin.equipment;
 
+import io.github.sotadevop.sotatweaks.client.backpack.BackpackPanel;
 import io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -17,6 +18,7 @@ public abstract class InventoryScreenMixin {
 	@Inject(method = "init", at = @At("TAIL"))
 	private void sotatweaks$placeExtraSlots(CallbackInfo ci) {
 		EquipmentSlotsClient.placeSurvival(((InventoryScreen) (Object) this).getMenu());
+		BackpackPanel.place(((InventoryScreen) (Object) this).getMenu());
 	}
 
 	/** Drawn before the player model, so the model stays in front if it reaches into a frame. */
@@ -28,5 +30,8 @@ public abstract class InventoryScreenMixin {
 		AbstractContainerScreenAccessor pos = (AbstractContainerScreenAccessor) screen;
 		EquipmentSlotsClient.drawSurvivalFrames(graphics, pos.sotatweaks$leftPos(), pos.sotatweaks$topPos(),
 				EquipmentSlotsClient.shownSlots(screen.getMenu()));
+		if (BackpackPanel.shown()) {
+			BackpackPanel.draw(graphics, pos.sotatweaks$leftPos(), pos.sotatweaks$topPos());
+		}
 	}
 }

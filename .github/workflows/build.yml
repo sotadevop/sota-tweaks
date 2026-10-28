@@ -87,6 +87,10 @@ jobs:
                    data/sotatweaks/recipe/permanent_ender_pearl.json \
                    io/github/sotadevop/sotatweaks/pearl/PermanentPearlItem.class \
                    io/github/sotadevop/sotatweaks/companions/Companions.class \
+                   io/github/sotadevop/sotatweaks/backpack/BackpackContainer.class \
+                   io/github/sotadevop/sotatweaks/client/backpack/BackpackPanel.class \
+                   assets/sotatweaks/models/item/backpack.json \
+                   data/sotatweaks/recipe/backpack.json \
                    assets/sotatweaks/items/magic_mirror.json \
                    data/sotatweaks/recipe/magic_mirror.json; do
             grep -qx "$f" contents.txt || { echo "::error title=Jar check::missing $f"; exit 1; }

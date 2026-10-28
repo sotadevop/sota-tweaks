@@ -25,8 +25,11 @@ import java.nio.file.Path;
  * part of No Durability.
  */
 public final class SotaTweaksConfig {
-	/** Layout version of the file; 2: Hunger became its own tweak; 3: Elytra Slot became Equipment Slots. */
-	private static final int CURRENT_VERSION = 3;
+	/**
+	 * Layout version of the file; 2: Hunger became its own tweak; 3: Elytra Slot became Equipment
+	 * Slots; 4: Chest Search remembers the text by default.
+	 */
+	private static final int CURRENT_VERSION = 4;
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path DIR = FabricLoader.getInstance().getConfigDir();
@@ -44,6 +47,7 @@ public final class SotaTweaksConfig {
 	public final PermanentPearl permanentPearl = new PermanentPearl();
 	public final TorchKey torchKey = new TorchKey();
 	public final Companions companions = new Companions();
+	public final Backpack backpack = new Backpack();
 	public final ChestSearch chestSearch = new ChestSearch();
 
 	/** Beta 1.7.3 look for the title screen, pause menu, options and world selection (client only). */
@@ -116,6 +120,13 @@ public final class SotaTweaksConfig {
 		}
 	}
 
+	/** The backpack: worn in its own slot, adds 27 slots under the inventory. */
+	public static final class Backpack {
+		public volatile boolean enabled = true;
+		/** When the inventory is full, picked-up items go into the worn backpack. */
+		public volatile boolean autoPickup = true;
+	}
+
 	/** The Permanent Ender Pearl item. Off: the item stays, but throwing it does nothing. */
 	public static final class PermanentPearl {
 		public volatile boolean enabled = true;
@@ -136,8 +147,8 @@ public final class SotaTweaksConfig {
 		public volatile boolean matchEnchantments = true;
 		/** Also match items stored inside shulker boxes and bundles. */
 		public volatile boolean searchInside = true;
-		/** Keep the search text when the next container is opened, until the game closes. */
-		public volatile boolean remember = false;
+		/** Keep the search text when the next container is opened, until it is cleared or the game closes. */
+		public volatile boolean remember = true;
 	}
 
 	public static SotaTweaksConfig get() {
@@ -218,6 +229,11 @@ public final class SotaTweaksConfig {
 			noDurability.addProperty("enabled", enabled && noWear);
 			noDurability.remove("noWear");
 			noDurability.remove("hungerPercent");
+		}
+		JsonObject chestSearch = object(json, "chestSearch");
+		if (version < 4 && chestSearch != null) {
+			// The user asked for the search to stay between chests; files from 1.3/1.4 saved "off".
+			chestSearch.addProperty("remember", true);
 		}
 		SotaTweaks.LOGGER.info("Upgraded {} from layout version {} to {}", FILE, version, CURRENT_VERSION);
 		return true;

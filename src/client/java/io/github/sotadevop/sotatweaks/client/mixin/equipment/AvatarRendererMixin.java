@@ -1,9 +1,11 @@
 package io.github.sotadevop.sotatweaks.client.mixin.equipment;
 
+import io.github.sotadevop.sotatweaks.client.backpack.BackpackLayer;
 import io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient;
 import io.github.sotadevop.sotatweaks.client.equipment.LightAtHipLayer;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlot;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -29,6 +31,7 @@ public abstract class AvatarRendererMixin {
 	private void sotatweaks$addLightLayer(CallbackInfo ci) {
 		AvatarRenderer renderer = (AvatarRenderer) (Object) this;
 		((LivingEntityRendererInvoker) renderer).sotatweaks$addLayer(new LightAtHipLayer(renderer));
+		((LivingEntityRendererInvoker) renderer).sotatweaks$addLayer(new BackpackLayer(renderer));
 	}
 
 	@Inject(
@@ -41,16 +44,21 @@ public abstract class AvatarRendererMixin {
 		FabricRenderState data = (FabricRenderState) state;
 		data.setData(EquipmentSlotsClient.WINGS, wings);
 
-		ItemStackRenderState light = data.getData(LightAtHipLayer.LIGHT);
-		if (light == null) {
-			light = new ItemStackRenderState();
-			data.setData(LightAtHipLayer.LIGHT, light);
+		prepare(data, LightAtHipLayer.LIGHT, player != null ? ExtraSlot.LIGHT.getIfEnabled(player) : ItemStack.EMPTY, avatar);
+		prepare(data, BackpackLayer.BACKPACK, player != null ? ExtraSlot.BACKPACK.getIfEnabled(player) : ItemStack.EMPTY, avatar);
+	}
+
+	/** Updates (or clears) the item render state stored under a key, creating it the first time. */
+	private static void prepare(FabricRenderState data, RenderStateDataKey<ItemStackRenderState> key, ItemStack stack, Avatar avatar) {
+		ItemStackRenderState state = data.getData(key);
+		if (state == null) {
+			state = new ItemStackRenderState();
+			data.setData(key, state);
 		}
-		ItemStack lightItem = player != null ? ExtraSlot.LIGHT.getIfEnabled(player) : ItemStack.EMPTY;
-		if (lightItem.isEmpty()) {
-			light.clear();
+		if (stack.isEmpty()) {
+			state.clear();
 		} else {
-			Minecraft.getInstance().getItemModelResolver().updateForLiving(light, lightItem, ItemDisplayContext.FIXED, avatar);
+			Minecraft.getInstance().getItemModelResolver().updateForLiving(state, stack, ItemDisplayContext.FIXED, avatar);
 		}
 	}
 }

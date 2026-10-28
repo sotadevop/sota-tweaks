@@ -5,6 +5,7 @@ import io.github.sotadevop.sotatweaks.SotaTweaks;
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig.EquipmentSlots.Position;
 import io.github.sotadevop.sotatweaks.client.mixin.equipment.SlotAccessor;
+import io.github.sotadevop.sotatweaks.backpack.BackpackContainer;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlot;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlotContainer;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -168,6 +169,13 @@ public final class EquipmentSlotsClient {
 	 * offhand's height (the tab has room for three side by side).
 	 */
 	public static void placeCreative(AbstractContainerMenu menu) {
+		// The backpack panel only exists in the survival inventory; its slots are moved away here.
+		for (Slot slot : menu.slots) {
+			if (slot.container instanceof BackpackContainer) {
+				((SlotAccessor) slot).sotatweaks$setX(-2000);
+				((SlotAccessor) slot).sotatweaks$setY(-2000);
+			}
+		}
 		List<Slot> shown = shownSlots(menu);
 		int rows = (shown.size() + CREATIVE_PER_ROW - 1) / CREATIVE_PER_ROW;
 		int top = CREATIVE_Y - SLOT * (rows - 1) / 2;

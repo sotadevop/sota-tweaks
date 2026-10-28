@@ -5,6 +5,7 @@
 	"item.sotatweaks.permanent_ender_pearl": "Permanent Ender Pearl",
 	"item.sotatweaks.permanent_ender_pearl.tooltip": "Never runs out",
 	"item.sotatweaks.permanent_ender_pearl.disabled": "The Permanent Ender Pearl is switched off in the Sota Tweaks settings",
+	"item.sotatweaks.backpack": "Backpack",
 	"item.sotatweaks.magic_mirror.no_home": "Your bed or respawn anchor is missing or blocked, so you were sent to world spawn",
 
 	"sotatweaks.settings.title": "Sota Tweaks",
@@ -35,6 +36,7 @@
 	"sotatweaks.equipmentslots.elytra.description": "An elytra, worn together with your chestplate.",
 	"sotatweaks.equipmentslots.totem": "Totem slot",
 	"sotatweaks.equipmentslots.totem.description": "A totem of undying that saves you without holding it. Used before a held one.",
+	"sotatweaks.equipmentslots.backpack": "Backpack slot",
 	"sotatweaks.equipmentslots.light": "Light slot",
 	"sotatweaks.equipmentslots.light.description": "One torch or lantern, carried at your hip. It lights up the area around you if LambDynamicLights is installed.",
 	"sotatweaks.equipmentslots.unlocked": "%s unlocked",
@@ -62,6 +64,11 @@
 	"sotatweaks.companions.knocked_out": "%s was knocked out and will come back to you in %s",
 	"sotatweaks.companions.back": "%s is back",
 
+	"sotatweaks.backpack": "Backpack",
+	"sotatweaks.backpack.description": "A backpack worn in its own slot adds 27 slots under your inventory. Recipe: leather around a diamond, a chest under the diamond.",
+	"sotatweaks.backpack.pickup": "Pick up into backpack",
+	"sotatweaks.backpack.pickup.description": "When your inventory is full, picked-up items go into the backpack.",
+
 	"sotatweaks.torchkey": "Torch Key",
 	"sotatweaks.torchkey.description": "A key that places a torch from your inventory where you look, without switching items. Set the key in Controls. Never uses the torch in the light slot.",
 	"sotatweaks.torchkey.none": "No torches in your inventory",
@@ -75,6 +82,7 @@
 	"sotatweaks.chestsearch.inside": "Search inside containers",
 	"sotatweaks.chestsearch.inside.description": "Also find items stored in shulker boxes and bundles.",
 	"sotatweaks.chestsearch.remember": "Remember search",
-	"sotatweaks.chestsearch.remember.description": "Keep the search text for the next chest you open, until you clear it or quit the game.",
-	"sotatweaks.chestsearch.hint": "Search..."
+	"sotatweaks.chestsearch.remember.description": "Keep the search text for the next chest you open, until you clear it (x) or quit the game.",
+	"sotatweaks.chestsearch.hint": "Search...",
+	"sotatweaks.chestsearch.clear": "Clear search"
 }

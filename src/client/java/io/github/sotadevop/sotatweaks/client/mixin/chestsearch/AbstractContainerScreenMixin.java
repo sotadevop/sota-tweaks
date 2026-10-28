@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.sotadevop.sotatweaks.client.chestsearch.ChestSearch;
 import io.github.sotadevop.sotatweaks.client.chestsearch.ChestSearchField;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -32,6 +33,8 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Che
 
 	@Unique
 	private EditBox sotatweaks$search;
+	@Unique
+	private Button sotatweaks$clear;
 
 	protected AbstractContainerScreenMixin(Component title) {
 		super(title);
@@ -40,6 +43,11 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Che
 	@Override
 	public EditBox sotatweaks$searchField() {
 		return this.sotatweaks$search;
+	}
+
+	@Override
+	public Button sotatweaks$clearButton() {
+		return this.sotatweaks$clear;
 	}
 
 	/** init runs again on every resize; the old field is gone with the cleared widgets, the text stays. */
@@ -55,6 +63,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Che
 			this.sotatweaks$search.setValue(previous);
 		}
 		this.addRenderableWidget(this.sotatweaks$search);
+		this.sotatweaks$clear = this.addRenderableWidget(ChestSearch.createClearButton(this.sotatweaks$search));
 	}
 
 	@Inject(method = "extractContents", at = @At(value = "INVOKE",

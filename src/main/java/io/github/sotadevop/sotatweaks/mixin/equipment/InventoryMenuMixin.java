@@ -1,5 +1,8 @@
 package io.github.sotadevop.sotatweaks.mixin.equipment;
 
+import io.github.sotadevop.sotatweaks.backpack.Backpack;
+import io.github.sotadevop.sotatweaks.backpack.BackpackContainer;
+import io.github.sotadevop.sotatweaks.backpack.BackpackSlot;
 import io.github.sotadevop.sotatweaks.equipment.ExtraInventorySlot;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlot;
 import net.minecraft.world.entity.player.Inventory;
@@ -8,6 +11,7 @@ import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -29,6 +33,32 @@ public abstract class InventoryMenuMixin {
 		for (ExtraSlot type : ExtraSlot.values()) {
 			((AbstractContainerMenuInvoker) this).sotatweaks$addSlot(new ExtraInventorySlot(owner, type));
 		}
+		// The backpack's 27 slots come last.
+		BackpackContainer backpack = new BackpackContainer(owner);
+		this.sotatweaks$backpackStart = ((InventoryMenu) (Object) this).slots.size();
+		for (int i = 0; i < Backpack.SIZE; i++) {
+			((AbstractContainerMenuInvoker) this).sotatweaks$addSlot(new BackpackSlot(owner, backpack, i));
+		}
+	}
+
+	@Unique
+	private int sotatweaks$backpackStart;
+
+	/** Moves the clicked slot's stack into a range of slots; true if anything moved. */
+	@Unique
+	private boolean sotatweaks$move(Slot from, int start, int end) {
+		ItemStack stack = from.getItem();
+		int before = stack.getCount();
+		((AbstractContainerMenuInvoker) this).sotatweaks$moveItemStackTo(stack, start, end, false);
+		if (stack.getCount() == before) {
+			return false;
+		}
+		if (stack.isEmpty()) {
+			from.setByPlayer(ItemStack.EMPTY);
+		} else {
+			from.setChanged();
+		}
+		return true;
 	}
 
 	/**
@@ -40,6 +70,12 @@ public abstract class InventoryMenuMixin {
 		InventoryMenu menu = (InventoryMenu) (Object) this;
 		Slot clicked = menu.slots.get(index);
 		if (!clicked.hasItem()) {
+			return;
+		}
+		if (clicked instanceof BackpackSlot) {
+			// Backpack -> inventory (main rows first, then the hotbar).
+			this.sotatweaks$move(clicked, INVENTORY_START, OFFHAND);
+			cir.setReturnValue(ItemStack.EMPTY);
 			return;
 		}
 		if (clicked instanceof ExtraInventorySlot) {
@@ -60,6 +96,12 @@ public abstract class InventoryMenuMixin {
 				cir.setReturnValue(ItemStack.EMPTY);
 				return;
 			}
+		}
+		// With a backpack worn, shift-click moves items from the inventory into it, like into an
+		// open chest. If it is full, vanilla's main <-> hotbar move happens instead.
+		if (index != OFFHAND && Backpack.worn(player)
+				&& this.sotatweaks$move(clicked, this.sotatweaks$backpackStart, this.sotatweaks$backpackStart + Backpack.SIZE)) {
+			cir.setReturnValue(ItemStack.EMPTY);
 		}
 	}
 }

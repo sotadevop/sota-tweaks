@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "minecraft:leather",
+    "D": "minecraft:diamond",
+    "C": "minecraft:chest"
+  },
+  "pattern": [
+    "LLL",
+    "LDL",
+    "LCL"
+  ],
+  "result": {
+    "id": "sotatweaks:backpack"
+  }
+}

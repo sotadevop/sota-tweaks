@@ -1,5 +1,6 @@
 package io.github.sotadevop.sotatweaks;
 
+import io.github.sotadevop.sotatweaks.backpack.Backpack;
 import io.github.sotadevop.sotatweaks.companions.Companions;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlots;
 import io.github.sotadevop.sotatweaks.magicmirror.MagicMirror;
@@ -21,6 +22,7 @@ public class SotaTweaks implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		SotaTweaksConfig.load();
+		Backpack.register();
 		ExtraSlots.register();
 		MagicMirror.register();
 		PermanentPearl.register();

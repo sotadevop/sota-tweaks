@@ -24,7 +24,7 @@ public class SotaTweaksScreen extends Screen {
 	private static final int GAP = 4;
 	/** Two columns of rows, so all tweaks fit on a 427 x 240 screen (GUI scale 2 at 480p). */
 	private static final int COLUMN_GAP = 10;
-	private static final int ROWS_PER_COLUMN = 5;
+	private static final int ROWS_PER_COLUMN = 6;
 	private static final int COLUMN_WIDTH = TOGGLE_WIDTH + GAP + OPTIONS_WIDTH;
 	private static final int ROW_HEIGHT = 24;
 	private static final int BUTTON_HEIGHT = 20;
@@ -53,6 +53,8 @@ public class SotaTweaksScreen extends Screen {
 		row("sotatweaks.keepinventory", () -> config.keepInventory.enabled, v -> config.keepInventory.enabled = v, null);
 		row("sotatweaks.equipmentslots", () -> config.equipmentSlots.enabled, v -> config.equipmentSlots.enabled = v,
 				EquipmentSlotsOptionsScreen::new);
+		row("sotatweaks.backpack", () -> config.backpack.enabled, v -> config.backpack.enabled = v,
+				BackpackOptionsScreen::new);
 		row("sotatweaks.magicmirror", () -> config.magicMirror.enabled, v -> config.magicMirror.enabled = v, null);
 		row("sotatweaks.permanentpearl", () -> config.permanentPearl.enabled, v -> config.permanentPearl.enabled = v, null);
 		row("sotatweaks.companions", () -> config.companions.enabled, v -> config.companions.enabled = v,
