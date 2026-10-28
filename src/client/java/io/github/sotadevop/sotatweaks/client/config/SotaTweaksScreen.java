@@ -62,12 +62,26 @@ public class SotaTweaksScreen extends Screen {
 		row("sotatweaks.torchkey", () -> config.torchKey.enabled, v -> config.torchKey.enabled = v, null);
 		row("sotatweaks.chestsearch", () -> config.chestSearch.enabled, v -> config.chestSearch.enabled = v,
 				ChestSearchOptionsScreen::new);
+		screenRow("sotatweaks.appearance", AppearanceOptionsScreen::new);
 		int y = this.top + ROWS_PER_COLUMN * ROW_HEIGHT;
 		this.rowsBottom = y;
 
 		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> this.onClose())
 				.bounds(this.width / 2 - 100, y + ROW_HEIGHT, 200, BUTTON_HEIGHT)
 				.build());
+	}
+
+	/** A row that only opens a settings screen (no on/off switch), in the next free place. */
+	private void screenRow(String key, Function<Screen, Screen> screen) {
+		int x = this.left + (this.rowIndex / ROWS_PER_COLUMN) * (COLUMN_WIDTH + COLUMN_GAP);
+		int y = this.top + (this.rowIndex % ROWS_PER_COLUMN) * ROW_HEIGHT;
+		this.rowIndex++;
+		Button button = Button.builder(Component.translatable("sotatweaks.settings.open", Component.translatable(key)),
+						b -> this.minecraft.setScreenAndShow(screen.apply(this)))
+				.bounds(x, y, TOGGLE_WIDTH, BUTTON_HEIGHT)
+				.tooltip(Tooltip.create(Component.translatable(key + ".description")))
+				.build();
+		this.addRenderableWidget(button);
 	}
 
 	/**

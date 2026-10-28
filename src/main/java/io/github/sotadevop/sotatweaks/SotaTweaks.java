@@ -3,6 +3,7 @@ package io.github.sotadevop.sotatweaks;
 import io.github.sotadevop.sotatweaks.backpack.Backpack;
 import io.github.sotadevop.sotatweaks.companions.Companions;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlots;
+import io.github.sotadevop.sotatweaks.equipment.GearVisibility;
 import io.github.sotadevop.sotatweaks.magicmirror.MagicMirror;
 import io.github.sotadevop.sotatweaks.pearl.PermanentPearl;
 import io.github.sotadevop.sotatweaks.torchkey.TorchKey;
@@ -24,6 +25,7 @@ public class SotaTweaks implements ModInitializer {
 		SotaTweaksConfig.load();
 		Backpack.register();
 		ExtraSlots.register();
+		GearVisibility.register();
 		MagicMirror.register();
 		PermanentPearl.register();
 		TorchKey.register();

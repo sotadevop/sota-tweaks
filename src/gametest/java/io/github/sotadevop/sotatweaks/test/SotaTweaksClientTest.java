@@ -5,6 +5,7 @@ import io.github.sotadevop.sotatweaks.client.chestsearch.ChestSearch;
 import io.github.sotadevop.sotatweaks.client.chestsearch.ChestSearchField;
 import io.github.sotadevop.sotatweaks.client.compat.LambDynLightsCompat;
 import io.github.sotadevop.sotatweaks.client.config.BetaMenuOptionsScreen;
+import io.github.sotadevop.sotatweaks.client.config.AppearanceOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.BackpackOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.ChestSearchOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.CompanionsOptionsScreen;
@@ -16,6 +17,8 @@ import io.github.sotadevop.sotatweaks.backpack.Backpack;
 import io.github.sotadevop.sotatweaks.backpack.BackpackSlot;
 import io.github.sotadevop.sotatweaks.companions.Companions;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlot;
+import io.github.sotadevop.sotatweaks.equipment.GearVisibility;
+import io.github.sotadevop.sotatweaks.client.equipment.AppearanceClient;
 import io.github.sotadevop.sotatweaks.magicmirror.MagicMirror;
 import io.github.sotadevop.sotatweaks.pearl.PermanentPearl;
 import io.github.sotadevop.sotatweaks.torchkey.TorchKey;
@@ -99,6 +102,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			permanentPearl(context, server);
 			companions(context, server);
 			backpack(context, server);
+			appearance(context, server);
 			lambDynamicLights(context);
 		}
 	}
@@ -139,6 +143,10 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.setScreen(() -> new BackpackOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
 		context.waitTicks(5);
 		context.takeScreenshot("06e-settings-backpack");
+
+		context.setScreen(() -> new AppearanceOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
+		context.waitTicks(5);
+		context.takeScreenshot("06f-settings-appearance");
 
 		context.setScreen(() -> new ChestSearchOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
 		context.waitTicks(5);
@@ -642,6 +650,51 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 	private static int backpackCount(ItemStack backpack, net.minecraft.world.item.Item item) {
 		ItemContainerContents contents = backpack.get(DataComponents.CONTAINER);
 		return contents == null ? 0 : contents.nonEmptyItemCopyStream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+	}
+
+	/**
+	 * Appearance: hidden gear reaches the server (so other players see it hidden too); hidden armor
+	 * only changes the own view. Screenshots before and after hiding.
+	 */
+	private static void appearance(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+			p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+			ExtraSlot.TOTEM.set(p, new ItemStack(Items.TOTEM_OF_UNDYING));
+			ExtraSlot.LIGHT.set(p, new ItemStack(Items.LANTERN));
+		});
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+		context.waitTicks(10);
+		context.takeScreenshot("25-appearance-all-shown");
+
+		SotaTweaksConfig.Appearance config = SotaTweaksConfig.get().appearance;
+		context.runOnClient(mc -> {
+			config.helmet = false;
+			config.totem = false;
+			AppearanceClient.send();
+		});
+		context.waitTicks(10);
+		check(server.computeOnServer(s -> GearVisibility.hidden(player(s), ExtraSlot.TOTEM)),
+				"the server should know the totem is hidden, so other players see it hidden");
+		check(!server.computeOnServer(s -> GearVisibility.hidden(player(s), ExtraSlot.LIGHT)), "the light should still show");
+		check(context.computeOnClient(mc -> GearVisibility.hidden(mc.player, ExtraSlot.TOTEM)),
+				"the hidden totem should come back to the clients");
+		check(context.computeOnClient(mc -> EquipmentSlotsClient.headItemToDraw(mc.player, EquipmentSlot.HEAD,
+				mc.player.getItemBySlot(EquipmentSlot.HEAD)).isEmpty()), "the hidden helmet should not be drawn in the own view");
+		check(context.computeOnClient(mc -> !EquipmentSlotsClient.headItemToDraw(mc.player, EquipmentSlot.CHEST,
+				mc.player.getItemBySlot(EquipmentSlot.CHEST)).isEmpty()), "the chestplate should still be drawn");
+		check(server.computeOnServer(s -> player(s).getItemBySlot(EquipmentSlot.HEAD).is(Items.IRON_HELMET)),
+				"hiding must not take the helmet off");
+		context.takeScreenshot("26-appearance-helmet-and-totem-hidden");
+
+		context.runOnClient(mc -> {
+			config.helmet = true;
+			config.totem = true;
+			AppearanceClient.send();
+			mc.options.setCameraType(CameraType.FIRST_PERSON);
+		});
+		context.waitTicks(5);
 	}
 
 	/** With LambDynamicLights in the dev run, the light slot integration must have been picked up. */

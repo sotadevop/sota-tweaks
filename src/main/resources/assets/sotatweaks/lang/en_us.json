@@ -10,6 +10,7 @@
 
 	"sotatweaks.settings.title": "Sota Tweaks",
 	"sotatweaks.settings.options": "Options...",
+	"sotatweaks.settings.open": "%s...",
 	"sotatweaks.settings.hint": "Changes apply right away, also in a running world.",
 
 	"sotatweaks.betamenu": "Beta Menu",
@@ -68,6 +69,22 @@
 	"sotatweaks.backpack.description": "A backpack worn in its own slot adds 27 slots under your inventory. Recipe: leather around a diamond, a chest under the diamond.",
 	"sotatweaks.backpack.pickup": "Pick up into backpack",
 	"sotatweaks.backpack.pickup.description": "When your inventory is full, picked-up items go into the backpack.",
+
+	"sotatweaks.appearance": "Appearance",
+	"sotatweaks.appearance.description": "What shows on your character. Hidden gear is hidden for everyone; hidden armor only in your own view. Everything keeps working.",
+	"sotatweaks.appearance.shown": "Shown",
+	"sotatweaks.appearance.hidden": "Hidden",
+	"sotatweaks.appearance.helmet": "Helmet",
+	"sotatweaks.appearance.chestplate": "Chestplate",
+	"sotatweaks.appearance.leggings": "Leggings",
+	"sotatweaks.appearance.boots": "Boots",
+	"sotatweaks.appearance.headgear": "Headgear",
+	"sotatweaks.appearance.elytra": "Elytra",
+	"sotatweaks.appearance.backpack": "Backpack",
+	"sotatweaks.appearance.light": "Light (right hip)",
+	"sotatweaks.appearance.totem": "Totem (left hip)",
+	"sotatweaks.appearance.armor.tooltip": "Only changes what you see. Other players still see your armor, and it still protects you.",
+	"sotatweaks.appearance.gear.tooltip": "Hidden for everyone, you and other players. The item still works.",
 
 	"sotatweaks.torchkey": "Torch Key",
 	"sotatweaks.torchkey.description": "A key that places a torch from your inventory where you look, without switching items. Set the key in Controls. Never uses the torch in the light slot.",

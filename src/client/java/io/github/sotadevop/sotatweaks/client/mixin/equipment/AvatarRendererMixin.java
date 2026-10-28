@@ -4,6 +4,7 @@ import io.github.sotadevop.sotatweaks.client.backpack.BackpackLayer;
 import io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient;
 import io.github.sotadevop.sotatweaks.client.equipment.LightAtHipLayer;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlot;
+import io.github.sotadevop.sotatweaks.equipment.GearVisibility;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
@@ -30,7 +31,8 @@ public abstract class AvatarRendererMixin {
 	@Inject(method = "<init>", at = @At("TAIL"))
 	private void sotatweaks$addLightLayer(CallbackInfo ci) {
 		AvatarRenderer renderer = (AvatarRenderer) (Object) this;
-		((LivingEntityRendererInvoker) renderer).sotatweaks$addLayer(new LightAtHipLayer(renderer));
+		((LivingEntityRendererInvoker) renderer).sotatweaks$addLayer(new LightAtHipLayer(renderer, LightAtHipLayer.LIGHT, LightAtHipLayer.RIGHT));
+		((LivingEntityRendererInvoker) renderer).sotatweaks$addLayer(new LightAtHipLayer(renderer, LightAtHipLayer.TOTEM, LightAtHipLayer.LEFT));
 		((LivingEntityRendererInvoker) renderer).sotatweaks$addLayer(new BackpackLayer(renderer));
 	}
 
@@ -44,8 +46,9 @@ public abstract class AvatarRendererMixin {
 		FabricRenderState data = (FabricRenderState) state;
 		data.setData(EquipmentSlotsClient.WINGS, wings);
 
-		prepare(data, LightAtHipLayer.LIGHT, player != null ? ExtraSlot.LIGHT.getIfEnabled(player) : ItemStack.EMPTY, avatar);
-		prepare(data, BackpackLayer.BACKPACK, player != null ? ExtraSlot.BACKPACK.getIfEnabled(player) : ItemStack.EMPTY, avatar);
+		prepare(data, LightAtHipLayer.LIGHT, player != null ? GearVisibility.toDraw(player, ExtraSlot.LIGHT) : ItemStack.EMPTY, avatar);
+		prepare(data, LightAtHipLayer.TOTEM, player != null ? GearVisibility.toDraw(player, ExtraSlot.TOTEM) : ItemStack.EMPTY, avatar);
+		prepare(data, BackpackLayer.BACKPACK, player != null ? GearVisibility.toDraw(player, ExtraSlot.BACKPACK) : ItemStack.EMPTY, avatar);
 	}
 
 	/** Updates (or clears) the item render state stored under a key, creating it the first time. */

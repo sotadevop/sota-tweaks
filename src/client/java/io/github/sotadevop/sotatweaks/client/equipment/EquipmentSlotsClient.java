@@ -7,6 +7,7 @@ import io.github.sotadevop.sotatweaks.SotaTweaksConfig.EquipmentSlots.Position;
 import io.github.sotadevop.sotatweaks.client.mixin.equipment.SlotAccessor;
 import io.github.sotadevop.sotatweaks.backpack.BackpackContainer;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlot;
+import io.github.sotadevop.sotatweaks.equipment.GearVisibility;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlotContainer;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
@@ -95,23 +96,33 @@ public final class EquipmentSlotsClient {
 
 	/** The stack whose wings should be drawn on this player, or EMPTY. */
 	public static ItemStack wingsFor(Player player) {
-		return ExtraSlot.ELYTRA.getIfEnabled(player);
+		return GearVisibility.toDraw(player, ExtraSlot.ELYTRA);
 	}
 
-	/** The headgear to draw on this player's head instead of the helmet, or EMPTY. */
+	/**
+	 * The headgear this player wears, or EMPTY; for its effects, like the pumpkin overlay, which
+	 * stay when the headgear is hidden on the model.
+	 */
 	public static ItemStack headgearFor(Player player) {
 		return ExtraSlot.HEADGEAR.getIfEnabled(player);
 	}
 
-	/** For renderers: the head item to draw, which is the headgear if a player has one. */
+	/**
+	 * For renderers: the armor piece to draw for a slot. On the head that is the headgear if the
+	 * player wears one and shows it. Armor pieces the local player hid in Appearance are not drawn,
+	 * but only in their own view: other players' models are never changed here.
+	 */
 	public static ItemStack headItemToDraw(LivingEntity entity, EquipmentSlot slot, ItemStack worn) {
-		if (slot == EquipmentSlot.HEAD && entity instanceof Player player) {
-			ItemStack headgear = headgearFor(player);
+		if (!(entity instanceof Player player)) {
+			return worn;
+		}
+		if (slot == EquipmentSlot.HEAD) {
+			ItemStack headgear = GearVisibility.toDraw(player, ExtraSlot.HEADGEAR);
 			if (!headgear.isEmpty()) {
 				return headgear;
 			}
 		}
-		return worn;
+		return player == Minecraft.getInstance().player && AppearanceClient.armorHidden(slot) ? ItemStack.EMPTY : worn;
 	}
 
 	/** Which extra slot a menu slot is, or null. Works for the slots and creative's wrappers. */

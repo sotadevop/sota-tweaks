@@ -48,6 +48,7 @@ public final class SotaTweaksConfig {
 	public final TorchKey torchKey = new TorchKey();
 	public final Companions companions = new Companions();
 	public final Backpack backpack = new Backpack();
+	public final Appearance appearance = new Appearance();
 	public final ChestSearch chestSearch = new ChestSearch();
 
 	/** Beta 1.7.3 look for the title screen, pause menu, options and world selection (client only). */
@@ -118,6 +119,23 @@ public final class SotaTweaksConfig {
 		public int delaySeconds() {
 			return Math.clamp(this.delay, 0, MAX_DELAY_SECONDS);
 		}
+	}
+
+	/**
+	 * What shows on the player's character model (client only). Gear switched off here is hidden
+	 * for everyone (the choice is sent to the server); armor switched off is hidden only in this
+	 * player's own view. Only the look changes.
+	 */
+	public static final class Appearance {
+		public volatile boolean helmet = true;
+		public volatile boolean chestplate = true;
+		public volatile boolean leggings = true;
+		public volatile boolean boots = true;
+		public volatile boolean headgear = true;
+		public volatile boolean elytra = true;
+		public volatile boolean backpack = true;
+		public volatile boolean light = true;
+		public volatile boolean totem = true;
 	}
 
 	/** The backpack: worn in its own slot, adds 27 slots under the inventory. */
