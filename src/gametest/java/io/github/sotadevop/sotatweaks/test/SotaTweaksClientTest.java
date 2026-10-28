@@ -615,7 +615,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		// GUI scale 1: room for the 3 rows under the window instead of the side strip.
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(1);
-			mc.resizeDisplay();
+			mc.resizeGui();
 		});
 		context.waitTicks(5);
 		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
@@ -623,7 +623,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.takeScreenshot("22b-backpack-panel-below");
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(0);
-			mc.resizeDisplay();
+			mc.resizeGui();
 		});
 		context.waitTicks(5);
 		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
