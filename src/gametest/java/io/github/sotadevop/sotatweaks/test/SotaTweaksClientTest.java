@@ -556,8 +556,8 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 
 	/**
 	 * Backpack: overflow from a full inventory goes in, the panel slots read and write the item, the
-	 * contents stay in the item when it is taken off, and nothing nests. Screenshots: the panel, the
-	 * backpack on the back, and the light at the hip from the side.
+	 * contents stay in the item when it is taken off, and nothing nests. Screenshots: the panel next
+	 * to the window (small screen) and under it (GUI scale 1), and the backpack on the back.
 	 */
 	private static void backpack(ClientGameTestContext context, TestServerContext server) {
 		useMirror(server);
@@ -612,6 +612,22 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		context.waitTicks(10);
 		context.takeScreenshot("22-backpack-panel");
+		// GUI scale 1: room for the 3 rows under the window instead of the side strip.
+		context.runOnClient(mc -> {
+			mc.options.guiScale().set(1);
+			mc.resizeDisplay();
+		});
+		context.waitTicks(5);
+		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		context.waitTicks(10);
+		context.takeScreenshot("22b-backpack-panel-below");
+		context.runOnClient(mc -> {
+			mc.options.guiScale().set(0);
+			mc.resizeDisplay();
+		});
+		context.waitTicks(5);
+		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		context.waitTicks(5);
 		check(context.computeOnClient(mc -> mc.player.inventoryMenu.slots.stream()
 						.anyMatch(slot -> slot instanceof BackpackSlot && slot.isActive() && slot.getItem().is(Items.DIAMOND))),
 				"the client should show the diamonds in the backpack panel");
@@ -620,14 +636,6 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		context.waitTicks(10);
 		context.takeScreenshot("23-backpack-on-back");
-		context.runOnClient(mc -> {
-			mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-			mc.player.setYRot(mc.player.getYRot() + 90f);
-			mc.player.setYBodyRot(mc.player.getYRot());
-			mc.player.setYHeadRot(mc.player.getYRot());
-		});
-		context.waitTicks(10);
-		context.takeScreenshot("24-side-view");
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 	}
 

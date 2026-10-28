@@ -27,8 +27,8 @@ public abstract class AbstractContainerScreenMixin extends Screen {
 	@Inject(method = "init", at = @At(value = "FIELD", opcode = Opcodes.PUTFIELD,
 			target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;topPos:I", shift = At.Shift.AFTER))
 	private void sotatweaks$roomForBackpack(CallbackInfo ci) {
-		if ((Object) this instanceof InventoryScreen && BackpackPanel.shown()) {
-			this.topPos = BackpackPanel.windowTop(this.height, this.topPos);
+		if ((Object) this instanceof InventoryScreen screen && BackpackPanel.shown()) {
+			this.topPos = BackpackPanel.windowTop(screen.getMenu(), this.height, this.topPos);
 		}
 	}
 }

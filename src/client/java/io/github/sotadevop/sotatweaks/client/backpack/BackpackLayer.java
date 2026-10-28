@@ -28,8 +28,8 @@ public class BackpackLayer<S extends HumanoidRenderState, M extends HumanoidMode
 	 * out to clear a chestplate (+z is the back in model space).
 	 */
 	private static final float Y = 5.5f;
-	private static final float Z = 4.8f;
-	private static final float SCALE = 0.55f;
+	private static final float Z = 5.1f;
+	private static final float SCALE = 0.65f;
 
 	public BackpackLayer(RenderLayerParent<S, M> parent) {
 		super(parent);

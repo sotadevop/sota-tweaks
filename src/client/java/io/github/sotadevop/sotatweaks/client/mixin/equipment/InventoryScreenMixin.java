@@ -18,7 +18,6 @@ public abstract class InventoryScreenMixin {
 	@Inject(method = "init", at = @At("TAIL"))
 	private void sotatweaks$placeExtraSlots(CallbackInfo ci) {
 		EquipmentSlotsClient.placeSurvival(((InventoryScreen) (Object) this).getMenu());
-		BackpackPanel.place(((InventoryScreen) (Object) this).getMenu());
 	}
 
 	/** Drawn before the player model, so the model stays in front if it reaches into a frame. */
@@ -30,6 +29,7 @@ public abstract class InventoryScreenMixin {
 		AbstractContainerScreenAccessor pos = (AbstractContainerScreenAccessor) screen;
 		EquipmentSlotsClient.drawSurvivalFrames(graphics, pos.sotatweaks$leftPos(), pos.sotatweaks$topPos(),
 				EquipmentSlotsClient.shownSlots(screen.getMenu()));
+		BackpackPanel.update(screen.getMenu(), screen.width, screen.height, pos.sotatweaks$leftPos(), pos.sotatweaks$topPos());
 		if (BackpackPanel.shown()) {
 			BackpackPanel.draw(graphics, pos.sotatweaks$leftPos(), pos.sotatweaks$topPos());
 		}

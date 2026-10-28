@@ -148,6 +148,12 @@ public final class EquipmentSlotsClient {
 		return layout() == Position.NEXT_TO_OFFHAND && shown.size() <= COLUMN_MAX;
 	}
 
+	/** Whether the survival inventory shows a row of extra slots above the armor (outside the window). */
+	public static boolean usesRowAboveArmor(AbstractContainerMenu menu) {
+		List<Slot> shown = shownSlots(menu);
+		return !shown.isEmpty() && !useColumn(shown);
+	}
+
 	/** Places the shown slots of the survival inventory for the current layout. */
 	public static void placeSurvival(AbstractContainerMenu menu) {
 		List<Slot> shown = shownSlots(menu);
