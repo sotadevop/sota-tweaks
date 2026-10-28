@@ -47,7 +47,7 @@ public class BackpackLayer<S extends HumanoidRenderState, M extends HumanoidMode
 		this.getParentModel().body.translateAndRotate(poseStack);
 		poseStack.translate(0f, Y / 16f, Z / 16f);
 		// Model space has y pointing down; turned so the item model stands upright.
-		poseStack.mulPose(Axis.ZP.rotationDegrees(180f));
+		poseStack.rotateDegrees(Axis.ZP, 180f);
 		poseStack.scale(SCALE, SCALE, SCALE);
 		item.submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		poseStack.popPose();
