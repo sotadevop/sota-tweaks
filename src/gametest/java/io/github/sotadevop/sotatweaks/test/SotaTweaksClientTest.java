@@ -641,6 +641,49 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 				"the client should show the diamonds in the backpack panel");
 		context.setScreen(() -> null);
 
+		// In a chest: the backpack is there too, and shift-click goes chest -> inventory first,
+		// backpack -> chest first.
+		BlockPos chest = server.computeOnServer(s -> player(s).blockPosition().offset(0, 0, 2));
+		server.runCommand("setblock " + chest.getX() + " " + chest.getY() + " " + chest.getZ()
+				+ " minecraft:chest{Items:[{Slot:0b,id:\"minecraft:emerald\",count:4}]}");
+		context.waitTicks(5);
+		server.runOnServer(s -> player(s).openMenu((ChestBlockEntity) s.overworld().getBlockEntity(chest)));
+		context.waitForScreen(ContainerScreen.class);
+		context.waitTicks(10);
+		context.takeScreenshot("27-chest-with-backpack");
+		check(context.computeOnClient(mc -> mc.player.containerMenu.slots.stream()
+						.anyMatch(slot -> slot instanceof BackpackSlot && slot.isActive() && slot.getItem().is(Items.DIAMOND))),
+				"the chest screen should show the backpack with its diamonds");
+		boolean[] moves = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			var menu = p.containerMenu;
+			menu.quickMoveStack(p, 0); // the emeralds, chest slot 0
+			boolean toInventory = p.getInventory().countItem(Items.EMERALD) == 4;
+			int diamondSlot = -1;
+			for (int i = 0; i < menu.slots.size(); i++) {
+				if (menu.slots.get(i) instanceof BackpackSlot && menu.slots.get(i).getItem().is(Items.DIAMOND)) {
+					diamondSlot = i;
+				}
+			}
+			menu.quickMoveStack(p, diamondSlot);
+			boolean toChest = menu.slots.get(0).getItem().is(Items.DIAMOND) || menu.slots.get(1).getItem().is(Items.DIAMOND);
+			return new boolean[] {toInventory, toChest};
+		});
+		check(moves[0], "shift-click from the chest should fill the inventory first, not the backpack");
+		check(moves[1], "shift-click from the backpack should move into the chest");
+		context.runOnClient(mc -> {
+			mc.options.guiScale().set(1);
+			mc.resizeGui();
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("27b-chest-with-backpack-below");
+		context.runOnClient(mc -> {
+			mc.options.guiScale().set(0);
+			mc.resizeGui();
+		});
+		context.setScreen(() -> null);
+		context.waitTicks(5);
+
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		context.waitTicks(10);
 		context.takeScreenshot("23-backpack-on-back");

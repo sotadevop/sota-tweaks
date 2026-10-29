@@ -4,6 +4,7 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"backpack.AbstractContainerScreenMixin",
+		"backpack.ContainerBackgroundMixin",
 		"backpack.InventoryScreenMixin",
 		"betamenu.LogoRendererMixin",
 		"betamenu.ScreenMixin",

@@ -3,6 +3,7 @@
 	"package": "io.github.sotadevop.sotatweaks.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"backpack.ContainerMenusMixin",
 		"backpack.InventoryMixin",
 		"durability.ItemStackMixin",
 		"equipment.AbstractContainerMenuInvoker",
