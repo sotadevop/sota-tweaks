@@ -992,6 +992,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		boolean book = server.computeOnServer(s -> {
 			ServerPlayer p = player(s);
 			EnchantmentMenu menu = (EnchantmentMenu) p.containerMenu;
+			p.setExperienceLevels(30); // Mending needs level 25
 			menu.getSlot(0).set(new ItemStack(Items.BOOK));
 			var registry = EnchantChoice.registry(s.registryAccess());
 			var mending = registry.getOrThrow(Enchantments.MENDING);
