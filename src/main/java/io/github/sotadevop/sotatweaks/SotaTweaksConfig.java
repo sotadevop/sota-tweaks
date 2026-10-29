@@ -49,6 +49,7 @@ public final class SotaTweaksConfig {
 	public final Companions companions = new Companions();
 	public final Backpack backpack = new Backpack();
 	public final Appearance appearance = new Appearance();
+	public final Enchanting enchanting = new Enchanting();
 	public final ChestSearch chestSearch = new ChestSearch();
 
 	/** Beta 1.7.3 look for the title screen, pause menu, options and world selection (client only). */
@@ -136,6 +137,14 @@ public final class SotaTweaksConfig {
 		public volatile boolean backpack = true;
 		public volatile boolean light = true;
 		public volatile boolean totem = true;
+	}
+
+	/**
+	 * Chosen enchanting: the enchanting table lists every enchantment that fits the item and you pick
+	 * one, instead of three random offers. Off: vanilla's table.
+	 */
+	public static final class Enchanting {
+		public volatile boolean enabled = true;
 	}
 
 	/** The backpack: worn in its own slot, adds 27 slots under the inventory. */
