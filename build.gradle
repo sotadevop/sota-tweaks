@@ -79,6 +79,9 @@ dependencies {
 	compileOnly("maven.modrinth:inventory-profiles-next:${project.ipn_version}") { transitive = false }
 	localRuntime("maven.modrinth:libipn:${project.libipn_version}") { transitive = false }
 	localRuntime("maven.modrinth:fabric-language-kotlin:${project.fabric_kotlin_version}") { transitive = false }
+	// Dev runs only: Mouse Tweaks, which handles left clicks in inventory screens itself; the client
+	// test clicks the mod's own buttons with a real (simulated) mouse alongside it.
+	localRuntime("maven.modrinth:mouse-tweaks:${project.mousetweaks_version}") { transitive = false }
 }
 
 // LambDynamicLights jar -> META-INF/jars/lambdynamiclights-api-*.jar -> META-INF/jars/yumi-commons-*.jar
