@@ -29,7 +29,7 @@ jobs:
 
       - name: Probe
         run: |
-          CLASSES=""; FIND=""; BYTECODE=""; METHODS=""; RESOURCES=""; CALLERS=""; CAT=""
+          CLASSES=""; FIND=""; BYTECODE=""; METHODS=""; RESOURCES=""; CALLERS=""; CAT=""; GREP=""
           source .github/probe-request.env
           jars=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null \
             | grep -E 'minecraft|fabric|lambdynamiclights' | grep -vE 'sources|javadoc' | sort -u)
@@ -93,6 +93,19 @@ jobs:
               echo "=== resources matching $RESOURCES"
               for j in $jars; do unzip -Z1 "$j" 2>/dev/null | grep -E "$RESOURCES" | sed "s|^|$(basename $j): |"; done | head -100
             fi
+            # GREP entries: jarNamePart::regex - classes of that jar whose bytes contain regex, with
+            # their disassembly around each match.
+            for entry in $GREP; do
+              jn="${entry%%::*}"; re="${entry#*::}"
+              echo "=== grep $jn $re"
+              rm -rf /tmp/g && mkdir /tmp/g
+              for j in $jars; do case "$(basename $j)" in *$jn*) unzip -qo "$j" -d /tmp/g '*.class' 2>/dev/null; break;; esac; done
+              for f in $(grep -rlaE "$re" /tmp/g | head -8); do
+                c=${f#/tmp/g/}; c=${c%.class}
+                echo "--- $c"
+                javap -c -p -cp "/tmp/g:$cp" "$c" 2>/dev/null | grep -nE -B4 -A14 "$re" | head -90
+              done
+            done
             # CAT entries: jarNamePart::path - prints a resource file from the first matching jar.
             for entry in $CAT; do
               jn="${entry%%::*}"; f="${entry#*::}"
