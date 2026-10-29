@@ -29,7 +29,7 @@ jobs:
 
       - name: Probe
         run: |
-          CLASSES=""; FIND=""; BYTECODE=""; METHODS=""; RESOURCES=""; CALLERS=""; CAT=""; GREP=""
+          CLASSES=""; FIND=""; BYTECODE=""; METHODS=""; RESOURCES=""; CALLERS=""; CAT=""; GREP=""; EXTRACT=""
           source .github/probe-request.env
           jars=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null \
             | grep -E 'minecraft|fabric|lambdynamiclights' | grep -vE 'sources|javadoc' | sort -u)
@@ -112,6 +112,13 @@ jobs:
               echo "=== file $jn $f"
               for j in $jars; do case "$(basename $j)" in *$jn*) unzip -p "$j" "$f" 2>/dev/null && break;; esac; done | strings -n 3 | head -200
             done
+            # EXTRACT entries: paths inside the Minecraft client jar, published as files (vanilla
+            # textures to compare against).
+            mkdir -p /tmp/extract
+            for f in $EXTRACT; do
+              for j in $jars; do case "$j" in *minecraft-client*) unzip -qo "$j" "$f" -d /tmp/extract 2>/dev/null && break;; esac; done
+            done
+            echo "=== extracted"; find /tmp/extract -type f
           } > probe.txt
           wc -l probe.txt
 
@@ -120,7 +127,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir /tmp/out && cp probe.txt /tmp/out/ && cd /tmp/out
+          mkdir /tmp/out && cp probe.txt /tmp/out/ && (cp -r /tmp/extract/. /tmp/out/ 2>/dev/null || true) && cd /tmp/out
           git init -q -b ci-probe
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
