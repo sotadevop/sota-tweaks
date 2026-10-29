@@ -305,7 +305,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		context.waitTicks(10);
-		context.runOnClient(mc -> mc.getToastManager().clear());
+		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.waitTicks(1);
 		context.takeScreenshot("17c-backpack-right-resource-pack");
 		context.runOnClient(mc -> {
@@ -316,7 +316,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		context.waitTicks(10);
-		context.runOnClient(mc -> mc.getToastManager().clear());
+		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.waitTicks(1);
 		context.takeScreenshot("17d-backpack-below-resource-pack");
 		context.runOnClient(mc -> {
@@ -658,7 +658,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		context.waitTicks(10);
-		context.runOnClient(mc -> mc.getToastManager().clear());
+		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.waitTicks(1);
 		context.takeScreenshot("22-backpack-panel");
 		// GUI scale 1: room for the 3 rows under the window instead of the side strip.
@@ -670,7 +670,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		context.waitTicks(10);
-		context.runOnClient(mc -> mc.getToastManager().clear());
+		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.waitTicks(1);
 		context.takeScreenshot("22b-backpack-panel-below");
 		check(context.computeOnClient(mc -> {
@@ -702,7 +702,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> player(s).openMenu((ChestBlockEntity) s.overworld().getBlockEntity(chest)));
 		context.waitForScreen(ContainerScreen.class);
 		context.waitTicks(10);
-		context.runOnClient(mc -> mc.getToastManager().clear());
+		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.waitTicks(1);
 		context.takeScreenshot("27-chest-with-backpack");
 		check(context.computeOnClient(mc -> mc.player.containerMenu.slots.stream()
@@ -731,7 +731,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			mc.resizeGui();
 		});
 		context.waitTicks(10);
-		context.runOnClient(mc -> mc.getToastManager().clear());
+		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.waitTicks(1);
 		context.takeScreenshot("27b-chest-with-backpack-below");
 		context.runOnClient(mc -> {
@@ -770,7 +770,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> player(s).openMenu(s.overworld().getBlockState(table).getMenuProvider(s.overworld(), table)));
 		context.waitForScreen(CraftingScreen.class);
 		context.waitTicks(10);
-		context.runOnClient(mc -> mc.getToastManager().clear());
+		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.waitTicks(1);
 		context.takeScreenshot("29-crafting-with-backpack");
 		check(context.computeOnClient(mc -> mc.player.containerMenu.slots.stream().filter(slot -> slot instanceof BackpackSlot).count() == 27),
@@ -807,7 +807,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			mc.resizeGui();
 		});
 		context.waitTicks(10);
-		context.runOnClient(mc -> mc.getToastManager().clear());
+		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.waitTicks(1);
 		context.takeScreenshot("29b-crafting-with-backpack-below");
 		context.runOnClient(mc -> {
@@ -1068,7 +1068,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 				"15 bookshelves should give the table full power on the client");
 		check(server.computeOnServer(s -> java.util.Arrays.stream(((EnchantmentMenu) player(s).containerMenu).costs).allMatch(c -> c == 0)),
 				"vanilla's random offers should be off");
-		context.runOnClient(mc -> mc.getToastManager().clear());
+		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.waitTicks(1);
 		context.takeScreenshot("28-enchanting-list");
 
@@ -1095,7 +1095,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			return EnchantmentHelper.getItemEnchantmentLevel(registry.getOrThrow(Enchantments.UNBREAKING), p.containerMenu.getSlot(0).getItem()) == 3
 					&& p.experienceLevel == 23;
 		}), "Unbreaking III chosen on the screen should be applied for 4 levels");
-		context.runOnClient(mc -> mc.getToastManager().clear());
+		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.waitTicks(1);
 		context.takeScreenshot("28b-enchanting-after");
 
@@ -1133,7 +1133,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		check(target != null, "the list should show Knockback I for a sword");
 		context.getInput().setCursorPos(target[0], target[1]);
 		context.waitTicks(2);
-		context.runOnClient(mc -> mc.getToastManager().clear());
+		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.waitTicks(1);
 		context.takeScreenshot("28c-enchanting-hover");
 		context.getInput().pressMouse(0);
