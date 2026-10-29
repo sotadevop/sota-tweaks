@@ -6,6 +6,7 @@
 		"backpack.ContainerMenusMixin",
 		"backpack.InventoryMixin",
 		"durability.ItemStackMixin",
+		"enchanting.EnchantmentMenuMixin",
 		"equipment.AbstractContainerMenuInvoker",
 		"equipment.EndermanMixin",
 		"equipment.EquippableMixin",

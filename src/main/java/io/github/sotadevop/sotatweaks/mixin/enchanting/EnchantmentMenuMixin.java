@@ -4,7 +4,7 @@ import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import io.github.sotadevop.sotatweaks.enchanting.EnchantChoice;
 import io.github.sotadevop.sotatweaks.enchanting.EnchantingTable;
 import io.github.sotadevop.sotatweaks.mixin.equipment.AbstractContainerMenuInvoker;
-import net.minecraft.advancements.CriteriaTriggers;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -122,8 +122,7 @@ public abstract class EnchantmentMenuMixin implements EnchantingTable {
 		}
 		player.awardStat(Stats.ENCHANT_ITEM);
 		CriteriaTriggers.ENCHANTED_ITEM.trigger(serverPlayer, result, levelCost);
-		this.enchantSlots.setChanged();
-		this.slotsChanged(this.enchantSlots);
+		this.enchantSlots.setChanged(); // runs slotsChanged, which sends the new item and power
 		this.access.execute((world, pos) -> world.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS,
 				1.0f, world.getRandom().nextFloat() * 0.1f + 0.9f));
 		cir.setReturnValue(true);

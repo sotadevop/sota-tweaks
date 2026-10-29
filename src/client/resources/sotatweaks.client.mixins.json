@@ -10,6 +10,7 @@
 		"betamenu.ScreenMixin",
 		"betamenu.TitleScreenMixin",
 		"chestsearch.AbstractContainerScreenMixin",
+		"enchanting.EnchantmentScreenMixin",
 		"equipment.AbstractContainerScreenAccessor",
 		"equipment.AbstractRecipeBookScreenMixin",
 		"equipment.AvatarRendererMixin",

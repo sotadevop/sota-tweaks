@@ -16,6 +16,8 @@ import io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient;
 import io.github.sotadevop.sotatweaks.backpack.Backpack;
 import io.github.sotadevop.sotatweaks.backpack.BackpackSlot;
 import io.github.sotadevop.sotatweaks.companions.Companions;
+import io.github.sotadevop.sotatweaks.enchanting.EnchantChoice;
+import io.github.sotadevop.sotatweaks.enchanting.EnchantingTable;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlot;
 import io.github.sotadevop.sotatweaks.equipment.GearVisibility;
 import io.github.sotadevop.sotatweaks.client.equipment.AppearanceClient;
@@ -33,6 +35,7 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
@@ -53,11 +56,14 @@ import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -104,6 +110,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			backpack(context, server);
 			appearance(context, server);
 			lambDynamicLights(context);
+			enchanting(context, server);
 		}
 	}
 
@@ -288,6 +295,30 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		// Five slots don't fit above the offhand, so they form the row above the armor.
 		checkLayout(context, false);
 		context.setScreen(() -> null);
+
+		// The backpack with the pack: the strip on the right, then the rows below (GUI scale 1 for room).
+		server.runOnServer(s -> ExtraSlot.BACKPACK.set(player(s), new ItemStack(Backpack.ITEM)));
+		context.waitTicks(5);
+		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		context.waitTicks(10);
+		context.takeScreenshot("17c-backpack-right-resource-pack");
+		context.runOnClient(mc -> {
+			mc.options.guiScale().set(1);
+			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.BELOW;
+			mc.resizeGui();
+		});
+		context.waitTicks(5);
+		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		context.waitTicks(10);
+		context.takeScreenshot("17d-backpack-below-resource-pack");
+		context.runOnClient(mc -> {
+			mc.options.guiScale().set(0);
+			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.RIGHT;
+			mc.resizeGui();
+		});
+		context.setScreen(() -> null);
+		server.runOnServer(s -> ExtraSlot.BACKPACK.set(player(s), ItemStack.EMPTY));
+		context.waitTicks(5);
 		// A switched-off slot still shows while it holds something, so empty them first.
 		server.runOnServer(s -> {
 			ExtraSlot.LIGHT.set(player(s), ItemStack.EMPTY);
@@ -899,6 +930,81 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 	 * The creative screen opens on the tab that was selected last (a private static field), which is
 	 * the first tab in a fresh game. Sets it to the survival inventory tab, where the elytra slot is.
 	 */
+	/**
+	 * Chosen enchanting: a table with 15 bookshelves (power 30), a sword and lapis. Choices go
+	 * through the menu's button ids, like the screen's level buttons send them.
+	 */
+	private static void enchanting(ClientGameTestContext context, TestServerContext server) {
+		useMirror(server);
+		context.waitTicks(20);
+		BlockPos table = server.computeOnServer(s -> player(s).blockPosition().offset(0, 0, 4));
+		int x = table.getX();
+		int y = table.getY();
+		int z = table.getZ();
+		server.runCommand("fill " + (x - 2) + " " + y + " " + (z - 2) + " " + (x + 2) + " " + (y + 1) + " " + (z + 2) + " minecraft:bookshelf");
+		server.runCommand("fill " + (x - 1) + " " + y + " " + (z - 1) + " " + (x + 1) + " " + (y + 1) + " " + (z + 1) + " minecraft:air");
+		server.runCommand("setblock " + x + " " + y + " " + z + " minecraft:enchanting_table");
+		context.waitTicks(5);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.getInventory().clearContent();
+			p.setExperienceLevels(30);
+			p.openMenu(s.overworld().getBlockState(table).getMenuProvider(s.overworld(), table));
+		});
+		context.waitForScreen(EnchantmentScreen.class);
+		server.runOnServer(s -> {
+			EnchantmentMenu menu = (EnchantmentMenu) player(s).containerMenu;
+			menu.getSlot(0).set(new ItemStack(Items.DIAMOND_SWORD));
+			menu.getSlot(1).set(new ItemStack(Items.LAPIS_LAZULI, 10));
+		});
+		context.waitTicks(10);
+		check(context.computeOnClient(mc -> ((EnchantingTable) mc.player.containerMenu).sotatweaks$power() == EnchantChoice.MAX_POWER),
+				"15 bookshelves should give the table full power on the client");
+		check(server.computeOnServer(s -> java.util.Arrays.stream(((EnchantmentMenu) player(s).containerMenu).costs).allMatch(c -> c == 0)),
+				"vanilla's random offers should be off");
+		context.takeScreenshot("28-enchanting-list");
+
+		boolean sharpness = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			EnchantmentMenu menu = (EnchantmentMenu) p.containerMenu;
+			var registry = EnchantChoice.registry(s.registryAccess());
+			menu.clickMenuButton(p, EnchantChoice.buttonId(registry, registry.getOrThrow(Enchantments.SHARPNESS), 5));
+			boolean smite = menu.clickMenuButton(p, EnchantChoice.buttonId(registry, registry.getOrThrow(Enchantments.SMITE), 1));
+			ItemStack sword = menu.getSlot(0).getItem();
+			return EnchantmentHelper.getItemEnchantmentLevel(registry.getOrThrow(Enchantments.SHARPNESS), sword) == 5
+					&& !smite && p.experienceLevel == 27 && menu.getSlot(1).getItem().getCount() == 7;
+		});
+		check(sharpness, "Sharpness V should cost 3 levels and 3 lapis, and Smite should then be blocked");
+
+		// Through the network, as the screen sends it: Unbreaking III, 3 + 1 levels (one enchantment already on).
+		context.runOnClient(mc -> mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId,
+				EnchantChoice.buttonId(EnchantChoice.registry(mc.player.registryAccess()),
+						EnchantChoice.registry(mc.player.registryAccess()).getOrThrow(Enchantments.UNBREAKING), 3)));
+		context.waitTicks(10);
+		check(server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			var registry = EnchantChoice.registry(s.registryAccess());
+			return EnchantmentHelper.getItemEnchantmentLevel(registry.getOrThrow(Enchantments.UNBREAKING), p.containerMenu.getSlot(0).getItem()) == 3
+					&& p.experienceLevel == 23;
+		}), "Unbreaking III chosen on the screen should be applied for 4 levels");
+		context.takeScreenshot("28b-enchanting-after");
+
+		boolean book = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			EnchantmentMenu menu = (EnchantmentMenu) p.containerMenu;
+			menu.getSlot(0).set(new ItemStack(Items.BOOK));
+			var registry = EnchantChoice.registry(s.registryAccess());
+			var mending = registry.getOrThrow(Enchantments.MENDING);
+			menu.clickMenuButton(p, EnchantChoice.buttonId(registry, mending, 1));
+			ItemStack result = menu.getSlot(0).getItem();
+			var stored = result.get(DataComponents.STORED_ENCHANTMENTS);
+			return result.is(Items.ENCHANTED_BOOK) && stored != null && stored.getLevel(mending) == 1;
+		});
+		check(book, "a book should become an enchanted book with Mending");
+		context.runOnClient(mc -> mc.player.closeContainer());
+		context.waitTicks(5);
+	}
+
 	private static void openCreativeInventoryTabNextTime() {
 		try {
 			Field selected = CreativeModeInventoryScreen.class.getDeclaredField("selectedTab");

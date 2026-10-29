@@ -66,10 +66,10 @@
 	"sotatweaks.companions.back": "%s is back",
 
 	"sotatweaks.backpack": "Backpack",
-	"sotatweaks.backpack.description": "A backpack worn in its own slot adds 27 slots under your inventory. Recipe: leather around a diamond, a chest under the diamond.",
+	"sotatweaks.backpack.description": "A backpack worn in its own slot adds 27 slots next to your inventory. Recipe: leather around a diamond, a chest under the diamond.",
 	"sotatweaks.backpack.position": "Rows",
 	"sotatweaks.backpack.position.right": "Right of the window",
-	"sotatweaks.backpack.position.below": "Under the window",
+	"sotatweaks.backpack.position.below": "Under the main rows (hotbar stays at the bottom)",
 	"sotatweaks.backpack.pickup": "Pick up into backpack",
 	"sotatweaks.backpack.pickup.description": "When your inventory is full, picked-up items go into the backpack.",
 
@@ -104,5 +104,20 @@
 	"sotatweaks.chestsearch.remember": "Remember search",
 	"sotatweaks.chestsearch.remember.description": "Keep the search text for the next chest you open, until you clear it (x) or quit the game.",
 	"sotatweaks.chestsearch.hint": "Search...",
-	"sotatweaks.chestsearch.clear": "Clear search"
+	"sotatweaks.chestsearch.clear": "Clear search",
+	"sotatweaks.enchanting": "Chosen Enchanting",
+	"sotatweaks.enchanting.description": "The enchanting table lists every enchantment that fits the item and you pick one, instead of three random offers. Bookshelves set the highest level, the price is vanilla's: levels and lapis.",
+	"sotatweaks.enchanting.title": "Enchantments",
+	"sotatweaks.enchanting.power": "Power %s",
+	"sotatweaks.enchanting.hint1": "Choose an enchantment",
+	"sotatweaks.enchanting.hint2": "in the list",
+	"sotatweaks.enchanting.empty": "Put in an item or a book",
+	"sotatweaks.enchanting.none": "Nothing fits this item",
+	"sotatweaks.enchanting.cost": "Costs %s levels and %s lapis",
+	"sotatweaks.enchanting.needs": "Needs level %s",
+	"sotatweaks.enchanting.status.owned": "Already on the item",
+	"sotatweaks.enchanting.status.shelves": "Needs more bookshelves (power %s)",
+	"sotatweaks.enchanting.status.incompatible": "Doesn't go with an enchantment on the item",
+	"sotatweaks.enchanting.status.levels": "Not enough levels",
+	"sotatweaks.enchanting.status.lapis": "Not enough lapis"
 }
