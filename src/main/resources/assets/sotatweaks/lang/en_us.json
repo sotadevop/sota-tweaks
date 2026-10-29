@@ -67,6 +67,9 @@
 
 	"sotatweaks.backpack": "Backpack",
 	"sotatweaks.backpack.description": "A backpack worn in its own slot adds 27 slots under your inventory. Recipe: leather around a diamond, a chest under the diamond.",
+	"sotatweaks.backpack.position": "Rows",
+	"sotatweaks.backpack.position.right": "Right of the window",
+	"sotatweaks.backpack.position.below": "Under the window",
 	"sotatweaks.backpack.pickup": "Pick up into backpack",
 	"sotatweaks.backpack.pickup.description": "When your inventory is full, picked-up items go into the backpack.",
 

@@ -1,6 +1,7 @@
 package io.github.sotadevop.sotatweaks.client.mixin.backpack;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import io.github.sotadevop.sotatweaks.client.backpack.BackpackPanel;
 import io.github.sotadevop.sotatweaks.client.backpack.BackpackScreen;
 import io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient;
@@ -72,6 +73,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Bac
 		this.imageHeight = this.sotatweaks$baseHeight;
 		this.sotatweaks$spec = BackpackPanel.specFor(this);
 		this.sotatweaks$below = this.sotatweaks$spec != null && BackpackPanel.shown()
+				&& SotaTweaksConfig.get().backpack.position == SotaTweaksConfig.Backpack.Position.BELOW
 				&& BackpackPanel.fitsBelow(this.height, this.sotatweaks$baseHeight, this.sotatweaks$roomAbove());
 		if (this.sotatweaks$below) {
 			this.imageHeight = this.sotatweaks$baseHeight + BackpackPanel.EXTRA_HEIGHT;

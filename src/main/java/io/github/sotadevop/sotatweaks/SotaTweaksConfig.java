@@ -143,6 +143,15 @@ public final class SotaTweaksConfig {
 		public volatile boolean enabled = true;
 		/** When the inventory is full, picked-up items go into the worn backpack. */
 		public volatile boolean autoPickup = true;
+		/** Where the backpack rows show next to inventories and chests (client only). */
+		public volatile Position position = Position.RIGHT;
+
+		public enum Position {
+			/** A strip attached to the right of the window (left if the right has no room). */
+			RIGHT,
+			/** Under the window, when the screen is tall enough; else on the right. */
+			BELOW
+		}
 	}
 
 	/** The Permanent Ender Pearl item. Off: the item stays, but throwing it does nothing. */
@@ -188,6 +197,9 @@ public final class SotaTweaksConfig {
 				if (loaded.equipmentSlots.position == null) {
 					// Gson sets unknown enum names to null, e.g. after a hand edit.
 					loaded.equipmentSlots.position = EquipmentSlots.Position.AUTO;
+				}
+				if (loaded.backpack.position == null) {
+					loaded.backpack.position = Backpack.Position.RIGHT;
 				}
 				loaded.configVersion = CURRENT_VERSION;
 				instance = loaded;

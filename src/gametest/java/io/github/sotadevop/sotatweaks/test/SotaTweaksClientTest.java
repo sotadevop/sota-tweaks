@@ -623,6 +623,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		// GUI scale 1: room for the 3 rows under the window instead of the side strip.
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(1);
+			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.BELOW;
 			mc.resizeGui();
 		});
 		context.waitTicks(5);
@@ -631,6 +632,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.takeScreenshot("22b-backpack-panel-below");
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(0);
+			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.RIGHT;
 			mc.resizeGui();
 		});
 		context.waitTicks(5);
@@ -673,12 +675,14 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		check(moves[1], "shift-click from the backpack should move into the chest");
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(1);
+			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.BELOW;
 			mc.resizeGui();
 		});
 		context.waitTicks(10);
 		context.takeScreenshot("27b-chest-with-backpack-below");
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(0);
+			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.RIGHT;
 			mc.resizeGui();
 			mc.player.closeContainer(); // tells the server too, so the inventory syncs normally again
 		});
