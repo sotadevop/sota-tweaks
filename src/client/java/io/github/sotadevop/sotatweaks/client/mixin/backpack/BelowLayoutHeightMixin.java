@@ -35,7 +35,7 @@ import org.spongepowered.asm.mixin.injection.At;
 		HopperScreen.class, LoomScreen.class, StonecutterScreen.class, ItemCombinerScreen.class, AnvilScreen.class, SmithingScreen.class,
 		AbstractMountInventoryScreen.class})
 public abstract class BelowLayoutHeightMixin {
-	@ModifyExpressionValue(method = {"extractBackground", "mouseClicked", "getRecipeBookButtonPosition", "extractRedstone", "hasClickedOutside",
+	@ModifyExpressionValue(method = {"extractBackground", "mouseClicked", "getRecipeBookButtonPosition", "extractRedstone",
 			"subInit"},
 			at = @At(value = "FIELD", target = "height:I"), require = 0)
 	private int sotatweaks$movedTop(int height) {
