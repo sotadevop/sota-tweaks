@@ -26,7 +26,7 @@ import java.util.Set;
  * <ul>
  * <li>Every enchantment that fits the item can be chosen (no curses). A book takes any.</li>
  * <li>The bookshelves set the "power" of the table, like vanilla's top offer: 2 per shelf, at
- * least 8, at most 30. A level can be chosen if its vanilla minimum cost fits that power.</li>
+ * least 8, at most 30. A level can be chosen if its level requirement fits that power.</li>
  * <li>The player needs vanilla's level requirement (the minimum cost, 1 to 30), and pays like
  * vanilla's three offers: level I 1 level + 1 lapis, II 2 + 2, III and up 3 + 3, plus 1 more level
  * for every enchantment the item already has.</li>
@@ -99,9 +99,12 @@ public final class EnchantChoice {
 		return Math.min(level, 3) + already;
 	}
 
-	/** Whether the shelves allow this level at all. */
+	/**
+	 * Whether the shelves allow this level: its level requirement (capped at 30, so full shelves
+	 * allow every maximum level, like Sharpness V whose vanilla minimum cost is 45) fits the power.
+	 */
 	public static boolean shelvesAllow(Holder<Enchantment> enchantment, int level, int power) {
-		return level <= enchantment.value().getMaxLevel() && enchantment.value().getMinCost(level) <= power;
+		return level <= enchantment.value().getMaxLevel() && requiredLevel(enchantment, level) <= power;
 	}
 
 	/** What stands in the way of choosing this level, or OK. */

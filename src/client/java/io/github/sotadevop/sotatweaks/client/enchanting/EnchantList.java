@@ -39,7 +39,9 @@ public final class EnchantList {
 	private static final int MARGIN = 2;
 	private static final int HEADER = 11;
 	private static final int ROW = 12;
-	private static final int CHIP_W = 15;
+	/** A level button is its numeral plus this much padding; at least CHIP_MIN wide. */
+	private static final int CHIP_PAD = 4;
+	private static final int CHIP_MIN = 9;
 	private static final int CHIP_H = 10;
 	private static final int CHIP_GAP = 1;
 	private static final int SCROLLBAR = 4;
@@ -62,9 +64,9 @@ public final class EnchantList {
 	private static final int OFFERS_H = 57;
 
 	/** A level button on screen. */
-	public record Chip(EnchantChoice.Option option, int level, int x, int y) {
+	public record Chip(EnchantChoice.Option option, int level, int x, int y, int width) {
 		boolean contains(double mx, double my) {
-			return mx >= x && mx < x + CHIP_W && my >= y && my < y + CHIP_H;
+			return mx >= x && mx < x + width && my >= y && my < y + CHIP_H;
 		}
 	}
 
@@ -167,15 +169,21 @@ public final class EnchantList {
 			Holder<Enchantment> enchantment = option.enchantment();
 			int y = iy + 1 + r * ROW;
 			int max = enchantment.value().getMaxLevel();
-			int chipsLeft = chipsRight - max * (CHIP_W + CHIP_GAP) + CHIP_GAP;
+			int chipsLeft = chipsRight + CHIP_GAP;
+			for (int level = 1; level <= max; level++) {
+				chipsLeft -= chipWidth(font, level) + CHIP_GAP;
+			}
 			String name = enchantment.value().description().getString();
 			int nameRoom = chipsLeft - (ix + 3) - 2;
 			if (font.width(name) > nameRoom) {
 				name = font.plainSubstrByWidth(name, nameRoom - font.width("..")) + "..";
 			}
 			graphics.text(font, name, ix + 3, y + 2, option.compatible() ? TEXT : TEXT_DIM, false);
+			int chipX = chipsLeft;
 			for (int level = 1; level <= max; level++) {
-				Chip chip = new Chip(option, level, chipsLeft + (level - 1) * (CHIP_W + CHIP_GAP), y + 1);
+				int width = chipWidth(font, level);
+				Chip chip = new Chip(option, level, chipX, y + 1, width);
+				chipX += width + CHIP_GAP;
 				this.chips.add(chip);
 				boolean hover = chip.contains(mouseX, mouseY);
 				if (hover) {
@@ -187,11 +195,11 @@ public final class EnchantList {
 					case OWNED -> CHIP_OWNED;
 					default -> hover ? CHIP_NO_HOVER : CHIP_NO;
 				};
-				graphics.fill(chip.x(), chip.y(), chip.x() + CHIP_W, chip.y() + CHIP_H, color);
-				graphics.outline(chip.x(), chip.y(), CHIP_W, CHIP_H, CHIP_BORDER);
-				Component numeral = Component.translatable("enchantment.level." + level);
+				graphics.fill(chip.x(), chip.y(), chip.x() + width, chip.y() + CHIP_H, color);
+				graphics.outline(chip.x(), chip.y(), width, CHIP_H, CHIP_BORDER);
+				Component numeral = numeral(level);
 				int textColor = status == EnchantChoice.Status.OK || status == EnchantChoice.Status.OWNED ? TEXT : TEXT_DIM;
-				graphics.text(font, numeral, chip.x() + (CHIP_W - font.width(numeral) + 1) / 2, chip.y() + 1, textColor, false);
+				graphics.text(font, numeral, chip.x() + (width - font.width(numeral) + 1) / 2, chip.y() + 1, textColor, false);
 			}
 		}
 		if (this.options.size() > visibleRows()) {
@@ -203,6 +211,14 @@ public final class EnchantList {
 		if (hovered != null) {
 			graphics.setComponentTooltipForNextFrame(font, tooltip(hovered, stack, lapis, power(menu)), mouseX, mouseY);
 		}
+	}
+
+	private static Component numeral(int level) {
+		return Component.translatable("enchantment.level." + level);
+	}
+
+	private static int chipWidth(Font font, int level) {
+		return Math.max(CHIP_MIN, font.width(numeral(level)) + CHIP_PAD);
 	}
 
 	/** The text in vanilla's offer area: where to choose instead. */
