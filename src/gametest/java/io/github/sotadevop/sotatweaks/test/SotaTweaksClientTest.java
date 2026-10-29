@@ -680,8 +680,8 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(0);
 			mc.resizeGui();
+			mc.player.closeContainer(); // tells the server too, so the inventory syncs normally again
 		});
-		context.setScreen(() -> null);
 		context.waitTicks(5);
 
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
