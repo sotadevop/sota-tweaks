@@ -1,7 +1,6 @@
 package io.github.sotadevop.sotatweaks.client.mixin.equipment;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import io.github.sotadevop.sotatweaks.client.backpack.BackpackPanel;
 import io.github.sotadevop.sotatweaks.client.backpack.BackpackScreen;
 import io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient;
 import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
@@ -23,8 +22,7 @@ public abstract class AbstractRecipeBookScreenMixin {
 		AbstractContainerScreenAccessor pos = (AbstractContainerScreenAccessor) screen;
 		double x = mouseX - pos.sotatweaks$leftPos();
 		double y = mouseY - pos.sotatweaks$topPos();
-		boolean onSideStrip = !((BackpackScreen) screen).sotatweaks$backpackBelow()
-				&& BackpackPanel.isOverSide(screen.width, pos.sotatweaks$leftPos(), 176, x, y);
-		return !EquipmentSlotsClient.isOverShownSlot(EquipmentSlotsClient.shownSlots(screen.getMenu()), x, y) && !onSideStrip;
+		return !EquipmentSlotsClient.isOverShownSlot(EquipmentSlotsClient.shownSlots(screen.getMenu()), x, y)
+				&& !((BackpackScreen) screen).sotatweaks$isOnBackpack(x, y);
 	}
 }

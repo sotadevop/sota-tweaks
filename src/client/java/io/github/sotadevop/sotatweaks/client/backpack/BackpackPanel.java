@@ -2,6 +2,7 @@ package io.github.sotadevop.sotatweaks.client.backpack;
 
 import io.github.sotadevop.sotatweaks.backpack.Backpack;
 import io.github.sotadevop.sotatweaks.backpack.BackpackSlot;
+import io.github.sotadevop.sotatweaks.client.gui.FramedPanel;
 import io.github.sotadevop.sotatweaks.client.mixin.equipment.SlotAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -9,9 +10,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 
@@ -19,18 +20,18 @@ import net.minecraft.world.inventory.Slot;
  * The backpack's 27 slots in the survival inventory, chests, barrels, the ender chest and shulker
  * boxes.
  *
- * <p>Where there is room, the window simply grows downwards: under the player's inventory comes a
- * band labelled "Backpack" (like a chest's "Inventory" label) and three more rows, so it reads as
- * one window with a backpack section. On small screens the rows go in a 3-wide strip attached to
- * the window's side instead.
+ * <p>Below (where there is room): the inventory simply gets three more rows. They come right under
+ * its three main rows, and the hotbar moves down, so it stays the bottom row. On the right (the
+ * default, and on small screens): a 3-wide strip labelled "Backpack" attached to the window's side.
  *
- * <p>Every piece is copied from the screen's own texture (its plain background, its slot rows and
- * its bottom edge), so the backpack section matches the window, including with resource packs.
+ * <p>Every piece is copied from the screen's own texture (its slot rows, the band above the hotbar,
+ * the hotbar row and its bottom edge), so the backpack matches the window, including with resource
+ * packs.
  */
 public final class BackpackPanel {
 	/**
-	 * Where a screen's texture has the parts the panel is made of: a band of three slot rows, a plain
-	 * band (between main rows and hotbar), and the bottom edge.
+	 * Where a screen's texture has the parts the panel is made of: the player's three main rows, the
+	 * plain band between them and the hotbar (the hotbar row follows it), and the bottom edge.
 	 */
 	public record Spec(Identifier texture, int rowsSrc, int plainSrc, int bottomSrc) {
 	}
@@ -39,24 +40,22 @@ public final class BackpackPanel {
 	private static final Spec SHULKER = new Spec(Identifier.withDefaultNamespace("textures/gui/container/shulker_box.png"), 83, 137, 159);
 	private static final Spec CHEST = new Spec(Identifier.withDefaultNamespace("textures/gui/container/generic_54.png"), 139, 193, 215);
 
-	private static final int WIDTH = 176;
-	private static final int EDGE = 7;
-	private static final int SLOT = 18;
+	private static final int EDGE = FramedPanel.EDGE;
+	private static final int SLOT = FramedPanel.SLOT;
 	private static final int PLAIN = 4;
-	private static final int RIGHT_EDGE_SRC = WIDTH - EDGE;
 	private static final int ROWS = Backpack.ROWS;
 	private static final int COLUMNS = 9;
-	/** The labelled band between the window's own rows and the backpack rows. */
-	private static final int LABEL_BAND = 13;
-	/** How much taller the window gets: label band + rows (the bottom edge moves down). */
-	public static final int EXTRA_HEIGHT = LABEL_BAND + ROWS * SLOT;
+	/** Inventory slots 0 to 8 are the hotbar; 9 is the first of the main rows. */
+	private static final int HOTBAR = 9;
+	/** Vanilla's distance from the first main row to the hotbar (84 to 142). */
+	private static final int HOTBAR_GAP = 3 * SLOT + PLAIN;
+	/** How much taller the window gets below: three rows; the hotbar and bottom edge move down. */
+	public static final int EXTRA_HEIGHT = ROWS * SLOT;
 	/** The side strip: edge, label, 9 rows of 3, edge. */
 	private static final int SIDE_LABEL = 11;
-	private static final int SIDE_WIDTH = EDGE + ROWS * SLOT + EDGE;
+	private static final int SIDE_WIDTH = FramedPanel.width(ROWS);
 	private static final int SIDE_HEIGHT = EDGE + SIDE_LABEL + COLUMNS * SLOT + EDGE;
 	private static final int MARGIN = 2;
-	private static final int TEXTURE_GRID = 256;
-	private static final int WHITE = 0xFFFFFFFF;
 	/** Vanilla's label color (the "Inventory" label in chests). */
 	private static final int LABEL_COLOR = 0xFF404040;
 	private static final Component LABEL = Component.translatable("item.sotatweaks.backpack");
@@ -86,9 +85,14 @@ public final class BackpackPanel {
 		return roomAbove + baseHeight + EXTRA_HEIGHT + 2 * MARGIN <= screenHeight;
 	}
 
-	/** Top of the backpack section, relative to the window: it replaces the window's bottom edge. */
-	private static int belowTop(int baseHeight) {
-		return baseHeight - EDGE;
+	/** The first slot of the player's main rows (inventory slot 9): its position anchors everything. */
+	private static Slot firstMainSlot(AbstractContainerMenu menu) {
+		for (Slot slot : menu.slots) {
+			if (slot.container instanceof Inventory && slot.getContainerSlot() == HOTBAR) {
+				return slot;
+			}
+		}
+		return null;
 	}
 
 	/** Left of the side strip relative to the window: right of it, or left if the right has no room. */
@@ -97,74 +101,67 @@ public final class BackpackPanel {
 		return right ? imageWidth : -SIDE_WIDTH;
 	}
 
-	/** Places the backpack slots for the current shape. Called every frame. */
-	public static void place(AbstractContainerMenu menu, boolean below, int screenWidth, int left, int imageWidth, int baseHeight) {
-		int x0;
-		int y0;
-		int columns;
-		if (below) {
-			x0 = EDGE + 1;
-			y0 = belowTop(baseHeight) + LABEL_BAND + 1;
-			columns = COLUMNS;
-		} else {
-			x0 = sideLeft(screenWidth, left, imageWidth) + EDGE + 1;
-			y0 = EDGE + SIDE_LABEL + 1;
-			columns = ROWS;
+	/**
+	 * Places the backpack slots and the hotbar for the current shape. Called every frame. The
+	 * survival inventory's menu stays the same while playing, so the hotbar is put back when the
+	 * backpack is not below.
+	 */
+	public static void place(AbstractContainerMenu menu, boolean below, int screenWidth, int left, int imageWidth) {
+		Slot first = firstMainSlot(menu);
+		if (first == null) {
+			return;
 		}
+		int shift = below ? EXTRA_HEIGHT : 0;
 		int i = 0;
 		for (Slot slot : menu.slots) {
 			if (slot instanceof BackpackSlot) {
-				((SlotAccessor) slot).sotatweaks$setX(x0 + SLOT * (i % columns));
-				((SlotAccessor) slot).sotatweaks$setY(y0 + SLOT * (i / columns));
+				int x;
+				int y;
+				if (below) {
+					x = first.x + SLOT * (i % COLUMNS);
+					y = first.y + 3 * SLOT + SLOT * (i / COLUMNS);
+				} else {
+					x = sideLeft(screenWidth, left, imageWidth) + EDGE + 1 + SLOT * (i % ROWS);
+					y = EDGE + SIDE_LABEL + 1 + SLOT * (i / ROWS);
+				}
+				((SlotAccessor) slot).sotatweaks$setX(x);
+				((SlotAccessor) slot).sotatweaks$setY(y);
 				i++;
+			} else if (slot.container instanceof Inventory && slot.getContainerSlot() < HOTBAR) {
+				((SlotAccessor) slot).sotatweaks$setY(first.y + HOTBAR_GAP + shift);
 			}
 		}
 	}
 
-	public static void draw(GuiGraphicsExtractor graphics, Spec spec, boolean below, int screenWidth,
-			int left, int top, int imageWidth, int baseHeight) {
+	public static void draw(GuiGraphicsExtractor graphics, Spec spec, AbstractContainerMenu menu, boolean below,
+			int screenWidth, int left, int top, int imageWidth) {
 		if (below) {
-			int y = top + belowTop(baseHeight);
-			plainBand(graphics, spec, left, y, WIDTH, LABEL_BAND);
-			label(graphics, left + EDGE + 1, y + 4);
-			blit(graphics, spec, left, y + LABEL_BAND, 0, spec.rowsSrc(), WIDTH, ROWS * SLOT);
-			blit(graphics, spec, left, y + LABEL_BAND + ROWS * SLOT, 0, spec.bottomSrc(), WIDTH, EDGE);
+			Slot first = firstMainSlot(menu);
+			if (first == null) {
+				return;
+			}
+			int width = FramedPanel.width(COLUMNS);
+			int y = top + first.y - 1 + 3 * SLOT;
+			FramedPanel.blit(graphics, spec.texture(), left, y, 0, spec.rowsSrc(), width, ROWS * SLOT);
+			y += ROWS * SLOT;
+			FramedPanel.blit(graphics, spec.texture(), left, y, 0, spec.plainSrc(), width, PLAIN + SLOT);
+			y += PLAIN + SLOT;
+			FramedPanel.blit(graphics, spec.texture(), left, y, 0, spec.bottomSrc(), width, EDGE);
 			return;
 		}
 		int x = left + sideLeft(screenWidth, left, imageWidth);
 		int inner = ROWS * SLOT;
-		narrow(graphics, spec, x, top, 0, EDGE, inner);
+		FramedPanel.topEdge(graphics, spec.texture(), x, top, inner);
 		int y = top + EDGE;
 		for (int d = 0; d < SIDE_LABEL; d += PLAIN) {
-			narrow(graphics, spec, x, y + d, spec.plainSrc(), Math.min(PLAIN, SIDE_LABEL - d), inner);
+			FramedPanel.band(graphics, spec.texture(), x, y + d, spec.plainSrc(), Math.min(PLAIN, SIDE_LABEL - d), inner);
 		}
-		label(graphics, x + EDGE + 1, y + 1);
+		graphics.text(Minecraft.getInstance().font, LABEL, x + EDGE + 1, y + 1, LABEL_COLOR, false);
 		y += SIDE_LABEL;
 		for (int r = 0; r < COLUMNS; r++) {
-			narrow(graphics, spec, x, y + r * SLOT, spec.rowsSrc(), SLOT, inner);
+			FramedPanel.band(graphics, spec.texture(), x, y + r * SLOT, spec.rowsSrc(), SLOT, inner);
 		}
-		narrow(graphics, spec, x, y + COLUMNS * SLOT, spec.bottomSrc(), EDGE, inner);
-	}
-
-	private static void label(GuiGraphicsExtractor graphics, int x, int y) {
-		graphics.text(Minecraft.getInstance().font, LABEL, x, y, LABEL_COLOR, false);
-	}
-
-	/** The texture's plain band (4 pixels), repeated to the wanted height. */
-	private static void plainBand(GuiGraphicsExtractor graphics, Spec spec, int x, int y, int width, int height) {
-		for (int d = 0; d < height; d += PLAIN) {
-			blit(graphics, spec, x, y + d, 0, spec.plainSrc(), width, Math.min(PLAIN, height - d));
-		}
-	}
-
-	/** A band narrowed to a 3-slot width: its left part plus its right edge. */
-	private static void narrow(GuiGraphicsExtractor graphics, Spec spec, int x, int y, int srcY, int height, int inner) {
-		blit(graphics, spec, x, y, 0, srcY, EDGE + inner, height);
-		blit(graphics, spec, x + EDGE + inner, y, RIGHT_EDGE_SRC, srcY, EDGE, height);
-	}
-
-	private static void blit(GuiGraphicsExtractor graphics, Spec spec, int x, int y, int u, int v, int width, int height) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, spec.texture(), x, y, u, v, width, height, TEXTURE_GRID, TEXTURE_GRID, WHITE);
+		FramedPanel.band(graphics, spec.texture(), x, y + COLUMNS * SLOT, spec.bottomSrc(), EDGE, inner);
 	}
 
 	/** Whether a mouse position (relative to the window) is on the side strip. */

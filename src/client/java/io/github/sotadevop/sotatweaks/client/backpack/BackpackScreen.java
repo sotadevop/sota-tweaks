@@ -5,9 +5,9 @@ public interface BackpackScreen {
 	/** The panel's texture parts, or null if this screen shows no backpack. */
 	BackpackPanel.Spec sotatweaks$backpackSpec();
 
-	/** True when the window grew to hold the backpack rows; false when they go to the side. */
+	/** True when the backpack rows go below the main rows (the hotbar moves down); false: to the side. */
 	boolean sotatweaks$backpackBelow();
 
-	/** The window height without the backpack section. */
-	int sotatweaks$baseHeight();
+	/** Whether a mouse position (relative to the window) is on the backpack rows or the hotbar under them. */
+	boolean sotatweaks$isOnBackpack(double x, double y);
 }

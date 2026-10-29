@@ -29,11 +29,12 @@ public abstract class ContainerBackgroundMixin {
 		}
 		AbstractContainerScreenAccessor pos = (AbstractContainerScreenAccessor) screen;
 		int imageWidth = 176;
-		BackpackPanel.place(screen.getMenu(), layout.sotatweaks$backpackBelow(), screen.width, pos.sotatweaks$leftPos(),
-				imageWidth, layout.sotatweaks$baseHeight());
-		if (BackpackPanel.shown()) {
-			BackpackPanel.draw(graphics, spec, layout.sotatweaks$backpackBelow(), screen.width, pos.sotatweaks$leftPos(),
-					pos.sotatweaks$topPos(), imageWidth, layout.sotatweaks$baseHeight());
+		boolean below = layout.sotatweaks$backpackBelow();
+		BackpackPanel.place(screen.getMenu(), below, screen.width, pos.sotatweaks$leftPos(), imageWidth);
+		// Below: drawn even if the backpack came off meanwhile, since the hotbar stays moved down.
+		if (below || BackpackPanel.shown()) {
+			BackpackPanel.draw(graphics, spec, screen.getMenu(), below, screen.width, pos.sotatweaks$leftPos(),
+					pos.sotatweaks$topPos(), imageWidth);
 		}
 	}
 }

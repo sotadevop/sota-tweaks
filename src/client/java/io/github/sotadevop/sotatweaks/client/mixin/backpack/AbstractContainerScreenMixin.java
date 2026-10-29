@@ -13,7 +13,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,22 +20,20 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Backpack: lets the window grow by the backpack section before vanilla centers it, so everything
- * that depends on the window size (centering, clicks outside, other mods' buttons under the
- * window) treats the backpack rows as part of the window.
+ * Backpack: decides per screen whether the backpack rows go below or to the side, moves the window
+ * up so the taller window is centered, and makes clicks on the backpack count as inside the window.
+ *
+ * <p>The window's size (imageHeight) is not changed: mods such as Inventory Profiles Next place
+ * their buttons from it, and they belong above the player's main rows, which stay where they are.
  */
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin extends Screen implements BackpackScreen {
-	/** Room the equipment slot row above the armor needs in the survival inventory. */
-	private static final int ROW_ABOVE = 21;
-
 	@Shadow protected int topPos;
 	@Shadow protected int leftPos;
-	@Shadow @Final @Mutable protected int imageHeight;
+	@Shadow @Final protected int imageHeight;
 	@Shadow @Final protected int imageWidth;
 	@Shadow @Final protected AbstractContainerMenu menu;
 
-	@Unique private int sotatweaks$baseHeight = -1;
 	@Unique private BackpackPanel.Spec sotatweaks$spec;
 	@Unique private boolean sotatweaks$below;
 
@@ -55,46 +52,44 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Bac
 	}
 
 	@Override
-	public int sotatweaks$baseHeight() {
-		return this.sotatweaks$baseHeight < 0 ? this.imageHeight : this.sotatweaks$baseHeight;
+	public boolean sotatweaks$isOnBackpack(double x, double y) {
+		if (this.sotatweaks$spec == null) {
+			return false;
+		}
+		if (this.sotatweaks$below) {
+			return x >= 0 && x < this.imageWidth && y >= 0 && y < this.imageHeight + BackpackPanel.EXTRA_HEIGHT;
+		}
+		return BackpackPanel.isOverSide(this.width, this.leftPos, this.imageWidth, x, y);
 	}
 
 	@Unique
 	private int sotatweaks$roomAbove() {
-		return (Object) this instanceof InventoryScreen && EquipmentSlotsClient.usesRowAboveArmor(this.menu) ? ROW_ABOVE : 0;
+		return (Object) this instanceof InventoryScreen && EquipmentSlotsClient.usesRowAboveArmor(this.menu)
+				? EquipmentSlotsClient.ROW_ROOM : 0;
 	}
 
-	/** init runs again on every resize, so the size is worked out from the original each time. */
+	/** init runs again on every resize, so this is decided again each time. */
 	@Inject(method = "init", at = @At("HEAD"))
-	private void sotatweaks$sizeForBackpack(CallbackInfo ci) {
-		if (this.sotatweaks$baseHeight < 0) {
-			this.sotatweaks$baseHeight = this.imageHeight;
-		}
-		this.imageHeight = this.sotatweaks$baseHeight;
+	private void sotatweaks$chooseLayout(CallbackInfo ci) {
 		this.sotatweaks$spec = BackpackPanel.specFor(this);
 		this.sotatweaks$below = this.sotatweaks$spec != null && BackpackPanel.shown()
 				&& SotaTweaksConfig.get().backpack.position == SotaTweaksConfig.Backpack.Position.BELOW
-				&& BackpackPanel.fitsBelow(this.height, this.sotatweaks$baseHeight, this.sotatweaks$roomAbove());
-		if (this.sotatweaks$below) {
-			this.imageHeight = this.sotatweaks$baseHeight + BackpackPanel.EXTRA_HEIGHT;
-		}
+				&& BackpackPanel.fitsBelow(this.height, this.imageHeight, this.sotatweaks$roomAbove());
 	}
 
-	/** Keeps the equipment row above the armor on screen when the taller window is centered. */
+	/** Centers the taller window, keeping the equipment row above the armor on screen. */
 	@Inject(method = "init", at = @At(value = "FIELD", opcode = Opcodes.PUTFIELD,
 			target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;topPos:I", shift = At.Shift.AFTER))
-	private void sotatweaks$keepRowAboveVisible(CallbackInfo ci) {
+	private void sotatweaks$centerTallerWindow(CallbackInfo ci) {
 		if (this.sotatweaks$below) {
-			this.topPos = Math.max(this.topPos, this.sotatweaks$roomAbove() + 2);
+			int centered = (this.height - this.imageHeight - BackpackPanel.EXTRA_HEIGHT) / 2;
+			this.topPos = Math.max(centered, this.sotatweaks$roomAbove() + 2);
 		}
 	}
 
-	/** A click on the side strip is not "outside the window" (which would drop the carried item). */
+	/** A click on the backpack is not "outside the window" (which would drop the carried item). */
 	@ModifyReturnValue(method = "hasClickedOutside", at = @At("RETURN"))
-	private boolean sotatweaks$sideStripIsInside(boolean outside, double mouseX, double mouseY, int left, int top) {
-		if (!outside || this.sotatweaks$spec == null || this.sotatweaks$below) {
-			return outside;
-		}
-		return !BackpackPanel.isOverSide(this.width, this.leftPos, this.imageWidth, mouseX - left, mouseY - top);
+	private boolean sotatweaks$backpackIsInside(boolean outside, double mouseX, double mouseY, int left, int top) {
+		return outside && !this.sotatweaks$isOnBackpack(mouseX - left, mouseY - top);
 	}
 }

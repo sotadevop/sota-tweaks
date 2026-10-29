@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import io.github.sotadevop.sotatweaks.SotaTweaks;
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig.EquipmentSlots.Position;
+import io.github.sotadevop.sotatweaks.client.gui.FramedPanel;
 import io.github.sotadevop.sotatweaks.client.mixin.equipment.SlotAccessor;
 import io.github.sotadevop.sotatweaks.backpack.BackpackContainer;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlot;
@@ -48,8 +49,9 @@ public final class EquipmentSlotsClient {
 
 	public static final Identifier INVENTORY_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/inventory.png");
 	public static final Identifier CREATIVE_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/creative_inventory/tab_inventory.png");
-	/** The game's plain slot frame. Vanilla ships it, and resource packs restyle it. */
-	private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/slot");
+	/** Where the inventory texture has the player's main rows and its bottom edge (for framed panels). */
+	private static final int ROWS_SRC = 83;
+	private static final int BOTTOM_SRC = 159;
 
 	/** No tint: the texture is drawn as it is. */
 	private static final int WHITE = 0xFFFFFFFF;
@@ -64,9 +66,17 @@ public final class EquipmentSlotsClient {
 	/** The column above the offhand has room for this many slots; with more, the row above the armor is used. */
 	public static final int COLUMN_MAX = 3;
 
-	/** Row above the armor column: first slot over the helmet, then to the right. */
-	private static final int ABOVE_ARMOR_X = 8;
-	public static final int ABOVE_ARMOR_Y = -19;
+	/**
+	 * Row above the armor column: a small framed panel sitting on the window, first slot over the
+	 * helmet, then to the right.
+	 */
+	private static final int ROW_PANEL_HEIGHT = FramedPanel.height(1);
+	private static final int ABOVE_ARMOR_X = FramedPanel.EDGE + 1;
+	private static final int ABOVE_ARMOR_Y = -ROW_PANEL_HEIGHT + FramedPanel.EDGE + 1;
+	/** Room the row's panel needs above the window. */
+	public static final int ROW_ROOM = ROW_PANEL_HEIGHT + 2;
+	/** A framed column (when the texture has something above the offhand) ends this far above the offhand slot. */
+	private static final int COLUMN_PANEL_GAP = 4;
 
 	/** Creative tab: a row right of the armor slots, level with the offhand on the left. */
 	private static final int CREATIVE_X = 127;
@@ -165,13 +175,22 @@ public final class EquipmentSlotsClient {
 		return !shown.isEmpty() && !useColumn(shown);
 	}
 
+	/** Top of the framed column above the offhand, relative to the window. */
+	private static int columnPanelTop(int count) {
+		return OFFHAND_Y - 1 - COLUMN_PANEL_GAP - FramedPanel.height(count);
+	}
+
 	/** Places the shown slots of the survival inventory for the current layout. */
 	public static void placeSurvival(AbstractContainerMenu menu) {
 		List<Slot> shown = shownSlots(menu);
 		boolean column = useColumn(shown);
+		boolean framed = !roomAboveOffhand();
 		for (int i = 0; i < shown.size(); i++) {
 			SlotAccessor slot = (SlotAccessor) shown.get(i);
-			if (column) {
+			if (column && framed) {
+				slot.sotatweaks$setX(OFFHAND_X);
+				slot.sotatweaks$setY(columnPanelTop(shown.size()) + FramedPanel.EDGE + 1 + SLOT * i);
+			} else if (column) {
 				slot.sotatweaks$setX(OFFHAND_X);
 				slot.sotatweaks$setY(OFFHAND_Y - SLOT * (shown.size() - i));
 			} else {
@@ -246,7 +265,12 @@ public final class EquipmentSlotsClient {
 		if (shown.isEmpty()) {
 			return;
 		}
-		if (useColumn(shown)) {
+		if (!useColumn(shown)) {
+			FramedPanel.draw(graphics, INVENTORY_TEXTURE, ROWS_SRC, BOTTOM_SRC, left, top - ROW_PANEL_HEIGHT, shown.size(), 1);
+		} else if (!roomAboveOffhand()) {
+			FramedPanel.draw(graphics, INVENTORY_TEXTURE, ROWS_SRC, BOTTOM_SRC, left + OFFHAND_X - 1 - FramedPanel.EDGE,
+					top + columnPanelTop(shown.size()), 1, shown.size());
+		} else {
 			for (int k = 1; k <= shown.size(); k++) {
 				graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY_TEXTURE, left + PIECE_X, top + PIECE_Y - SLOT * k,
 						PIECE_X, PIECE_Y, PIECE_W, PIECE_H, TEXTURE_GRID, TEXTURE_GRID, WHITE);
@@ -254,10 +278,6 @@ public final class EquipmentSlotsClient {
 			for (Slot slot : shown) {
 				graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY_TEXTURE, left + slot.x - 1, top + slot.y - 1,
 						OFFHAND_X - 1, OFFHAND_Y - 1, SLOT, SLOT, TEXTURE_GRID, TEXTURE_GRID, WHITE);
-			}
-		} else {
-			for (Slot slot : shown) {
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, left + slot.x - 1, top + slot.y - 1, SLOT, SLOT);
 			}
 		}
 	}

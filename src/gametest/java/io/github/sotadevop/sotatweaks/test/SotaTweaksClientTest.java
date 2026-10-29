@@ -630,6 +630,13 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		context.waitTicks(10);
 		context.takeScreenshot("22b-backpack-panel-below");
+		check(context.computeOnClient(mc -> {
+					var slots = mc.player.inventoryMenu.slots;
+					int backpackBottom = slots.stream().filter(slot -> slot instanceof BackpackSlot).mapToInt(slot -> slot.y).max().orElse(0);
+					int hotbar = slots.stream().filter(slot -> slot.container == mc.player.getInventory() && slot.getContainerSlot() == 0)
+							.mapToInt(slot -> slot.y).findFirst().orElse(0);
+					return hotbar > backpackBottom;
+				}), "below, the hotbar should stay the bottom row, under the backpack rows");
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(0);
 			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.RIGHT;
