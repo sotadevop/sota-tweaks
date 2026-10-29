@@ -806,7 +806,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			StringBuilder positions = new StringBuilder();
 			for (int i = 0; i < shown.size(); i++) {
 				positions.append(EquipmentSlotsClient.typeOf(shown.get(i))).append('@')
-						.append(column ? "77," + (62 - 18 * (shown.size() - i)) : (8 + 18 * i) + ",-19").append(' ');
+						.append(column ? "77," + (62 - 18 * (shown.size() - i)) : (8 + 18 * i) + ",-24").append(' ');
 			}
 			return positions.toString().trim();
 		});
