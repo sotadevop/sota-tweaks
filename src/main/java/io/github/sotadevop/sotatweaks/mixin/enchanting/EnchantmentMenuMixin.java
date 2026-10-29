@@ -1,5 +1,6 @@
 package io.github.sotadevop.sotatweaks.mixin.enchanting;
 
+import io.github.sotadevop.sotatweaks.SotaTweaks;
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import io.github.sotadevop.sotatweaks.enchanting.EnchantChoice;
 import io.github.sotadevop.sotatweaks.enchanting.EnchantingTable;
@@ -102,12 +103,15 @@ public abstract class EnchantmentMenuMixin implements EnchantingTable {
 		ItemStack stack = this.enchantSlots.getItem(0);
 		ItemStack lapis = this.enchantSlots.getItem(1);
 		if (enchantment == null || level < 1) {
+			SotaTweaks.LOGGER.info("[enchanting] unknown choice {} from {}", id, player.getPlainTextName());
 			return;
 		}
 		EnchantChoice.Option option = EnchantChoice.options(stack, player.level().registryAccess()).stream()
 				.filter(o -> o.enchantment().equals(enchantment)).findFirst().orElse(null);
-		if (option == null
-				|| EnchantChoice.status(option, level, stack, lapis, player, this.sotatweaks$power.get()) != EnchantChoice.Status.OK) {
+		EnchantChoice.Status status = option == null ? null : EnchantChoice.status(option, level, stack, lapis, player, this.sotatweaks$power.get());
+		if (status != EnchantChoice.Status.OK) {
+			SotaTweaks.LOGGER.info("[enchanting] {} can't take {} {}: {}", player.getPlainTextName(), enchantment.getRegisteredName(), level,
+					option == null ? "doesn't fit the item" : status);
 			return;
 		}
 		int levelCost = EnchantChoice.levelCost(stack, level);

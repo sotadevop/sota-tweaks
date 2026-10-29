@@ -7,7 +7,15 @@ import io.github.sotadevop.sotatweaks.client.backpack.BackpackScreen;
 import io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.client.Minecraft;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import io.github.sotadevop.sotatweaks.backpack.SortBackpackPayload;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.objectweb.asm.Opcodes;
@@ -59,7 +67,13 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Bac
 		if (this.sotatweaks$below) {
 			return x >= 0 && x < this.imageWidth && y >= 0 && y < this.imageHeight + BackpackPanel.EXTRA_HEIGHT;
 		}
-		return BackpackPanel.isOverSide(this.width, this.leftPos, this.imageWidth, x, y);
+		return BackpackPanel.isOverSide(this.width, this.leftPos, this.imageWidth, x, y, this.sotatweaks$preferLeft());
+	}
+
+	/** The enchanting table's list uses the right side, so the backpack goes left there. */
+	@Override
+	public boolean sotatweaks$preferLeft() {
+		return (Object) this instanceof EnchantmentScreen && SotaTweaksConfig.get().enchanting.enabled;
 	}
 
 	@Unique
@@ -74,7 +88,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Bac
 		this.sotatweaks$spec = BackpackPanel.specFor(this);
 		this.sotatweaks$below = this.sotatweaks$spec != null && BackpackPanel.shown()
 				&& SotaTweaksConfig.get().backpack.position == SotaTweaksConfig.Backpack.Position.BELOW
-				&& BackpackPanel.fitsBelow(this.height, this.imageHeight, this.sotatweaks$roomAbove());
+				&& BackpackPanel.fitsBelow(this.menu, this.imageWidth, this.imageHeight, this.height, this.sotatweaks$roomAbove());
 	}
 
 	/** Centers the taller window, keeping the equipment row above the armor on screen. */
@@ -84,6 +98,17 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Bac
 		if (this.sotatweaks$below) {
 			int centered = (this.height - this.imageHeight - BackpackPanel.EXTRA_HEIGHT) / 2;
 			this.topPos = Math.max(centered, this.sotatweaks$roomAbove() + 2);
+		}
+	}
+
+	/** The backpack's sort button. */
+	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+	private void sotatweaks$sortBackpack(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+		if (this.sotatweaks$spec != null && event.button() == 0 && BackpackPanel.isOverSortButton(this.menu, this.sotatweaks$below,
+				this.width, this.leftPos, this.topPos, this.imageWidth, event.x(), event.y(), this.sotatweaks$preferLeft())) {
+			ClientPlayNetworking.send(new SortBackpackPayload());
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+			cir.setReturnValue(true);
 		}
 	}
 

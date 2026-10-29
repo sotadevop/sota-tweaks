@@ -2,7 +2,11 @@ package io.github.sotadevop.sotatweaks.client.enchanting;
 
 import io.github.sotadevop.sotatweaks.enchanting.EnchantChoice;
 import io.github.sotadevop.sotatweaks.enchanting.EnchantingTable;
-import io.github.sotadevop.sotatweaks.client.gui.FramedPanel;
+import io.github.sotadevop.sotatweaks.SotaTweaks;
+import io.github.sotadevop.sotatweaks.client.gui.Skin;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -27,11 +31,7 @@ import java.util.List;
  * backpack strip; the list itself sits on a dark inset so its text is readable with any pack.
  */
 public final class EnchantList {
-	private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/inventory.png");
-	private static final int PLAIN_SRC = 137;
-	private static final int PLAIN = 4;
-	private static final int BOTTOM_SRC = 159;
-	private static final int EDGE = FramedPanel.EDGE;
+	private static final int EDGE = Skin.WINDOW.padding();
 	private static final int WINDOW_WIDTH = 176;
 	private static final int WINDOW_HEIGHT = 166;
 	private static final int MAX_WIDTH = 150;
@@ -44,19 +44,19 @@ public final class EnchantList {
 	private static final int CHIP_MIN = 9;
 	private static final int CHIP_H = 10;
 	private static final int CHIP_GAP = 1;
-	private static final int SCROLLBAR = 4;
+	private static final int SCROLLBAR = 3;
 
+	/** Vanilla's label color (packs that recolor labels recolor this too); names in the list use it. */
 	private static final int LABEL_COLOR = 0xFF404040;
-	private static final int INSET = 0xE0101010;
-	private static final int INSET_BORDER = 0xFF000000;
-	private static final int TEXT = 0xFFE0E0E0;
-	private static final int TEXT_DIM = 0xFF808080;
-	private static final int CHIP_OK = 0xFF2F6B2A;
-	private static final int CHIP_OK_HOVER = 0xFF46A03E;
-	private static final int CHIP_OWNED = 0xFF5B3F8C;
-	private static final int CHIP_NO = 0xFF3A3A3A;
-	private static final int CHIP_NO_HOVER = 0xFF505050;
-	private static final int CHIP_BORDER = 0xFF000000;
+	/** Vanilla button text: white, gray when disabled; the enchanting table's green for owned levels. */
+	private static final int BUTTON_TEXT = 0xFFFFFFFF;
+	private static final int BUTTON_TEXT_DISABLED = 0xFFA0A0A0;
+	private static final int OWNED_TEXT = 0xFF80FF20;
+	private static final int TEXT = 0xFFFFFFFF;
+	private static final int TOOLTIP_DIM = 0xFFA0A0A0;
+	private static final Identifier BUTTON = Identifier.withDefaultNamespace("widget/button");
+	private static final Identifier BUTTON_HOVER = Identifier.withDefaultNamespace("widget/button_highlighted");
+	private static final Identifier BUTTON_DISABLED = Identifier.withDefaultNamespace("widget/button_disabled");
 	/** Vanilla's offer area in the table window, where the hint goes instead of the random offers. */
 	private static final int OFFERS_X = 60;
 	private static final int OFFERS_Y = 14;
@@ -136,27 +136,25 @@ public final class EnchantList {
 		if (this.pw < 2 * EDGE + 40) {
 			return;
 		}
+		Skin skin = Skin.get();
+		skin.window(graphics, this.px, this.py, this.pw, WINDOW_HEIGHT);
 		int inner = this.pw - 2 * EDGE;
-		FramedPanel.topEdge(graphics, TEXTURE, this.px, this.py, inner);
-		for (int y = EDGE; y < WINDOW_HEIGHT - EDGE; y += PLAIN) {
-			FramedPanel.band(graphics, TEXTURE, this.px, this.py + y, PLAIN_SRC, Math.min(PLAIN, WINDOW_HEIGHT - EDGE - y), inner);
-		}
-		FramedPanel.band(graphics, TEXTURE, this.px, this.py + WINDOW_HEIGHT - EDGE, BOTTOM_SRC, EDGE, inner);
-
-		graphics.text(font, Component.translatable("sotatweaks.enchanting.title"), this.px + EDGE + 1, this.py + EDGE, LABEL_COLOR, false);
+		Component title = Component.translatable("sotatweaks.enchanting.title");
 		Component power = Component.translatable("sotatweaks.enchanting.power", power(menu) + "/" + EnchantChoice.MAX_POWER);
-		graphics.text(font, power, this.px + this.pw - EDGE - 1 - font.width(power), this.py + EDGE, LABEL_COLOR, false);
+		if (font.width(title) + font.width(power) + 6 <= inner) {
+			graphics.text(font, title, this.px + EDGE + 1, this.py + EDGE - 1, LABEL_COLOR, false);
+		}
+		graphics.text(font, power, this.px + this.pw - EDGE - 1 - font.width(power), this.py + EDGE - 1, LABEL_COLOR, false);
 
 		int ix = insetX();
 		int iy = insetY();
 		int iw = insetW();
 		int ih = insetH();
-		graphics.fill(ix, iy, ix + iw, iy + ih, INSET);
-		graphics.outline(ix, iy, iw, ih, INSET_BORDER);
+		skin.inset(graphics, ix, iy, iw, ih);
 		this.chips.clear();
 		if (this.options.isEmpty()) {
 			Component empty = Component.translatable(menu.getSlot(0).getItem().isEmpty() ? "sotatweaks.enchanting.empty" : "sotatweaks.enchanting.none");
-			graphics.textWithWordWrap(font, empty, ix + 4, iy + 4, iw - 8, TEXT_DIM, false);
+			graphics.textWithWordWrap(font, empty, ix + 4, iy + 4, iw - 8, LABEL_COLOR, false);
 			return;
 		}
 		ItemStack stack = menu.getSlot(0).getItem();
@@ -178,7 +176,7 @@ public final class EnchantList {
 			if (font.width(name) > nameRoom) {
 				name = font.plainSubstrByWidth(name, nameRoom - font.width("..")) + "..";
 			}
-			graphics.text(font, name, ix + 3, y + 2, option.compatible() ? TEXT : TEXT_DIM, false);
+			graphics.text(font, name, ix + 3, y + 2, LABEL_COLOR, false);
 			int chipX = chipsLeft;
 			for (int level = 1; level <= max; level++) {
 				int width = chipWidth(font, level);
@@ -190,23 +188,19 @@ public final class EnchantList {
 					hovered = chip;
 				}
 				EnchantChoice.Status status = EnchantChoice.status(option, level, stack, lapis, player(), power(menu));
-				int color = switch (status) {
-					case OK -> hover ? CHIP_OK_HOVER : CHIP_OK;
-					case OWNED -> CHIP_OWNED;
-					default -> hover ? CHIP_NO_HOVER : CHIP_NO;
-				};
-				graphics.fill(chip.x(), chip.y(), chip.x() + width, chip.y() + CHIP_H, color);
-				graphics.outline(chip.x(), chip.y(), width, CHIP_H, CHIP_BORDER);
+				boolean ok = status == EnchantChoice.Status.OK;
+				Identifier sprite = ok ? (hover ? BUTTON_HOVER : BUTTON) : BUTTON_DISABLED;
+				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, chip.x(), chip.y(), width, CHIP_H);
 				Component numeral = numeral(level);
-				int textColor = status == EnchantChoice.Status.OK || status == EnchantChoice.Status.OWNED ? TEXT : TEXT_DIM;
-				graphics.text(font, numeral, chip.x() + (width - font.width(numeral) + 1) / 2, chip.y() + 1, textColor, false);
+				int textColor = ok ? BUTTON_TEXT : status == EnchantChoice.Status.OWNED ? OWNED_TEXT : BUTTON_TEXT_DISABLED;
+				graphics.text(font, numeral, chip.x() + (width - font.width(numeral) + 1) / 2, chip.y() + 1, textColor, ok);
 			}
 		}
 		if (this.options.size() > visibleRows()) {
 			int trackH = ih - 2;
 			int barH = Math.max(8, trackH * visibleRows() / this.options.size());
 			int barY = iy + 1 + (trackH - barH) * this.scroll / (this.options.size() - visibleRows());
-			graphics.fill(ix + iw - 1 - SCROLLBAR + 1, barY, ix + iw - 2, barY + barH, TEXT_DIM);
+			graphics.fill(ix + iw - 1 - SCROLLBAR, barY, ix + iw - 1, barY + barH, skin.insetLight());
 		}
 		if (hovered != null) {
 			graphics.setComponentTooltipForNextFrame(font, tooltip(hovered, stack, lapis, power(menu)), mouseX, mouseY);
@@ -236,10 +230,10 @@ public final class EnchantList {
 		EnchantChoice.Status status = EnchantChoice.status(chip.option(), chip.level(), stack, lapis, player(), power);
 		if (status != EnchantChoice.Status.OWNED) {
 			lines.add(Component.translatable("sotatweaks.enchanting.cost", EnchantChoice.levelCost(stack, chip.level()),
-					EnchantChoice.lapisCost(chip.level())).withColor(TEXT_DIM));
+					EnchantChoice.lapisCost(chip.level())).withColor(TOOLTIP_DIM));
 			lines.add(Component.translatable("sotatweaks.enchanting.needs",
 					Math.max(EnchantChoice.requiredLevel(enchantment, chip.level()), EnchantChoice.levelCost(stack, chip.level())))
-					.withColor(TEXT_DIM));
+					.withColor(TOOLTIP_DIM));
 		}
 		String reason = switch (status) {
 			case OK -> null;
@@ -253,6 +247,11 @@ public final class EnchantList {
 			lines.add(Component.translatable("sotatweaks.enchanting.status." + reason, power).withColor(0xFFFF5555));
 		}
 		return lines;
+	}
+
+	/** The level buttons as last drawn. */
+	public List<Chip> chips() {
+		return List.copyOf(this.chips);
 	}
 
 	/** The level button under the mouse (as last drawn), or null. */
@@ -282,12 +281,19 @@ public final class EnchantList {
 		Chip chip = chipAt(mouseX, mouseY);
 		Minecraft minecraft = Minecraft.getInstance();
 		if (chip == null || minecraft.gameMode == null || player() == null) {
-			return false;
+			if (isOverPanel(mouseX, mouseY)) {
+				SotaTweaks.LOGGER.info("[enchanting] click on the list at {} {}, no level button there ({} buttons drawn)",
+						(int) mouseX, (int) mouseY, this.chips.size());
+			}
+			return chip != null;
 		}
 		ItemStack stack = menu.getSlot(0).getItem();
-		if (EnchantChoice.status(chip.option(), chip.level(), stack, menu.getSlot(1).getItem(), player(), power(menu))
-				== EnchantChoice.Status.OK) {
-			int id = EnchantChoice.buttonId(EnchantChoice.registry(player().registryAccess()), chip.option().enchantment(), chip.level());
+		EnchantChoice.Status status = EnchantChoice.status(chip.option(), chip.level(), stack, menu.getSlot(1).getItem(), player(), power(menu));
+		int id = EnchantChoice.buttonId(EnchantChoice.registry(player().registryAccess()), chip.option().enchantment(), chip.level());
+		SotaTweaks.LOGGER.info("[enchanting] click on {} {}: {} (button id {})", chip.option().enchantment().getRegisteredName(),
+				chip.level(), status, id);
+		if (status == EnchantChoice.Status.OK) {
+			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
 			minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
 		}
 		return true;

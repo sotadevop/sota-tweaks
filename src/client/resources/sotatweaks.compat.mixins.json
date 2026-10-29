@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "io.github.sotadevop.sotatweaks.client.mixin.compat",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"IpnSlotHintsMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

@@ -32,6 +32,10 @@
 		{
 			"config": "sotatweaks.client.mixins.json",
 			"environment": "client"
+		},
+		{
+			"config": "sotatweaks.compat.mixins.json",
+			"environment": "client"
 		}
 	],
 	"depends": {

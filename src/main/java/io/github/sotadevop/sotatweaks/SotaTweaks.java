@@ -1,6 +1,7 @@
 package io.github.sotadevop.sotatweaks;
 
 import io.github.sotadevop.sotatweaks.backpack.Backpack;
+import io.github.sotadevop.sotatweaks.backpack.BackpackSort;
 import io.github.sotadevop.sotatweaks.companions.Companions;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlots;
 import io.github.sotadevop.sotatweaks.equipment.GearVisibility;
@@ -24,6 +25,7 @@ public class SotaTweaks implements ModInitializer {
 	public void onInitialize() {
 		SotaTweaksConfig.load();
 		Backpack.register();
+		BackpackSort.register();
 		ExtraSlots.register();
 		GearVisibility.register();
 		MagicMirror.register();

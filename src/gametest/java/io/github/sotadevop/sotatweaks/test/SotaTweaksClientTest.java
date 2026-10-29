@@ -13,6 +13,9 @@ import io.github.sotadevop.sotatweaks.client.config.EquipmentSlotsOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.HungerOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.SotaTweaksScreen;
 import io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient;
+import io.github.sotadevop.sotatweaks.client.gui.Skin;
+import io.github.sotadevop.sotatweaks.client.enchanting.EnchantList;
+import io.github.sotadevop.sotatweaks.client.enchanting.EnchantListScreen;
 import io.github.sotadevop.sotatweaks.backpack.Backpack;
 import io.github.sotadevop.sotatweaks.backpack.BackpackSlot;
 import io.github.sotadevop.sotatweaks.companions.Companions;
@@ -34,6 +37,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CraftingScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -726,10 +730,93 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		});
 		context.waitTicks(5);
 
+		// Inventory Profiles Next is told to leave the backpack slots alone (so sorting a chest doesn't fill them).
+		check(context.computeOnClient(mc -> ipnIgnores(BackpackSlot.class.getName())), "IPN should ignore the backpack slots");
+
+		// The sort button: merges and orders the contents.
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			List<ItemStack> mixed = List.of(new ItemStack(Items.STONE, 10), new ItemStack(Items.APPLE, 3), new ItemStack(Items.STONE, 20));
+			ItemStack worn = ExtraSlot.BACKPACK.get(p).copy();
+			worn.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(mixed));
+			ExtraSlot.BACKPACK.set(p, worn);
+		});
+		context.waitTicks(5);
+		context.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+				new io.github.sotadevop.sotatweaks.backpack.SortBackpackPayload()));
+		context.waitTicks(10);
+		check(server.computeOnServer(s -> {
+			List<ItemStack> items = ExtraSlot.BACKPACK.get(player(s)).getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+					.nonEmptyItemCopyStream().toList();
+			return items.size() == 2 && items.stream().anyMatch(stack -> stack.is(Items.STONE) && stack.getCount() == 30);
+		}), "sorting should merge the two stone stacks");
+
+		// Other screens with the inventory: a crafting table shows the backpack too.
+		BlockPos table = chest.offset(2, 0, 0);
+		server.runCommand("setblock " + table.getX() + " " + table.getY() + " " + table.getZ() + " minecraft:crafting_table");
+		context.waitTicks(5);
+		server.runOnServer(s -> player(s).openMenu(s.overworld().getBlockState(table).getMenuProvider(s.overworld(), table)));
+		context.waitForScreen(CraftingScreen.class);
+		context.waitTicks(10);
+		context.takeScreenshot("29-crafting-with-backpack");
+		check(context.computeOnClient(mc -> mc.player.containerMenu.slots.stream().filter(slot -> slot instanceof BackpackSlot).count() == 27),
+				"the crafting table should have the 27 backpack slots");
+		boolean[] crafting = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			var menu = p.containerMenu;
+			int stoneSlot = -1;
+			for (int i = 0; i < menu.slots.size(); i++) {
+				if (menu.slots.get(i) instanceof BackpackSlot && menu.slots.get(i).getItem().is(Items.STONE)) {
+					stoneSlot = i;
+				}
+			}
+			int before = p.getInventory().countItem(Items.STONE);
+			menu.quickMoveStack(p, stoneSlot);
+			boolean toInventory = p.getInventory().countItem(Items.STONE) > before;
+			// Inventory -> vanilla's rule (main rows to the hotbar), never into the backpack.
+			p.getInventory().setItem(20, new ItemStack(Items.REDSTONE, 5));
+			int redstoneSlot = -1;
+			for (int i = 0; i < menu.slots.size(); i++) {
+				if (menu.slots.get(i).container == p.getInventory() && menu.slots.get(i).getContainerSlot() == 20) {
+					redstoneSlot = i;
+				}
+			}
+			menu.quickMoveStack(p, redstoneSlot);
+			boolean notIntoBackpack = menu.slots.stream().noneMatch(slot -> slot instanceof BackpackSlot && slot.getItem().is(Items.REDSTONE));
+			return new boolean[] {toInventory, notIntoBackpack};
+		});
+		check(crafting[0], "shift-click from the backpack should move into the inventory at the crafting table");
+		check(crafting[1], "shift-click from the inventory at the crafting table must not fill the backpack");
+		context.runOnClient(mc -> {
+			mc.options.guiScale().set(1);
+			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.BELOW;
+			mc.resizeGui();
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("29b-crafting-with-backpack-below");
+		context.runOnClient(mc -> {
+			mc.options.guiScale().set(0);
+			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.RIGHT;
+			mc.resizeGui();
+			mc.player.closeContainer();
+		});
+		context.waitTicks(5);
+
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		context.waitTicks(10);
 		context.takeScreenshot("23-backpack-on-back");
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+	}
+
+	/** IPN's slot hint for a slot class (via reflection; IPN is only in the dev run). */
+	private static boolean ipnIgnores(String slotClass) {
+		try {
+			Class<?> hints = Class.forName("org.anti_ad.mc.ipnext.integration.SlotIntegrationHints");
+			Object data = hints.getMethod("hintFor", String.class).invoke(hints.getField("INSTANCE").get(null), slotClass);
+			return (boolean) data.getClass().getMethod("getIgnore").invoke(data);
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError("could not ask IPN", e);
+		}
 	}
 
 	private static int backpackCount(ItemStack backpack, net.minecraft.world.item.Item item) {
@@ -803,10 +890,12 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		});
 		String expected = context.computeOnClient(mc -> {
 			List<Slot> shown = EquipmentSlotsClient.shownSlots(mc.player.inventoryMenu);
+			// The row above the armor: in a window-style panel, or with Recolourful Containers right above its armor panel.
+			int rowY = Skin.get().recolourful() ? -19 : -24;
 			StringBuilder positions = new StringBuilder();
 			for (int i = 0; i < shown.size(); i++) {
 				positions.append(EquipmentSlotsClient.typeOf(shown.get(i))).append('@')
-						.append(column ? "77," + (62 - 18 * (shown.size() - i)) : (8 + 18 * i) + ",-24").append(' ');
+						.append(column ? "77," + (62 - 18 * (shown.size() - i)) : (8 + 18 * i) + "," + rowY).append(' ');
 			}
 			return positions.toString().trim();
 		});
@@ -896,6 +985,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		// The "Mojang Studios" loading overlay fades out for a few seconds after the reload.
 		context.waitTicks(120);
 
+		check(context.computeOnClient(mc -> Skin.get().recolourful()), "Recolourful Containers should be detected");
 		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
 		context.waitTicks(10);
 		context.takeScreenshot("17-inventory-resource-pack");
@@ -1002,6 +1092,34 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			return result.is(Items.ENCHANTED_BOOK) && stored != null && stored.getLevel(mending) == 1;
 		});
 		check(book, "a book should become an enchanted book with Mending");
+
+		// A real mouse click on a level button, like a player: Knockback I on a new sword.
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setExperienceLevels(30);
+			((EnchantmentMenu) p.containerMenu).getSlot(0).set(new ItemStack(Items.DIAMOND_SWORD));
+		});
+		context.waitTicks(10);
+		double[] target = context.computeOnClient(mc -> {
+			EnchantList list = ((EnchantListScreen) mc.gui.screen()).sotatweaks$enchantList();
+			double scale = mc.getWindow().getGuiScale();
+			for (EnchantList.Chip chip : list.chips()) {
+				if (chip.option().enchantment().is(Enchantments.KNOCKBACK) && chip.level() == 1) {
+					return new double[] {(chip.x() + chip.width() / 2.0) * scale, (chip.y() + 5) * scale};
+				}
+			}
+			return null;
+		});
+		check(target != null, "the list should show Knockback I for a sword");
+		context.getInput().setCursorPos(target[0], target[1]);
+		context.waitTicks(2);
+		context.takeScreenshot("28c-enchanting-hover");
+		context.getInput().pressMouse(0);
+		context.waitTicks(10);
+		check(server.computeOnServer(s -> EnchantmentHelper.getItemEnchantmentLevel(
+						EnchantChoice.registry(s.registryAccess()).getOrThrow(Enchantments.KNOCKBACK),
+						player(s).containerMenu.getSlot(0).getItem()) == 1),
+				"clicking Knockback I with the mouse should enchant the sword");
 		context.runOnClient(mc -> mc.player.closeContainer());
 		context.waitTicks(5);
 	}

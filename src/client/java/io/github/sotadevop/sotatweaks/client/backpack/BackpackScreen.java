@@ -10,4 +10,7 @@ public interface BackpackScreen {
 
 	/** Whether a mouse position (relative to the window) is on the backpack rows or the hotbar under them. */
 	boolean sotatweaks$isOnBackpack(double x, double y);
+
+	/** Whether the side strip should go left of the window (the right side is used otherwise). */
+	boolean sotatweaks$preferLeft();
 }

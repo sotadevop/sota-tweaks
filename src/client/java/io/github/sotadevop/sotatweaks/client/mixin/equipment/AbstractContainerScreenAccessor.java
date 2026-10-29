@@ -12,4 +12,10 @@ public interface AbstractContainerScreenAccessor {
 
 	@Accessor("topPos")
 	int sotatweaks$topPos();
+
+	@Accessor("imageWidth")
+	int sotatweaks$imageWidth();
+
+	@Accessor("imageHeight")
+	int sotatweaks$imageHeight();
 }

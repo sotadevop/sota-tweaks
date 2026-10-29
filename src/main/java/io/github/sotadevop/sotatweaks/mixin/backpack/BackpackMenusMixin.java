@@ -1,0 +1,138 @@
+package io.github.sotadevop.sotatweaks.mixin.backpack;
+
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import io.github.sotadevop.sotatweaks.backpack.Backpack;
+import io.github.sotadevop.sotatweaks.backpack.BackpackContainer;
+import io.github.sotadevop.sotatweaks.backpack.BackpackSlot;
+import io.github.sotadevop.sotatweaks.mixin.equipment.AbstractContainerMenuInvoker;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.AbstractFurnaceMenu;
+import net.minecraft.world.inventory.AbstractMountInventoryMenu;
+import net.minecraft.world.inventory.BeaconMenu;
+import net.minecraft.world.inventory.BrewingStandMenu;
+import net.minecraft.world.inventory.CartographyTableMenu;
+import net.minecraft.world.inventory.CrafterMenu;
+import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.DispenserMenu;
+import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.world.inventory.GrindstoneMenu;
+import net.minecraft.world.inventory.HopperMenu;
+import net.minecraft.world.inventory.ItemCombinerMenu;
+import net.minecraft.world.inventory.LoomMenu;
+import net.minecraft.world.inventory.MerchantMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.StonecutterMenu;
+import net.minecraft.world.item.ItemStack;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Backpack: its 27 slots in every other screen that shows the player's inventory (crafting table,
+ * furnaces, anvil, smithing table, enchanting table, grindstone, stonecutter, loom, cartography
+ * table, brewing stand, hopper, dispenser, crafter, beacon, villager, horse). Chests and shulker
+ * boxes have their own mixin (ContainerMenusMixin) with chest-specific shift-click rules.
+ *
+ * <p>The slots go after all vanilla slots, on both sides, so slot numbers match; they are only
+ * active while a backpack is worn. Shift-click from the backpack moves into the inventory. For
+ * every other shift-click the backpack slots are taken out of the slot list while vanilla's own
+ * logic runs (some menus move "up to the end of the list"), so vanilla behaves exactly as without
+ * the backpack.
+ */
+@Mixin({CraftingMenu.class, AbstractFurnaceMenu.class, ItemCombinerMenu.class, GrindstoneMenu.class, StonecutterMenu.class,
+		LoomMenu.class, CartographyTableMenu.class, BrewingStandMenu.class, HopperMenu.class, DispenserMenu.class,
+		CrafterMenu.class, BeaconMenu.class, MerchantMenu.class, AbstractMountInventoryMenu.class, EnchantmentMenu.class})
+public abstract class BackpackMenusMixin {
+	@Unique
+	private boolean sotatweaks$hasBackpack;
+	@Unique
+	private List<Slot> sotatweaks$detached;
+
+	/**
+	 * After any constructor: adds the slots once the player's inventory slots exist. Constructors
+	 * that call another one run this twice; the flag keeps it to once.
+	 */
+	@Inject(method = "<init>*", at = @At("TAIL"), require = 0)
+	private void sotatweaks$addBackpack(CallbackInfo ci) {
+		AbstractContainerMenu menu = (AbstractContainerMenu) (Object) this;
+		if (this.sotatweaks$hasBackpack) {
+			return;
+		}
+		Player player = null;
+		for (Slot slot : menu.slots) {
+			if (slot.container instanceof Inventory inventory) {
+				player = inventory.player;
+				break;
+			}
+		}
+		if (player == null) {
+			return;
+		}
+		this.sotatweaks$hasBackpack = true;
+		BackpackContainer backpack = new BackpackContainer(player);
+		for (int i = 0; i < Backpack.SIZE; i++) {
+			((AbstractContainerMenuInvoker) menu).sotatweaks$addSlot(new BackpackSlot(player, backpack, i));
+		}
+	}
+
+	@WrapMethod(method = "quickMoveStack", require = 0)
+	private ItemStack sotatweaks$quickMove(Player player, int index, Operation<ItemStack> original) {
+		AbstractContainerMenu menu = (AbstractContainerMenu) (Object) this;
+		if (!this.sotatweaks$hasBackpack || this.sotatweaks$detached != null) {
+			return original.call(player, index);
+		}
+		Slot clicked = index >= 0 && index < menu.slots.size() ? menu.slots.get(index) : null;
+		if (clicked instanceof BackpackSlot) {
+			return toInventory(menu, clicked);
+		}
+		List<Slot> detached = new ArrayList<>();
+		while (!menu.slots.isEmpty() && menu.slots.getLast() instanceof BackpackSlot) {
+			detached.addFirst(menu.slots.removeLast());
+		}
+		this.sotatweaks$detached = detached;
+		try {
+			return original.call(player, index);
+		} finally {
+			menu.slots.addAll(detached);
+			this.sotatweaks$detached = null;
+		}
+	}
+
+	/** Backpack -> the player's inventory (main rows first, then the hotbar). */
+	@Unique
+	private static ItemStack toInventory(AbstractContainerMenu menu, Slot clicked) {
+		if (!clicked.hasItem()) {
+			return ItemStack.EMPTY;
+		}
+		int start = -1;
+		int end = -1;
+		for (int i = 0; i < menu.slots.size(); i++) {
+			if (menu.slots.get(i).container instanceof Inventory) {
+				start = start < 0 ? i : start;
+				end = i + 1;
+			}
+		}
+		if (start < 0) {
+			return ItemStack.EMPTY;
+		}
+		ItemStack stack = clicked.getItem();
+		int before = stack.getCount();
+		((AbstractContainerMenuInvoker) menu).sotatweaks$moveItemStackTo(stack, start, end, false);
+		if (stack.getCount() != before) {
+			if (stack.isEmpty()) {
+				clicked.setByPlayer(ItemStack.EMPTY);
+			} else {
+				clicked.setChanged();
+			}
+		}
+		return ItemStack.EMPTY;
+	}
+}

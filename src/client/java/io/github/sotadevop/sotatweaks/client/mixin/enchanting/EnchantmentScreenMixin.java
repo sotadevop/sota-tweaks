@@ -1,7 +1,9 @@
 package io.github.sotadevop.sotatweaks.client.mixin.enchanting;
 
+import io.github.sotadevop.sotatweaks.SotaTweaks;
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import io.github.sotadevop.sotatweaks.client.enchanting.EnchantList;
+import io.github.sotadevop.sotatweaks.client.enchanting.EnchantListScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
@@ -18,9 +20,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Chosen enchanting: the list of enchantments beside the table (see EnchantList). */
 @Mixin(EnchantmentScreen.class)
-public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<EnchantmentMenu> {
+public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<EnchantmentMenu> implements EnchantListScreen {
 	@Unique
 	private final EnchantList sotatweaks$list = new EnchantList();
+
+	@Override
+	public EnchantList sotatweaks$enchantList() {
+		return this.sotatweaks$list;
+	}
 
 	private EnchantmentScreenMixin(EnchantmentMenu menu, Inventory inventory, Component title) {
 		super(menu, inventory, title);
@@ -40,6 +47,9 @@ public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enc
 
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
 	private void sotatweaks$clickList(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+		if (sotatweaks$on() && this.sotatweaks$list.isOverPanel(event.x(), event.y())) {
+			SotaTweaks.LOGGER.info("[enchanting] mouse button {} on the list", event.button());
+		}
 		if (sotatweaks$on() && event.button() == 0 && this.sotatweaks$list.click(this.menu, event.x(), event.y())) {
 			cir.setReturnValue(true);
 		}

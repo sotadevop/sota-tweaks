@@ -74,8 +74,8 @@ dependencies {
 	// Dev runs only: Inventory Profiles Next (with its libraries), so the screenshots show that the
 	// chest search field stays clear of its sort buttons. Not a dependency of the mod.
 	localRuntime("maven.modrinth:inventory-profiles-next:${project.ipn_version}") { transitive = false }
-	// Compiled against for its annotations only (marking the backpack slots as the player's side);
-	// annotations whose class is missing at run time are ignored, so the mod runs without it.
+	// Compiled against for the optional compat mixin only (IPN leaves the backpack slots alone);
+	// that mixin config is not required, so the mod runs without IPN.
 	compileOnly("maven.modrinth:inventory-profiles-next:${project.ipn_version}") { transitive = false }
 	localRuntime("maven.modrinth:libipn:${project.libipn_version}") { transitive = false }
 	localRuntime("maven.modrinth:fabric-language-kotlin:${project.fabric_kotlin_version}") { transitive = false }

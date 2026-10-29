@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import io.github.sotadevop.sotatweaks.SotaTweaks;
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig.EquipmentSlots.Position;
-import io.github.sotadevop.sotatweaks.client.gui.FramedPanel;
+import io.github.sotadevop.sotatweaks.client.gui.Skin;
 import io.github.sotadevop.sotatweaks.client.mixin.equipment.SlotAccessor;
 import io.github.sotadevop.sotatweaks.backpack.BackpackContainer;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlot;
@@ -49,9 +49,6 @@ public final class EquipmentSlotsClient {
 
 	public static final Identifier INVENTORY_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/inventory.png");
 	public static final Identifier CREATIVE_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/creative_inventory/tab_inventory.png");
-	/** Where the inventory texture has the player's main rows and its bottom edge (for framed panels). */
-	private static final int ROWS_SRC = 83;
-	private static final int BOTTOM_SRC = 159;
 
 	/** No tint: the texture is drawn as it is. */
 	private static final int WHITE = 0xFFFFFFFF;
@@ -67,14 +64,14 @@ public final class EquipmentSlotsClient {
 	public static final int COLUMN_MAX = 3;
 
 	/**
-	 * Row above the armor column: a small framed panel sitting on the window, first slot over the
-	 * helmet, then to the right.
+	 * Row above the armor column: a small panel sitting on the window, first slot over the helmet.
+	 * Without a supported pack it is drawn like a game window; with Recolourful Containers like its
+	 * armor panel, right above it (see Skin).
 	 */
-	private static final int ROW_PANEL_HEIGHT = FramedPanel.height(1);
-	private static final int ABOVE_ARMOR_X = FramedPanel.EDGE + 1;
-	private static final int ABOVE_ARMOR_Y = -ROW_PANEL_HEIGHT + FramedPanel.EDGE + 1;
-	/** Room the row's panel needs above the window. */
-	public static final int ROW_ROOM = ROW_PANEL_HEIGHT + 2;
+	private static final int RC_ARMOR_PANEL_X = 3;
+	private static final int RC_ARMOR_PANEL_TOP = 3;
+	/** Room the row's panel needs above the window (the larger of both styles). */
+	public static final int ROW_ROOM = 2 * Skin.WINDOW.padding() + SLOT + 2;
 	/** A framed column (when the texture has something above the offhand) ends this far above the offhand slot. */
 	private static final int COLUMN_PANEL_GAP = 4;
 
@@ -152,8 +149,15 @@ public final class EquipmentSlotsClient {
 		return shown;
 	}
 
-	/** The layout to use now: the setting, or for AUTO what the active inventory texture allows. */
+	/**
+	 * The layout to use now: the setting, or for AUTO what the active inventory texture allows.
+	 * Recolourful Containers draws its crafting area above the offhand, so with it the slots always
+	 * form the row above the armor.
+	 */
 	public static Position layout() {
+		if (Skin.get().recolourful()) {
+			return Position.ABOVE_ARMOR;
+		}
 		Position chosen = SotaTweaksConfig.get().equipmentSlots.position;
 		if (chosen != Position.AUTO) {
 			return chosen;
@@ -177,7 +181,23 @@ public final class EquipmentSlotsClient {
 
 	/** Top of the framed column above the offhand, relative to the window. */
 	private static int columnPanelTop(int count) {
-		return OFFHAND_Y - 1 - COLUMN_PANEL_GAP - FramedPanel.height(count);
+		return OFFHAND_Y - 1 - COLUMN_PANEL_GAP - columnHeight(count);
+	}
+
+	private static int columnHeight(int count) {
+		return 2 * Skin.WINDOW.padding() + SLOT * count;
+	}
+
+	/** The row's panel relative to the window: x, y, width, height. */
+	private static int[] rowPanel(int count) {
+		Skin skin = Skin.get();
+		int padding = skin.panelStyle().padding();
+		int width = 2 * padding + SLOT * count;
+		int height = 2 * padding + SLOT;
+		if (skin.recolourful()) {
+			return new int[] {RC_ARMOR_PANEL_X, RC_ARMOR_PANEL_TOP - 1 - height, width, height};
+		}
+		return new int[] {0, -height, width, height};
 	}
 
 	/** Places the shown slots of the survival inventory for the current layout. */
@@ -189,13 +209,15 @@ public final class EquipmentSlotsClient {
 			SlotAccessor slot = (SlotAccessor) shown.get(i);
 			if (column && framed) {
 				slot.sotatweaks$setX(OFFHAND_X);
-				slot.sotatweaks$setY(columnPanelTop(shown.size()) + FramedPanel.EDGE + 1 + SLOT * i);
+				slot.sotatweaks$setY(columnPanelTop(shown.size()) + Skin.WINDOW.padding() + 1 + SLOT * i);
 			} else if (column) {
 				slot.sotatweaks$setX(OFFHAND_X);
 				slot.sotatweaks$setY(OFFHAND_Y - SLOT * (shown.size() - i));
 			} else {
-				slot.sotatweaks$setX(ABOVE_ARMOR_X + SLOT * i);
-				slot.sotatweaks$setY(ABOVE_ARMOR_Y);
+				int[] panel = rowPanel(shown.size());
+				int padding = Skin.get().panelStyle().padding();
+				slot.sotatweaks$setX(panel[0] + padding + 1 + SLOT * i);
+				slot.sotatweaks$setY(panel[1] + padding + 1);
 			}
 		}
 	}
@@ -265,11 +287,20 @@ public final class EquipmentSlotsClient {
 		if (shown.isEmpty()) {
 			return;
 		}
+		Skin skin = Skin.get();
 		if (!useColumn(shown)) {
-			FramedPanel.draw(graphics, INVENTORY_TEXTURE, ROWS_SRC, BOTTOM_SRC, left, top - ROW_PANEL_HEIGHT, shown.size(), 1);
+			int[] panel = rowPanel(shown.size());
+			skin.panel(graphics, left + panel[0], top + panel[1], panel[2], panel[3]);
+			for (Slot slot : shown) {
+				skin.slot(graphics, left + slot.x - 1, top + slot.y - 1);
+			}
 		} else if (!roomAboveOffhand()) {
-			FramedPanel.draw(graphics, INVENTORY_TEXTURE, ROWS_SRC, BOTTOM_SRC, left + OFFHAND_X - 1 - FramedPanel.EDGE,
-					top + columnPanelTop(shown.size()), 1, shown.size());
+			int padding = Skin.WINDOW.padding();
+			skin.window(graphics, left + OFFHAND_X - 1 - padding, top + columnPanelTop(shown.size()), 2 * padding + SLOT,
+					columnHeight(shown.size()));
+			for (Slot slot : shown) {
+				skin.slot(graphics, left + slot.x - 1, top + slot.y - 1);
+			}
 		} else {
 			for (int k = 1; k <= shown.size(); k++) {
 				graphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY_TEXTURE, left + PIECE_X, top + PIECE_Y - SLOT * k,
