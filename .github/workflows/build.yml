@@ -209,6 +209,8 @@ jobs:
             [ -n "$shot" ] || { echo "no screenshots"; return 0; }
             rm -rf /tmp/shots && mkdir /tmp/shots && cp "$(dirname "$shot")"/*.png /tmp/shots/
             cp dist/*.jar /tmp/shots/ || true
+            cp report.txt /tmp/shots/ || true
+            grep -nE "AssertionError|Exception|should|at io\.github" test.log | head -80 > /tmp/shots/failures.txt || true
             cd /tmp/shots
             git init -q -b ci-screenshots
             git config user.name "github-actions[bot]"
