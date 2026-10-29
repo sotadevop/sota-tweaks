@@ -936,33 +936,48 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 	 */
 	private static void enchanting(ClientGameTestContext context, TestServerContext server) {
 		useMirror(server);
+		System.out.println("[enchant-test] step 1");
 		context.waitTicks(20);
+		System.out.println("[enchant-test] step 2");
 		BlockPos table = server.computeOnServer(s -> player(s).blockPosition().offset(0, 0, 4));
+		System.out.println("[enchant-test] step 3");
 		int x = table.getX();
+		System.out.println("[enchant-test] step 4");
 		int y = table.getY();
+		System.out.println("[enchant-test] step 5");
 		int z = table.getZ();
+		System.out.println("[enchant-test] step 6");
 		server.runCommand("fill " + (x - 2) + " " + y + " " + (z - 2) + " " + (x + 2) + " " + (y + 1) + " " + (z + 2) + " minecraft:bookshelf");
+		System.out.println("[enchant-test] step 7");
 		server.runCommand("fill " + (x - 1) + " " + y + " " + (z - 1) + " " + (x + 1) + " " + (y + 1) + " " + (z + 1) + " minecraft:air");
+		System.out.println("[enchant-test] step 8");
 		server.runCommand("setblock " + x + " " + y + " " + z + " minecraft:enchanting_table");
+		System.out.println("[enchant-test] step 9");
 		context.waitTicks(5);
+		System.out.println("[enchant-test] step 10");
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
 			p.getInventory().clearContent();
 			p.setExperienceLevels(30);
 			p.openMenu(s.overworld().getBlockState(table).getMenuProvider(s.overworld(), table));
 		});
+		System.out.println("[enchant-test] step 11");
 		context.waitForScreen(EnchantmentScreen.class);
+		System.out.println("[enchant-test] step 12");
 		server.runOnServer(s -> {
 			EnchantmentMenu menu = (EnchantmentMenu) player(s).containerMenu;
 			menu.getSlot(0).set(new ItemStack(Items.DIAMOND_SWORD));
 			menu.getSlot(1).set(new ItemStack(Items.LAPIS_LAZULI, 10));
 		});
+		System.out.println("[enchant-test] step 13");
 		context.waitTicks(10);
+		System.out.println("[enchant-test] step 14");
 		check(context.computeOnClient(mc -> ((EnchantingTable) mc.player.containerMenu).sotatweaks$power() == EnchantChoice.MAX_POWER),
 				"15 bookshelves should give the table full power on the client");
 		check(server.computeOnServer(s -> java.util.Arrays.stream(((EnchantmentMenu) player(s).containerMenu).costs).allMatch(c -> c == 0)),
 				"vanilla's random offers should be off");
 		context.takeScreenshot("28-enchanting-list");
+		System.out.println("[enchant-test] step 15");
 
 		boolean sharpness = server.computeOnServer(s -> {
 			ServerPlayer p = player(s);
@@ -974,20 +989,25 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			return EnchantmentHelper.getItemEnchantmentLevel(registry.getOrThrow(Enchantments.SHARPNESS), sword) == 5
 					&& !smite && p.experienceLevel == 27 && menu.getSlot(1).getItem().getCount() == 7;
 		});
+		System.out.println("[enchant-test] step 16");
 		check(sharpness, "Sharpness V should cost 3 levels and 3 lapis, and Smite should then be blocked");
+		System.out.println("[enchant-test] step 17");
 
 		// Through the network, as the screen sends it: Unbreaking III, 3 + 1 levels (one enchantment already on).
 		context.runOnClient(mc -> mc.gameMode.handleInventoryButtonClick(mc.player.containerMenu.containerId,
 				EnchantChoice.buttonId(EnchantChoice.registry(mc.player.registryAccess()),
 						EnchantChoice.registry(mc.player.registryAccess()).getOrThrow(Enchantments.UNBREAKING), 3)));
 		context.waitTicks(10);
+		System.out.println("[enchant-test] step 18");
 		check(server.computeOnServer(s -> {
 			ServerPlayer p = player(s);
 			var registry = EnchantChoice.registry(s.registryAccess());
 			return EnchantmentHelper.getItemEnchantmentLevel(registry.getOrThrow(Enchantments.UNBREAKING), p.containerMenu.getSlot(0).getItem()) == 3
 					&& p.experienceLevel == 23;
 		}), "Unbreaking III chosen on the screen should be applied for 4 levels");
+		System.out.println("[enchant-test] step 19");
 		context.takeScreenshot("28b-enchanting-after");
+		System.out.println("[enchant-test] step 20");
 
 		boolean book = server.computeOnServer(s -> {
 			ServerPlayer p = player(s);
@@ -1000,9 +1020,13 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			var stored = result.get(DataComponents.STORED_ENCHANTMENTS);
 			return result.is(Items.ENCHANTED_BOOK) && stored != null && stored.getLevel(mending) == 1;
 		});
+		System.out.println("[enchant-test] step 21");
 		check(book, "a book should become an enchanted book with Mending");
+		System.out.println("[enchant-test] step 22");
 		context.runOnClient(mc -> mc.player.closeContainer());
+		System.out.println("[enchant-test] step 23");
 		context.waitTicks(5);
+		System.out.println("[enchant-test] step 24");
 	}
 
 	private static void openCreativeInventoryTabNextTime() {

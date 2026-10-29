@@ -177,7 +177,7 @@ jobs:
             && echo "SOTA_TEST_PACK=$RUNNER_TEMP/test_pack.zip" >> "$GITHUB_ENV" || echo "No test pack"
 
       - name: Run the screenshot test
-        timeout-minutes: 30
+        timeout-minutes: 15
         run: |
           set -o pipefail
           xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientGameTest --stacktrace 2>&1 | tee test.log
@@ -210,7 +210,7 @@ jobs:
             rm -rf /tmp/shots && mkdir /tmp/shots && cp "$(dirname "$shot")"/*.png /tmp/shots/
             cp dist/*.jar /tmp/shots/ || true
             cp report.txt /tmp/shots/ || true
-            grep -nE "AssertionError|Exception|should|at io\.github" test.log | cut -c1-400 | head -80 > /tmp/shots/failures.txt || true
+            grep -nE "AssertionError|Exception|should|at io\.github|enchant-test" test.log | cut -c1-400 | head -80 > /tmp/shots/failures.txt || true
             cd /tmp/shots
             git init -q -b ci-screenshots
             git config user.name "github-actions[bot]"
