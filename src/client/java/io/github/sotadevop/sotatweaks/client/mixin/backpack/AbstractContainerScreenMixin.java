@@ -9,7 +9,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.client.Minecraft;
@@ -101,15 +100,16 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Bac
 		}
 	}
 
-	/** The backpack's sort button. */
-	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
-	private void sotatweaks$sortBackpack(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
-		if (this.sotatweaks$spec != null && event.button() == 0 && BackpackPanel.isOverSortButton(this.menu, this.sotatweaks$below,
-				this.width, this.leftPos, this.topPos, this.imageWidth, event.x(), event.y(), this.sotatweaks$preferLeft())) {
-			ClientPlayNetworking.send(new SortBackpackPayload());
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
-			cir.setReturnValue(true);
+	/** The backpack's sort button (a press straight from the mouse handler, see MouseHandlerMixin). */
+	@Override
+	public boolean sotatweaks$pressBackpack(double mouseX, double mouseY, int button) {
+		if (this.sotatweaks$spec == null || button != 0 || !BackpackPanel.isOverSortButton(this.menu, this.sotatweaks$below,
+				this.width, this.leftPos, this.topPos, this.imageWidth, mouseX, mouseY, this.sotatweaks$preferLeft())) {
+			return false;
 		}
+		ClientPlayNetworking.send(new SortBackpackPayload());
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+		return true;
 	}
 
 	/** A click on the backpack is not "outside the window" (which would drop the carried item). */

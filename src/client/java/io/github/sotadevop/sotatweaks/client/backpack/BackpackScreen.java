@@ -13,4 +13,7 @@ public interface BackpackScreen {
 
 	/** Whether the side strip should go left of the window (the right side is used otherwise). */
 	boolean sotatweaks$preferLeft();
+
+	/** A mouse press from the mouse handler; true if the backpack's sort button used it. */
+	boolean sotatweaks$pressBackpack(double mouseX, double mouseY, int button);
 }

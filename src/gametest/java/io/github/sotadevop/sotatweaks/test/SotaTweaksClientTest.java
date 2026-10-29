@@ -14,6 +14,8 @@ import io.github.sotadevop.sotatweaks.client.config.HungerOptionsScreen;
 import io.github.sotadevop.sotatweaks.client.config.SotaTweaksScreen;
 import io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient;
 import io.github.sotadevop.sotatweaks.client.gui.Skin;
+import io.github.sotadevop.sotatweaks.client.backpack.BackpackPanel;
+import io.github.sotadevop.sotatweaks.client.mixin.equipment.AbstractContainerScreenAccessor;
 import io.github.sotadevop.sotatweaks.client.enchanting.EnchantList;
 import io.github.sotadevop.sotatweaks.client.enchanting.EnchantListScreen;
 import io.github.sotadevop.sotatweaks.backpack.Backpack;
@@ -773,6 +775,26 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.waitTicks(1);
 		context.takeScreenshot("29-crafting-with-backpack");
+		// The sort button with a real mouse click: put two partial stacks back, click, they merge.
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ItemStack worn = ExtraSlot.BACKPACK.get(p).copy();
+			worn.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(
+					List.of(new ItemStack(Items.STONE, 10), new ItemStack(Items.APPLE, 3), new ItemStack(Items.STONE, 20))));
+			ExtraSlot.BACKPACK.set(p, worn);
+		});
+		context.waitTicks(5);
+		double[] sortButton = context.computeOnClient(mc -> {
+			int[] at = BackpackPanel.sortButtonPosition((net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen());
+			double scale = mc.getWindow().getGuiScale();
+			return new double[] {(at[0] + 5) * scale, (at[1] + 5) * scale};
+		});
+		context.getInput().setCursorPos(sortButton[0], sortButton[1]);
+		context.getInput().pressMouse(0);
+		context.waitTicks(10);
+		check(server.computeOnServer(s -> ExtraSlot.BACKPACK.get(player(s)).getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+						.nonEmptyItemCopyStream().anyMatch(stack -> stack.is(Items.STONE) && stack.getCount() == 30)),
+				"clicking the sort button should merge the stone stacks");
 		check(context.computeOnClient(mc -> mc.player.containerMenu.slots.stream().filter(slot -> slot instanceof BackpackSlot).count() == 27),
 				"the crafting table should have the 27 backpack slots");
 		boolean[] crafting = server.computeOnServer(s -> {
@@ -1137,11 +1159,27 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.waitTicks(1);
 		context.takeScreenshot("28c-enchanting-hover");
 		context.getInput().pressMouse(0);
+		context.waitTicks(5);
+		check(server.computeOnServer(s -> EnchantmentHelper.getItemEnchantmentLevel(
+						EnchantChoice.registry(s.registryAccess()).getOrThrow(Enchantments.KNOCKBACK),
+						player(s).containerMenu.getSlot(0).getItem()) == 0),
+				"picking a level must not enchant yet; the offer has to be confirmed");
+		// Confirm: the picked level now sits in the table's first offer slot.
+		double[] offer = context.computeOnClient(mc -> {
+			AbstractContainerScreenAccessor pos = (AbstractContainerScreenAccessor) mc.gui.screen();
+			double scale = mc.getWindow().getGuiScale();
+			return new double[] {(pos.sotatweaks$leftPos() + 60 + 54) * scale, (pos.sotatweaks$topPos() + 14 + 9) * scale};
+		});
+		context.getInput().setCursorPos(offer[0], offer[1]);
+		context.waitTicks(2);
+		context.runOnClient(mc -> mc.gui.toastManager().clear());
+		context.takeScreenshot("28d-enchanting-confirm");
+		context.getInput().pressMouse(0);
 		context.waitTicks(10);
 		check(server.computeOnServer(s -> EnchantmentHelper.getItemEnchantmentLevel(
 						EnchantChoice.registry(s.registryAccess()).getOrThrow(Enchantments.KNOCKBACK),
 						player(s).containerMenu.getSlot(0).getItem()) == 1),
-				"clicking Knockback I with the mouse should enchant the sword");
+				"picking Knockback I and clicking the offer should enchant the sword");
 		context.runOnClient(mc -> mc.player.closeContainer());
 		context.waitTicks(5);
 	}

@@ -218,6 +218,15 @@ public final class BackpackPanel {
 		}
 	}
 
+	/** The sort button's top-left on screen in an open screen, or null (for tests). */
+	public static int[] sortButtonPosition(AbstractContainerScreen<?> screen) {
+		BackpackScreen layout = (BackpackScreen) screen;
+		io.github.sotadevop.sotatweaks.client.mixin.equipment.AbstractContainerScreenAccessor pos =
+				(io.github.sotadevop.sotatweaks.client.mixin.equipment.AbstractContainerScreenAccessor) screen;
+		return sortButtonAt(screen.getMenu(), layout.sotatweaks$backpackBelow(), screen.width, pos.sotatweaks$leftPos(), pos.sotatweaks$topPos(),
+				pos.sotatweaks$imageWidth(), layout.sotatweaks$preferLeft());
+	}
+
 	/** Whether a click (screen coordinates) is on the sort button. */
 	public static boolean isOverSortButton(AbstractContainerMenu menu, boolean below, int screenWidth, int left, int top, int imageWidth,
 			double mouseX, double mouseY, boolean preferLeft) {

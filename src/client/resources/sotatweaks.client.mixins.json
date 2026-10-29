@@ -23,7 +23,8 @@
 		"equipment.LivingEntityRendererInvoker",
 		"equipment.LivingEntityRendererMixin",
 		"equipment.SlotAccessor",
-		"equipment.WingsLayerMixin"
+		"equipment.WingsLayerMixin",
+		"input.MouseHandlerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

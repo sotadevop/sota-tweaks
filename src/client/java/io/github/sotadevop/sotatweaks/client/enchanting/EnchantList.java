@@ -2,7 +2,6 @@ package io.github.sotadevop.sotatweaks.client.enchanting;
 
 import io.github.sotadevop.sotatweaks.enchanting.EnchantChoice;
 import io.github.sotadevop.sotatweaks.enchanting.EnchantingTable;
-import io.github.sotadevop.sotatweaks.SotaTweaks;
 import io.github.sotadevop.sotatweaks.client.gui.Skin;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -52,6 +51,18 @@ public final class EnchantList {
 	private static final int BUTTON_TEXT = 0xFFFFFFFF;
 	private static final int BUTTON_TEXT_DISABLED = 0xFFA0A0A0;
 	private static final int OWNED_TEXT = 0xFF80FF20;
+	/** Vanilla's colors in the offer slots: hovered offer text, the green level number. */
+	private static final int PICKED_TEXT = 0xFFFFFF80;
+	private static final int OFFER_TEXT = 0xFF685E4A;
+	private static final int OFFER_COST = 0xFF80FF20;
+	private static final int OFFER_ROW = 19;
+	private static final Identifier SLOT_SPRITE = Identifier.withDefaultNamespace("container/enchanting_table/enchantment_slot");
+	private static final Identifier SLOT_HOVER_SPRITE = Identifier.withDefaultNamespace("container/enchanting_table/enchantment_slot_highlighted");
+	private static final Identifier SLOT_DISABLED_SPRITE = Identifier.withDefaultNamespace("container/enchanting_table/enchantment_slot_disabled");
+	private static final Identifier[] LEVEL_SPRITES = {
+			Identifier.withDefaultNamespace("container/enchanting_table/level_1"),
+			Identifier.withDefaultNamespace("container/enchanting_table/level_2"),
+			Identifier.withDefaultNamespace("container/enchanting_table/level_3")};
 	private static final int TEXT = 0xFFFFFFFF;
 	private static final int TOOLTIP_DIM = 0xFFA0A0A0;
 	private static final Identifier BUTTON = Identifier.withDefaultNamespace("widget/button");
@@ -70,6 +81,9 @@ public final class EnchantList {
 		}
 	}
 
+	/** The level picked in the list; it shows in the table's first offer slot and is bought by clicking that. */
+	private Holder<Enchantment> selected;
+	private int selectedLevel;
 	private int scroll;
 	private ItemStack shownFor = ItemStack.EMPTY;
 	private List<EnchantChoice.Option> options = List.of();
@@ -104,6 +118,7 @@ public final class EnchantList {
 				this.scroll = 0;
 			}
 			this.shownFor = stack.copy();
+			this.selected = null;
 			this.options = player() == null ? List.of() : EnchantChoice.options(stack, player().registryAccess());
 		}
 		this.scroll = Math.clamp(this.scroll, 0, Math.max(0, this.options.size() - visibleRows()));
@@ -132,7 +147,7 @@ public final class EnchantList {
 	public void draw(GuiGraphicsExtractor graphics, EnchantmentMenu menu, int screenWidth, int left, int top, int mouseX, int mouseY) {
 		update(menu, screenWidth, left, top);
 		Font font = Minecraft.getInstance().font;
-		hint(graphics, font, left, top);
+		offer(graphics, font, menu, left, top, mouseX, mouseY);
 		if (this.pw < 2 * EDGE + 40) {
 			return;
 		}
@@ -189,10 +204,11 @@ public final class EnchantList {
 				}
 				EnchantChoice.Status status = EnchantChoice.status(option, level, stack, lapis, player(), power(menu));
 				boolean ok = status == EnchantChoice.Status.OK;
-				Identifier sprite = ok ? (hover ? BUTTON_HOVER : BUTTON) : BUTTON_DISABLED;
+				boolean picked = ok && enchantment.equals(this.selected) && level == this.selectedLevel;
+				Identifier sprite = ok ? (hover || picked ? BUTTON_HOVER : BUTTON) : BUTTON_DISABLED;
 				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, chip.x(), chip.y(), width, CHIP_H);
 				Component numeral = numeral(level);
-				int textColor = ok ? BUTTON_TEXT : status == EnchantChoice.Status.OWNED ? OWNED_TEXT : BUTTON_TEXT_DISABLED;
+				int textColor = picked ? PICKED_TEXT : ok ? BUTTON_TEXT : status == EnchantChoice.Status.OWNED ? OWNED_TEXT : BUTTON_TEXT_DISABLED;
 				graphics.text(font, numeral, chip.x() + (width - font.width(numeral) + 1) / 2, chip.y() + 1, textColor, ok);
 			}
 		}
@@ -215,12 +231,66 @@ public final class EnchantList {
 		return Math.max(CHIP_MIN, font.width(numeral(level)) + CHIP_PAD);
 	}
 
-	/** The text in vanilla's offer area: where to choose instead. */
-	private static void hint(GuiGraphicsExtractor graphics, Font font, int left, int top) {
-		int cx = left + OFFERS_X + OFFERS_W / 2;
-		int cy = top + OFFERS_Y + OFFERS_H / 2;
-		graphics.centeredText(font, Component.translatable("sotatweaks.enchanting.hint1"), cx, cy - 9, TEXT);
-		graphics.centeredText(font, Component.translatable("sotatweaks.enchanting.hint2"), cx, cy + 1, TEXT);
+	/** The selected option and its status now, or null. */
+	private EnchantChoice.Option selectedOption() {
+		if (this.selected == null) {
+			return null;
+		}
+		for (EnchantChoice.Option option : this.options) {
+			if (option.enchantment().equals(this.selected)) {
+				return option;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Vanilla's offer area: the picked level shows in the first slot like a vanilla offer (lapis and
+	 * levels icon, name, the green level needed), and clicking it enchants. Nothing picked: a hint.
+	 */
+	private void offer(GuiGraphicsExtractor graphics, Font font, EnchantmentMenu menu, int left, int top, int mouseX, int mouseY) {
+		EnchantChoice.Option option = selectedOption();
+		ItemStack stack = menu.getSlot(0).getItem();
+		EnchantChoice.Status status = option == null ? null
+				: EnchantChoice.status(option, this.selectedLevel, stack, menu.getSlot(1).getItem(), player(), power(menu));
+		if (status == EnchantChoice.Status.OWNED) {
+			this.selected = null;
+			option = null;
+		}
+		int x = left + OFFERS_X;
+		if (option == null) {
+			int cx = x + OFFERS_W / 2;
+			int cy = top + OFFERS_Y + OFFERS_H / 2;
+			graphics.centeredText(font, Component.translatable("sotatweaks.enchanting.hint1"), cx, cy - 9, TEXT);
+			graphics.centeredText(font, Component.translatable("sotatweaks.enchanting.hint2"), cx, cy + 1, TEXT);
+			return;
+		}
+		int y = top + OFFERS_Y;
+		boolean ok = status == EnchantChoice.Status.OK;
+		boolean hover = ok && isOverOffer(left, top, mouseX, mouseY);
+		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, ok ? (hover ? SLOT_HOVER_SPRITE : SLOT_SPRITE) : SLOT_DISABLED_SPRITE, x, y, OFFERS_W, OFFER_ROW);
+		if (ok) {
+			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LEVEL_SPRITES[EnchantChoice.lapisCost(this.selectedLevel) - 1], x + 1, y + 1, 16, 16);
+		}
+		String need = Integer.toString(Math.max(EnchantChoice.requiredLevel(option.enchantment(), this.selectedLevel),
+				EnchantChoice.levelCost(stack, this.selectedLevel)));
+		int textWidth = 86 - font.width(need);
+		String name = Enchantment.getFullname(option.enchantment(), this.selectedLevel).getString();
+		if (font.width(name) > textWidth) {
+			name = font.plainSubstrByWidth(name, textWidth - font.width("..")) + "..";
+		}
+		graphics.text(font, name, x + 20, y + 2, hover ? PICKED_TEXT : OFFER_TEXT, false);
+		graphics.text(font, need, x + 20 + 86 - font.width(need), y + 9, ok ? OFFER_COST : OFFER_TEXT, true);
+		if (hover) {
+			Chip chip = new Chip(option, this.selectedLevel, 0, 0, 0);
+			List<Component> lines = new ArrayList<>(tooltip(chip, stack, menu.getSlot(1).getItem(), power(menu)));
+			lines.add(Component.translatable("sotatweaks.enchanting.confirm").withColor(TOOLTIP_DIM));
+			graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
+		}
+	}
+
+	private static boolean isOverOffer(int left, int top, double mouseX, double mouseY) {
+		return mouseX >= left + OFFERS_X && mouseX < left + OFFERS_X + OFFERS_W && mouseY >= top + OFFERS_Y && mouseY < top + OFFERS_Y + OFFER_ROW;
 	}
 
 	private static List<Component> tooltip(Chip chip, ItemStack stack, ItemStack lapis, int power) {
@@ -276,26 +346,36 @@ public final class EnchantList {
 		return true;
 	}
 
-	/** Sends a click on a level to the server, if it can be bought now. */
-	public boolean click(EnchantmentMenu menu, double mouseX, double mouseY) {
-		Chip chip = chipAt(mouseX, mouseY);
+	/**
+	 * A mouse press, straight from the mouse handler (before other mods or the screen see it, as
+	 * some mods swallow left clicks in container screens). A level in the list is picked; a click on
+	 * the picked offer buys it. Returns whether the press was used here.
+	 */
+	public boolean press(EnchantmentMenu menu, int left, int top, double mouseX, double mouseY, int button) {
 		Minecraft minecraft = Minecraft.getInstance();
-		if (chip == null || minecraft.gameMode == null || player() == null) {
-			if (isOverPanel(mouseX, mouseY)) {
-				SotaTweaks.LOGGER.info("[enchanting] click on the list at {} {}, no level button there ({} buttons drawn)",
-						(int) mouseX, (int) mouseY, this.chips.size());
-			}
-			return chip != null;
+		if (button != 0 || minecraft.gameMode == null || player() == null) {
+			return false;
 		}
 		ItemStack stack = menu.getSlot(0).getItem();
-		EnchantChoice.Status status = EnchantChoice.status(chip.option(), chip.level(), stack, menu.getSlot(1).getItem(), player(), power(menu));
-		int id = EnchantChoice.buttonId(EnchantChoice.registry(player().registryAccess()), chip.option().enchantment(), chip.level());
-		SotaTweaks.LOGGER.info("[enchanting] click on {} {}: {} (button id {})", chip.option().enchantment().getRegisteredName(),
-				chip.level(), status, id);
-		if (status == EnchantChoice.Status.OK) {
-			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
-			minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+		ItemStack lapis = menu.getSlot(1).getItem();
+		Chip chip = chipAt(mouseX, mouseY);
+		if (chip != null) {
+			if (EnchantChoice.status(chip.option(), chip.level(), stack, lapis, player(), power(menu)) == EnchantChoice.Status.OK) {
+				boolean same = chip.option().enchantment().equals(this.selected) && chip.level() == this.selectedLevel;
+				this.selected = same ? null : chip.option().enchantment();
+				this.selectedLevel = chip.level();
+				minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+			}
+			return true;
 		}
-		return true;
+		EnchantChoice.Option option = selectedOption();
+		if (option != null && isOverOffer(left, top, mouseX, mouseY)) {
+			if (EnchantChoice.status(option, this.selectedLevel, stack, lapis, player(), power(menu)) == EnchantChoice.Status.OK) {
+				int id = EnchantChoice.buttonId(EnchantChoice.registry(player().registryAccess()), option.enchantment(), this.selectedLevel);
+				minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+			}
+			return true;
+		}
+		return isOverPanel(mouseX, mouseY);
 	}
 }
