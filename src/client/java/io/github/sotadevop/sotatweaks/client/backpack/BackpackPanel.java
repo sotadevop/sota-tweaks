@@ -26,8 +26,8 @@ import net.minecraft.world.inventory.Slot;
  * gets three more rows under its main rows and the hotbar moves down, so it stays the bottom row;
  * those rows are copied from the screen's own texture.
  *
- * <p>A small button sorts the backpack (Inventory Profiles Next leaves it alone): in the strip's
- * title row, or right of the rows below.
+ * <p>A small button sorts the backpack (Inventory Profiles Next leaves it alone): above the strip's
+ * top right corner, or beside the rows below.
  */
 public final class BackpackPanel {
 	/**
@@ -194,8 +194,9 @@ public final class BackpackPanel {
 			int x = preferLeft ? left - MARGIN - BUTTON : left + imageWidth + MARGIN;
 			return first == null ? null : new int[] {x, top + first.y - 1 + 3 * SLOT};
 		}
+		// Above the strip's top right corner: the title row has no room next to "Backpack".
 		int x = left + sideLeft(screenWidth, left, imageWidth, preferLeft);
-		return new int[] {x + SIDE_WIDTH - EDGE - BUTTON + 1, top + EDGE - 2};
+		return new int[] {x + SIDE_WIDTH - BUTTON - 3, top - BUTTON - 1};
 	}
 
 	private static void sortButton(GuiGraphicsExtractor graphics, AbstractContainerMenu menu, boolean below, int screenWidth, int left,
