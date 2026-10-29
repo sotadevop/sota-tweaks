@@ -29,7 +29,7 @@ jobs:
 
       - name: Probe
         run: |
-          CLASSES=""; FIND=""; BYTECODE=""; METHODS=""; RESOURCES=""; CALLERS=""; CAT=""; GREP=""; EXTRACT=""
+          CLASSES=""; FIND=""; BYTECODE=""; METHODS=""; RESOURCES=""; CALLERS=""; CAT=""; GREP=""; EXTRACT=""; MODRINTH=""
           source .github/probe-request.env
           jars=$(find ~/.gradle/caches .gradle -name '*.jar' 2>/dev/null \
             | grep -E 'minecraft|fabric|lambdynamiclights' | grep -vE 'sources|javadoc' | sort -u)
@@ -112,6 +112,12 @@ jobs:
               echo "=== file $jn $f"
               for j in $jars; do case "$(basename $j)" in *$jn*) unzip -p "$j" "$f" 2>/dev/null && break;; esac; done | strings -n 3 | head -200
             done
+            # MODRINTH: a project slug - lists its versions for 26.3 (number, loaders, file).
+            if [ -n "$MODRINTH" ]; then
+              echo "=== modrinth $MODRINTH"
+              curl -sf "https://api.modrinth.com/v2/project/$MODRINTH/version?game_versions=%5B%2226.3%22%5D" \
+                | python3 -c "import json,sys; [print(v['version_number'], v['loaders'], v['files'][0]['filename']) for v in json.load(sys.stdin)[:8]]"
+            fi
             # EXTRACT entries: paths inside the Minecraft client jar, published as files (vanilla
             # textures to compare against).
             mkdir -p /tmp/extract
