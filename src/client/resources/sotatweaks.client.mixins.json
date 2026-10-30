@@ -24,7 +24,8 @@
 		"equipment.LivingEntityRendererMixin",
 		"equipment.SlotAccessor",
 		"equipment.WingsLayerMixin",
-		"input.MouseHandlerMixin"
+		"input.MouseHandlerMixin",
+		"sleep.InBedChatScreenMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

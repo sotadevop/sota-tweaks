@@ -160,5 +160,9 @@
 	"sotatweaks.whistle.back_in": "Back in %s",
 	"sotatweaks.whistle.call": "Click to call",
 	"sotatweaks.whistle.resting": "%s is resting and comes back soon",
-	"sotatweaks.whistle.lost": "%s couldn't be found"
+	"sotatweaks.whistle.lost": "%s couldn't be found",
+	"sotatweaks.sleep": "Sleep Anytime",
+	"sotatweaks.sleep.description": "Beds work during the day too. While sleeping, choose to wake up in the morning or at night.",
+	"sotatweaks.sleep.morning": "Sleep until morning",
+	"sotatweaks.sleep.night": "Sleep until night"
 }

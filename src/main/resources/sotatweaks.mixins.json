@@ -20,7 +20,9 @@
 		"equipment.ServerGamePacketListenerImplMixin",
 		"hunger.FoodDataMixin",
 		"keepinventory.PlayerMixin",
-		"keepinventory.ServerPlayerMixin"
+		"keepinventory.ServerPlayerMixin",
+		"sleep.BedRuleMixin",
+		"sleep.ServerLevelSleepMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

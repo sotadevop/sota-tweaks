@@ -128,6 +128,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			enchanting(context, server);
 			dimensionGlobe(context, server);
 			whistle(context, server);
+			sleep(context, server);
 		}
 	}
 
@@ -1346,6 +1347,18 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			var wolf = (Wolf) s.overworld().getEntity(luna);
 			return wolf != null && wolf.distanceTo(p) < 5 && !wolf.isOrderedToSit();
 		}), "Luna should come to the player and stand up");
+	}
+
+	/** Sleep anytime: beds work at noon; the sleep screen shows the two choices. */
+	private static void sleep(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("time set noon");
+		context.waitTicks(5);
+		check(server.computeOnServer(s -> net.minecraft.world.attribute.BedRule.CAN_SLEEP_WHEN_DARK.canSleep(s.overworld())),
+				"beds should work at noon");
+		context.setScreen(() -> new net.minecraft.client.gui.screens.InBedChatScreen("", false));
+		context.waitTicks(5);
+		context.takeScreenshot("33-sleep-choice");
+		context.setScreen(() -> null);
 	}
 
 	private static void openCreativeInventoryTabNextTime() {

@@ -52,6 +52,7 @@ public final class SotaTweaksConfig {
 	public final Enchanting enchanting = new Enchanting();
 	public final DimensionGlobeConfig dimensionGlobe = new DimensionGlobeConfig();
 	public final WhistleConfig whistle = new WhistleConfig();
+	public final SleepConfig sleep = new SleepConfig();
 	public final ChestSearch chestSearch = new ChestSearch();
 
 	/** Beta 1.7.3 look for the title screen, pause menu, options and world selection (client only). */
@@ -155,6 +156,11 @@ public final class SotaTweaksConfig {
 	public static final class WhistleConfig {
 		public volatile boolean enabled = true;
 		public volatile boolean grid = false;
+	}
+
+	/** Sleep anytime: beds work all day, and you choose to wake up in the morning or at night. */
+	public static final class SleepConfig {
+		public volatile boolean enabled = true;
 	}
 
 	public static final class Enchanting {
