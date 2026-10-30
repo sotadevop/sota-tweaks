@@ -72,7 +72,11 @@ public class WhistleScreen extends TileScreen<Pet> {
 				Entity entity = EntityType.loadEntityRecursive(
 						TagValueInput.create(ProblemReporter.DISCARDING, this.minecraft.level.registryAccess(), pet.snapshot()),
 						this.minecraft.level, EntitySpawnReason.LOAD, loaded -> loaded);
-				return entity instanceof LivingEntity living ? living : null;
+				if (entity instanceof LivingEntity living) {
+					living.setId(-1000 - MODELS.size()); // Only drawn, never added to the world; renderers need an ID.
+					return living;
+				}
+				return null;
 			} catch (RuntimeException e) {
 				return null;
 			}
