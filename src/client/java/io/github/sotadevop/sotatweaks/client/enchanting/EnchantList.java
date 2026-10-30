@@ -346,7 +346,9 @@ public final class EnchantList {
 		// "enchantment.<namespace>.<name>.desc"; nothing when no such text exists.
 		enchantment.unwrapKey().ifPresent(key -> {
 			String descKey = "enchantment." + key.identifier().getNamespace() + "." + key.identifier().getPath() + ".desc";
-			if (net.minecraft.locale.Language.getInstance().has(descKey)) {
+			// EnchantmentDescriptions adds its text to every enchantment tooltip by itself.
+			if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("enchdesc")
+					&& net.minecraft.locale.Language.getInstance().has(descKey)) {
 				Minecraft.getInstance().font.split(Component.translatable(descKey).withColor(TOOLTIP_DIM), 180)
 						.forEach(line -> lines.add(Component.literal(toPlain(line)).withColor(TOOLTIP_DIM)));
 			}
@@ -354,7 +356,10 @@ public final class EnchantList {
 		lines.addAll(description(enchantment));
 		EnchantChoice.Status status = EnchantChoice.status(chip.option(), chip.level(), stack, lapis, player(), power);
 		if (status != EnchantChoice.Status.OWNED) {
-			lines.add(Component.translatable("sotatweaks.enchanting.cost", EnchantChoice.levelCost(stack, chip.level()),
+			int levels = EnchantChoice.levelCost(stack, chip.level());
+			Component levelText = levels == 1 ? Component.translatable("sotatweaks.enchanting.level")
+					: Component.translatable("sotatweaks.enchanting.levels", levels);
+			lines.add(Component.translatable("sotatweaks.enchanting.cost", levelText,
 					EnchantChoice.lapisCost(chip.level())).withColor(TOOLTIP_DIM));
 			lines.add(Component.translatable("sotatweaks.enchanting.needs",
 					Math.max(EnchantChoice.requiredLevel(enchantment, chip.level()), EnchantChoice.levelCost(stack, chip.level())))

@@ -545,6 +545,10 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		});
 		context.waitTicks(10);
 		context.takeScreenshot("21-permanent-pearl");
+		float healthBefore = server.computeOnServer(s -> {
+			player(s).setHealth(player(s).getMaxHealth());
+			return player(s).getHealth();
+		});
 		Object[] thrown = server.computeOnServer(s -> {
 			ServerPlayer p = player(s);
 			int before = s.overworld().getEntities(EntityTypes.ENDER_PEARL, e -> true).size();
@@ -558,6 +562,8 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		check((boolean) thrown[1], "the permanent pearl should stay in the hand");
 		check((boolean) thrown[2], "throwing should start the normal pearl cooldown");
 		context.waitTicks(60);
+		float healthAfter = server.computeOnServer(s -> player(s).getHealth());
+		check(healthAfter >= healthBefore, "landing with the Perma Pearl should not hurt: " + healthBefore + " -> " + healthAfter);
 
 		SotaTweaksConfig.get().permanentPearl.enabled = false;
 		try {

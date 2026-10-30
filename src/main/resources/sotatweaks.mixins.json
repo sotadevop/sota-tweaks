@@ -21,6 +21,7 @@
 		"hunger.FoodDataMixin",
 		"keepinventory.PlayerMixin",
 		"keepinventory.ServerPlayerMixin",
+		"pearl.ThrownEnderpearlMixin",
 		"sleep.BedRuleMixin",
 		"sleep.ServerLevelSleepMixin"
 	],

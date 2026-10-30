@@ -2,9 +2,9 @@
 	"item.sotatweaks.magic_mirror": "Magic Mirror",
 	"item.sotatweaks.magic_mirror.tooltip": "Right-click to return home",
 	"item.sotatweaks.magic_mirror.disabled": "The Magic Mirror is switched off in the Sota Tweaks settings",
-	"item.sotatweaks.permanent_ender_pearl": "Permanent Ender Pearl",
+	"item.sotatweaks.permanent_ender_pearl": "Perma Pearl",
 	"item.sotatweaks.permanent_ender_pearl.tooltip": "Never runs out",
-	"item.sotatweaks.permanent_ender_pearl.disabled": "The Permanent Ender Pearl is switched off in the Sota Tweaks settings",
+	"item.sotatweaks.permanent_ender_pearl.disabled": "The Perma Pearl is switched off in the Sota Tweaks settings",
 	"item.sotatweaks.backpack": "Backpack",
 	"item.sotatweaks.magic_mirror.no_home": "Your bed or respawn anchor is missing or blocked, so you were sent to world spawn",
 
@@ -54,8 +54,8 @@
 	"sotatweaks.keepinventory": "Keep Inventory",
 	"sotatweaks.keepinventory.description": "Keep your items and experience when you die, in every world.",
 
-	"sotatweaks.permanentpearl": "Permanent Pearl",
-	"sotatweaks.permanentpearl.description": "An ender pearl that never runs out. Same cooldown and landing damage as a normal pearl. Recipe: 8 ender pearls around a diamond.",
+	"sotatweaks.permanentpearl": "Perma Pearl",
+	"sotatweaks.permanentpearl.description": "An ender pearl that never runs out. Same cooldown as a normal pearl, but no damage when you land. Recipe: 8 ender pearls around a diamond.",
 
 	"sotatweaks.companions": "Companions",
 	"sotatweaks.companions.description": "Your tamed animals come back next to you after being killed, with everything they had. Only a direct hit from you kills them for good.",
@@ -115,7 +115,7 @@
 	"sotatweaks.enchanting.confirm": "Click to enchant",
 	"sotatweaks.enchanting.empty": "Put in an item or a book",
 	"sotatweaks.enchanting.none": "Nothing fits this item",
-	"sotatweaks.enchanting.cost": "Costs %s levels and %s lapis",
+	"sotatweaks.enchanting.cost": "Costs %s and %s lapis",
 	"sotatweaks.enchanting.needs": "Needs level %s",
 	"sotatweaks.enchanting.status.owned": "Already on the item",
 	"sotatweaks.enchanting.status.shelves": "Needs more bookshelves (power %s)",
@@ -210,5 +210,7 @@
 	"sotatweaks.whistle.set_home": "Set home here",
 	"sotatweaks.whistle.send_home": "Send home",
 	"sotatweaks.whistle.no_home": "No home set",
-	"sotatweaks.whistle.home_set": "Home set for %s"
+	"sotatweaks.whistle.home_set": "Home set for %s",
+	"sotatweaks.enchanting.levels": "%s levels",
+	"sotatweaks.enchanting.level": "1 level"
 }
