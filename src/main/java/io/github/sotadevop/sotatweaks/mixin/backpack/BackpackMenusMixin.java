@@ -90,19 +90,62 @@ public abstract class BackpackMenusMixin {
 			return original.call(player, index);
 		}
 		Slot clicked = index >= 0 && index < menu.slots.size() ? menu.slots.get(index) : null;
-		if (clicked instanceof BackpackSlot) {
-			return toInventory(menu, clicked);
-		}
 		List<Slot> detached = new ArrayList<>();
 		while (!menu.slots.isEmpty() && menu.slots.getLast() instanceof BackpackSlot) {
 			detached.addFirst(menu.slots.removeLast());
 		}
 		this.sotatweaks$detached = detached;
 		try {
+			if (clicked instanceof BackpackSlot) {
+				asInventory(menu, player, clicked, original);
+				return ItemStack.EMPTY;
+			}
 			return original.call(player, index);
 		} finally {
 			menu.slots.addAll(detached);
 			this.sotatweaks$detached = null;
+		}
+	}
+
+	/**
+	 * Shift-click from the backpack works like from the inventory: the stack is put into one of the
+	 * player's main inventory slots for a moment and vanilla's own shift-click runs for that slot (so
+	 * a sword goes into the enchanting table, fuel into the furnace, ...). What vanilla doesn't move
+	 * goes into the inventory if there is room, the rest stays in the backpack.
+	 */
+	@Unique
+	private static void asInventory(AbstractContainerMenu menu, Player player, Slot clicked, Operation<ItemStack> original) {
+		if (!clicked.hasItem()) {
+			return;
+		}
+		int stand = -1;
+		for (int i = 0; i < menu.slots.size(); i++) {
+			Slot slot = menu.slots.get(i);
+			if (slot.container instanceof Inventory && slot.getContainerSlot() >= 9
+					&& slot.getContainerSlot() < 36) {
+				stand = i;
+				break;
+			}
+		}
+		if (stand < 0) {
+			toInventory(menu, clicked);
+			return;
+		}
+		Slot standSlot = menu.slots.get(stand);
+		Inventory inventory = (Inventory) standSlot.container;
+		int standIndex = standSlot.getContainerSlot();
+		ItemStack kept = inventory.getItem(standIndex);
+		ItemStack moving = clicked.getItem();
+		int before = moving.getCount();
+		inventory.setItem(standIndex, moving.copy());
+		original.call(player, stand);
+		ItemStack rest = inventory.getItem(standIndex);
+		inventory.setItem(standIndex, kept);
+		clicked.set(rest.isEmpty() ? ItemStack.EMPTY : rest);
+		if (!rest.isEmpty()) {
+			toInventory(menu, clicked);
+		} else if (before > 0) {
+			clicked.setChanged();
 		}
 	}
 

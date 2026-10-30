@@ -183,7 +183,7 @@ public final class Companions {
 	 * A spot within a few blocks of the owner where the companion fits and stands on something solid,
 	 * nearest first; the owner's own position if there is none.
 	 */
-	private static Vec3 freeSpotNear(ServerLevel level, ServerPlayer owner, Entity entity) {
+	public static Vec3 freeSpotNear(ServerLevel level, ServerPlayer owner, Entity entity) {
 		BlockPos center = owner.blockPosition();
 		for (int r = 1; r <= SEARCH_RADIUS; r++) {
 			for (int dx = -r; dx <= r; dx++) {

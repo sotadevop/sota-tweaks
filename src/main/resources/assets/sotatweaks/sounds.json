@@ -1,0 +1,6 @@
+{
+  "item.whistle.use": {
+    "subtitle": "subtitles.sotatweaks.whistle",
+    "sounds": ["sotatweaks:item/whistle"]
+  }
+}

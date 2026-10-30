@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "#minecraft:planks",
+    "D": "minecraft:diamond",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "PPP",
+    "PDP",
+    " S "
+  ],
+  "result": {
+    "id": "sotatweaks:dimension_globe"
+  }
+}

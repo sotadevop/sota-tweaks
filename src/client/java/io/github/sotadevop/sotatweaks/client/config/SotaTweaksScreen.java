@@ -24,9 +24,9 @@ public class SotaTweaksScreen extends Screen {
 	private static final int GAP = 4;
 	/** Two columns of rows, so all tweaks fit on a 427 x 240 screen (GUI scale 2 at 480p). */
 	private static final int COLUMN_GAP = 10;
-	private static final int ROWS_PER_COLUMN = 7;
+	private static final int ROWS_PER_COLUMN = 8;
 	private static final int COLUMN_WIDTH = TOGGLE_WIDTH + GAP + OPTIONS_WIDTH;
-	private static final int ROW_HEIGHT = 22;
+	private static final int ROW_HEIGHT = 21;
 	private static final int BUTTON_HEIGHT = 20;
 
 	private final Screen parent;
@@ -45,7 +45,7 @@ public class SotaTweaksScreen extends Screen {
 		SotaTweaksConfig config = SotaTweaksConfig.get();
 		this.rowIndex = 0;
 		this.left = this.width / 2 - COLUMN_WIDTH - COLUMN_GAP / 2;
-		this.top = this.height / 6 - 8;
+		this.top = Math.min(this.height / 6 - 8, 28);
 
 		row("sotatweaks.betamenu", () -> config.betaMenu.enabled, v -> config.betaMenu.enabled = v, BetaMenuOptionsScreen::new);
 		row("sotatweaks.nodurability", () -> config.noDurability.enabled, v -> config.noDurability.enabled = v, null);
@@ -62,6 +62,8 @@ public class SotaTweaksScreen extends Screen {
 		row("sotatweaks.torchkey", () -> config.torchKey.enabled, v -> config.torchKey.enabled = v, null);
 		row("sotatweaks.chestsearch", () -> config.chestSearch.enabled, v -> config.chestSearch.enabled = v,
 				ChestSearchOptionsScreen::new);
+		row("sotatweaks.dimensionglobe", () -> config.dimensionGlobe.enabled, v -> config.dimensionGlobe.enabled = v, null);
+		row("sotatweaks.whistle", () -> config.whistle.enabled, v -> config.whistle.enabled = v, null);
 		row("sotatweaks.enchanting", () -> config.enchanting.enabled, v -> config.enchanting.enabled = v, null);
 		screenRow("sotatweaks.appearance", AppearanceOptionsScreen::new);
 		int y = this.top + ROWS_PER_COLUMN * ROW_HEIGHT;

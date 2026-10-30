@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_nugget",
+    "minecraft:stick",
+    "minecraft:bone"
+  ],
+  "result": {
+    "id": "sotatweaks:whistle"
+  }
+}

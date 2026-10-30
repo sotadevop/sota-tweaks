@@ -21,6 +21,15 @@ import io.github.sotadevop.sotatweaks.client.enchanting.EnchantListScreen;
 import io.github.sotadevop.sotatweaks.backpack.Backpack;
 import io.github.sotadevop.sotatweaks.backpack.BackpackSlot;
 import io.github.sotadevop.sotatweaks.companions.Companions;
+import io.github.sotadevop.sotatweaks.client.travel.GlobeScreen;
+import io.github.sotadevop.sotatweaks.client.travel.WaypointEditScreen;
+import io.github.sotadevop.sotatweaks.client.whistle.WhistleScreen;
+import io.github.sotadevop.sotatweaks.travel.DimensionGlobe;
+import io.github.sotadevop.sotatweaks.travel.WaypointPayload;
+import io.github.sotadevop.sotatweaks.whistle.Whistle;
+import io.github.sotadevop.sotatweaks.whistle.WhistlePayloads;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.world.item.DyeColor;
 import io.github.sotadevop.sotatweaks.enchanting.EnchantChoice;
 import io.github.sotadevop.sotatweaks.enchanting.EnchantingTable;
 import io.github.sotadevop.sotatweaks.equipment.ExtraSlot;
@@ -117,6 +126,8 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			appearance(context, server);
 			lambDynamicLights(context);
 			enchanting(context, server);
+			dimensionGlobe(context, server);
+			whistle(context, server);
 		}
 	}
 
@@ -1135,6 +1146,28 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		});
 		check(book, "a book should become an enchanted book with Mending");
 
+		// The backpack works like the inventory: shift-click a sword in it goes into the table.
+		boolean intoTable = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			EnchantmentMenu menu = (EnchantmentMenu) p.containerMenu;
+			ItemStack held = menu.getSlot(0).getItem().copy();
+			menu.getSlot(0).set(ItemStack.EMPTY);
+			ExtraSlot.BACKPACK.set(p, new ItemStack(Backpack.ITEM));
+			int swordSlot = -1;
+			for (int i = 0; i < menu.slots.size(); i++) {
+				if (menu.slots.get(i) instanceof BackpackSlot) {
+					menu.slots.get(i).set(new ItemStack(Items.IRON_SWORD));
+					swordSlot = i;
+					break;
+				}
+			}
+			menu.quickMoveStack(p, swordSlot);
+			boolean ok = menu.getSlot(0).getItem().is(Items.IRON_SWORD) && !menu.slots.get(swordSlot).hasItem();
+			menu.getSlot(0).set(held);
+			return ok;
+		});
+		check(intoTable, "shift-click from the backpack should put a sword into the enchanting table");
+
 		// A real mouse click on a level button, like a player: Knockback I on a new sword.
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
@@ -1182,6 +1215,102 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 				"picking Knockback I and clicking the offer should enchant the sword");
 		context.runOnClient(mc -> mc.player.closeContainer());
 		context.waitTicks(5);
+	}
+
+	/** Dimension Globe: add waypoints, list and grid views, the edit screen, travel. */
+	private static void dimensionGlobe(ClientGameTestContext context, TestServerContext server) {
+		useMirror(server);
+		context.waitTicks(20);
+		server.runOnServer(s -> player(s).getInventory().add(new ItemStack(DimensionGlobe.ITEM)));
+		BlockPos home = server.computeOnServer(s -> player(s).blockPosition());
+		context.runOnClient(mc -> {
+			ClientPlayNetworking.send(WaypointPayload.add("Home", BuiltInRegistries.ITEM.getKey(Items.RED_BED), DyeColor.RED.getId()));
+			ClientPlayNetworking.send(WaypointPayload.add("Diamond Mine", BuiltInRegistries.ITEM.getKey(Items.DIAMOND_PICKAXE), DyeColor.LIGHT_BLUE.getId()));
+			ClientPlayNetworking.send(WaypointPayload.add("Farm", BuiltInRegistries.ITEM.getKey(Items.WHEAT), DyeColor.LIME.getId()));
+			ClientPlayNetworking.send(WaypointPayload.add("Village with a very long name", BuiltInRegistries.ITEM.getKey(Items.EMERALD), DyeColor.GREEN.getId()));
+		});
+		context.waitTicks(10);
+		check(context.computeOnClient(mc -> DimensionGlobe.waypoints(mc.player).size() == 4), "the client should have the 4 synced waypoints");
+		java.util.UUID mine = context.computeOnClient(mc -> DimensionGlobe.waypoints(mc.player).get(1).id());
+		context.runOnClient(mc -> {
+			ClientPlayNetworking.send(WaypointPayload.move(mine, -1, false));
+			ClientPlayNetworking.send(WaypointPayload.simple(WaypointPayload.Action.FAVORITE, mine));
+		});
+		context.waitTicks(10);
+		check(context.computeOnClient(mc -> DimensionGlobe.waypoints(mc.player).getFirst().id().equals(mine)
+				&& DimensionGlobe.waypoints(mc.player).getFirst().favorite()), "moving up and favorite should apply");
+		context.runOnClient(mc -> SotaTweaksConfig.get().dimensionGlobe.grid = false);
+		context.runOnClient(mc -> GlobeScreen.open());
+		context.waitTicks(10);
+		context.runOnClient(mc -> mc.gui.toastManager().clear());
+		context.takeScreenshot("30-globe-list");
+		context.runOnClient(mc -> {
+			SotaTweaksConfig.get().dimensionGlobe.grid = true;
+			GlobeScreen.open();
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("30b-globe-grid");
+		context.runOnClient(mc -> {
+			SotaTweaksConfig.get().dimensionGlobe.grid = false;
+			mc.setScreenAndShow(new WaypointEditScreen(new GlobeScreen(), null));
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("30c-globe-new-waypoint");
+		context.setScreen(() -> null);
+		// Travel: go away, then back to "Home".
+		server.runCommand("tp @a ~200 ~ ~200");
+		context.waitTicks(20);
+		java.util.UUID homeId = context.computeOnClient(mc -> DimensionGlobe.waypoints(mc.player).stream()
+				.filter(w -> w.name().equals("Home")).findFirst().orElseThrow().id());
+		context.runOnClient(mc -> ClientPlayNetworking.send(WaypointPayload.simple(WaypointPayload.Action.TRAVEL, homeId)));
+		context.waitTicks(20);
+		check(server.computeOnServer(s -> player(s).blockPosition().distSqr(home) < 4), "travel should bring the player to Home");
+	}
+
+	/** Whistle: a tamed, sitting, named wolf far away comes when called. */
+	private static void whistle(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.getInventory().add(new ItemStack(Whistle.ITEM));
+			for (String name : new String[] {"Luna", "Bello"}) {
+				Wolf wolf = EntityTypes.WOLF.create(s.overworld(), EntitySpawnReason.COMMAND);
+				wolf.snapTo(p.getX() + 40, p.getY(), p.getZ() + (name.equals("Luna") ? 0 : 2), 0, 0);
+				wolf.tame(p);
+				wolf.setCustomName(Component.literal(name));
+				wolf.setOrderedToSit(true);
+				s.overworld().addFreshEntity(wolf);
+			}
+			var horse = EntityTypes.HORSE.create(s.overworld(), EntitySpawnReason.COMMAND);
+			horse.snapTo(p.getX() + 40, p.getY(), p.getZ() + 5, 0, 0);
+			horse.tameWithName(p);
+			s.overworld().addFreshEntity(horse);
+		});
+		context.waitTicks(10);
+		context.runOnClient(mc -> {
+			SotaTweaksConfig.get().whistle.grid = false;
+			WhistleScreen.open();
+		});
+		context.waitFor(mc -> WhistleScreen.pets() != null, 200);
+		check(context.computeOnClient(mc -> WhistleScreen.pets().size() >= 3), "the whistle should list the 2 wolves and the horse");
+		context.waitTicks(10);
+		context.takeScreenshot("31-whistle-list");
+		context.runOnClient(mc -> {
+			SotaTweaksConfig.get().whistle.grid = true;
+			mc.setScreenAndShow(new WhistleScreen());
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("31b-whistle-grid");
+		context.runOnClient(mc -> SotaTweaksConfig.get().whistle.grid = false);
+		java.util.UUID luna = context.computeOnClient(mc -> WhistleScreen.pets().stream()
+				.filter(pet -> pet.name().equals("Luna")).findFirst().orElseThrow().id());
+		context.setScreen(() -> null);
+		context.runOnClient(mc -> ClientPlayNetworking.send(new WhistlePayloads.Summon(luna)));
+		context.waitTicks(20);
+		check(server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			var wolf = (Wolf) s.overworld().getEntity(luna);
+			return wolf != null && wolf.distanceTo(p) < 5 && !wolf.isOrderedToSit();
+		}), "Luna should come to the player and stand up");
 	}
 
 	private static void openCreativeInventoryTabNextTime() {

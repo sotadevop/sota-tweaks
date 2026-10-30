@@ -50,6 +50,8 @@ public final class SotaTweaksConfig {
 	public final Backpack backpack = new Backpack();
 	public final Appearance appearance = new Appearance();
 	public final Enchanting enchanting = new Enchanting();
+	public final DimensionGlobeConfig dimensionGlobe = new DimensionGlobeConfig();
+	public final WhistleConfig whistle = new WhistleConfig();
 	public final ChestSearch chestSearch = new ChestSearch();
 
 	/** Beta 1.7.3 look for the title screen, pause menu, options and world selection (client only). */
@@ -143,6 +145,18 @@ public final class SotaTweaksConfig {
 	 * Chosen enchanting: the enchanting table lists every enchantment that fits the item and you pick
 	 * one, instead of three random offers. Off: vanilla's table.
 	 */
+	/** The Dimension Globe (waypoints and travel). {@code grid}: the screen shows tiles instead of a list. */
+	public static final class DimensionGlobeConfig {
+		public volatile boolean enabled = true;
+		public volatile boolean grid = false;
+	}
+
+	/** The Whistle (call your animals). {@code grid}: the screen shows tiles instead of a list. */
+	public static final class WhistleConfig {
+		public volatile boolean enabled = true;
+		public volatile boolean grid = false;
+	}
+
 	public static final class Enchanting {
 		public volatile boolean enabled = true;
 	}
