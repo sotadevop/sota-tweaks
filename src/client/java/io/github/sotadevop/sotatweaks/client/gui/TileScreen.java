@@ -207,7 +207,7 @@ public abstract class TileScreen<T> extends Screen {
 		int textW = actionsX - textX - 4;
 		int nameColor = disabled(entry) ? DIM : darker(color(entry));
 		graphics.text(this.font, clip(name(entry), textW), textX, y + 1, nameColor, false);
-		graphics.text(this.font, clip(subtitle(entry), textW), textX, y + 11, DIM, false);
+		graphics.text(this.font, clip(subtitle(entry), textW), textX, y + 11, disabled(entry) ? DIM : LABEL, false);
 		this.hits.add(new Hit(entry, null, x, y, actionsX - x - 2, SLOT + 2));
 		if (result == null && inside(mx, my, x, y, actionsX - x - 2, SLOT + 2)) {
 			graphics.fill(x - 1, y - 1, x + w + 1, y + SLOT + 3, 0x30FFFFFF);
