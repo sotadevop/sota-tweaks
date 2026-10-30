@@ -177,6 +177,7 @@ public final class EnchantList {
 		int rows = Math.min(visibleRows(), this.options.size() - this.scroll);
 		int chipsRight = ix + iw - 2 - SCROLLBAR;
 		Chip hovered = null;
+		Holder<Enchantment> hoveredName = null;
 		for (int r = 0; r < rows; r++) {
 			EnchantChoice.Option option = this.options.get(this.scroll + r);
 			Holder<Enchantment> enchantment = option.enchantment();
@@ -192,6 +193,9 @@ public final class EnchantList {
 				name = font.plainSubstrByWidth(name, nameRoom - font.width("..")) + "..";
 			}
 			graphics.text(font, name, ix + 3, y + 2, LABEL_COLOR, false);
+			if (mouseX >= ix + 1 && mouseX < chipsLeft - 1 && mouseY >= y && mouseY < y + ROW) {
+				hoveredName = enchantment;
+			}
 			int chipX = chipsLeft;
 			for (int level = 1; level <= max; level++) {
 				int width = chipWidth(font, level);
@@ -217,6 +221,12 @@ public final class EnchantList {
 			int barH = Math.max(8, trackH * visibleRows() / this.options.size());
 			int barY = iy + 1 + (trackH - barH) * this.scroll / (this.options.size() - visibleRows());
 			graphics.fill(ix + iw - 1 - SCROLLBAR, barY, ix + iw - 1, barY + barH, skin.insetLight());
+		}
+		if (hovered == null && hoveredName != null) {
+			List<Component> lines = new ArrayList<>();
+			lines.add(hoveredName.value().description());
+			lines.addAll(description(hoveredName));
+			graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
 		}
 		if (hovered != null) {
 			graphics.setComponentTooltipForNextFrame(font, tooltip(hovered, stack, lapis, power(menu)), mouseX, mouseY);
@@ -293,10 +303,37 @@ public final class EnchantList {
 		return mouseX >= left + OFFERS_X && mouseX < left + OFFERS_X + OFFERS_W && mouseY >= top + OFFERS_Y && mouseY < top + OFFERS_Y + OFFER_ROW;
 	}
 
+	/**
+	 * What the enchantment does, in gray, wrapped: the text from Enchantment Descriptions if that mod
+	 * (or a resource pack) provides one, otherwise the mod's own text for vanilla enchantments.
+	 */
+	static List<Component> description(Holder<Enchantment> enchantment) {
+		var key = enchantment.unwrapKey();
+		if (key.isEmpty()) {
+			return List.of();
+		}
+		var id = key.get().identifier();
+		String descKey = "enchantment." + id.getNamespace() + "." + id.getPath() + ".desc";
+		net.minecraft.locale.Language language = net.minecraft.locale.Language.getInstance();
+		if (!language.has(descKey)) {
+			descKey = "sotatweaks.enchanting.desc." + id.getPath();
+			if (!id.getNamespace().equals("minecraft") || !language.has(descKey)) {
+				return List.of();
+			}
+		}
+		List<Component> lines = new ArrayList<>();
+		for (var line : Minecraft.getInstance().font.getSplitter().splitLines(Component.translatable(descKey), 170,
+				net.minecraft.network.chat.Style.EMPTY)) {
+			lines.add(Component.literal(line.getString()).withColor(TOOLTIP_DIM));
+		}
+		return lines;
+	}
+
 	private static List<Component> tooltip(Chip chip, ItemStack stack, ItemStack lapis, int power) {
 		List<Component> lines = new ArrayList<>();
 		Holder<Enchantment> enchantment = chip.option().enchantment();
 		lines.add(Enchantment.getFullname(enchantment, chip.level()));
+		lines.addAll(description(enchantment));
 		EnchantChoice.Status status = EnchantChoice.status(chip.option(), chip.level(), stack, lapis, player(), power);
 		if (status != EnchantChoice.Status.OWNED) {
 			lines.add(Component.translatable("sotatweaks.enchanting.cost", EnchantChoice.levelCost(stack, chip.level()),
