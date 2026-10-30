@@ -49,7 +49,12 @@ import java.util.List;
  */
 @Mixin({CraftingMenu.class, AbstractFurnaceMenu.class, ItemCombinerMenu.class, GrindstoneMenu.class, StonecutterMenu.class,
 		LoomMenu.class, CartographyTableMenu.class, BrewingStandMenu.class, HopperMenu.class, DispenserMenu.class,
-		CrafterMenu.class, BeaconMenu.class, MerchantMenu.class, AbstractMountInventoryMenu.class, EnchantmentMenu.class})
+		CrafterMenu.class, BeaconMenu.class, MerchantMenu.class, AbstractMountInventoryMenu.class, EnchantmentMenu.class,
+		// Subclasses whose own constructor adds the player's slots after the parent's has finished:
+		net.minecraft.world.inventory.HorseInventoryMenu.class, net.minecraft.world.inventory.NautilusInventoryMenu.class,
+		net.minecraft.world.inventory.FurnaceMenu.class, net.minecraft.world.inventory.BlastFurnaceMenu.class,
+		net.minecraft.world.inventory.SmokerMenu.class, net.minecraft.world.inventory.AnvilMenu.class,
+		net.minecraft.world.inventory.SmithingMenu.class})
 public abstract class BackpackMenusMixin {
 	@Unique
 	private boolean sotatweaks$hasBackpack;

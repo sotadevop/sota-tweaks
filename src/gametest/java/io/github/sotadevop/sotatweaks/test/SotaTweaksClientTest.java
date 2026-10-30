@@ -1306,6 +1306,24 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.setScreen(() -> null);
 		context.runOnClient(mc -> ClientPlayNetworking.send(new WhistlePayloads.Summon(luna)));
 		context.waitTicks(20);
+		// The horse's inventory shows the backpack too.
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ExtraSlot.BACKPACK.set(p, new ItemStack(Backpack.ITEM));
+			for (var entity : s.overworld().getAllEntities()) {
+				if (entity instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horse) {
+					horse.openCustomInventoryScreen(p);
+					break;
+				}
+			}
+		});
+		context.waitTicks(10);
+		check(context.computeOnClient(mc -> mc.player.containerMenu.slots.stream().filter(slot -> slot instanceof BackpackSlot).count() == 27),
+				"the horse inventory should have the backpack slots");
+		context.runOnClient(mc -> mc.gui.toastManager().clear());
+		context.takeScreenshot("32-horse-with-backpack");
+		context.runOnClient(mc -> mc.player.closeContainer());
+		context.waitTicks(5);
 		check(server.computeOnServer(s -> {
 			ServerPlayer p = player(s);
 			var wolf = (Wolf) s.overworld().getEntity(luna);
