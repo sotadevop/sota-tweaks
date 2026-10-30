@@ -1363,8 +1363,9 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.takeScreenshot("33-sleep-choice");
 		// At noon the default is "until night"; after the sleep the world should be dark.
 		context.waitTicks(120);
-		check(server.computeOnServer(s -> io.github.sotadevop.sotatweaks.sleep.SleepChoice.isDark(s.overworld())),
-				"sleeping at noon should skip to night");
+		String state = server.computeOnServer(s -> "sleeping=" + player(s).isSleeping() + " timer=" + player(s).getSleepTimer()
+				+ " dark=" + io.github.sotadevop.sotatweaks.sleep.SleepChoice.isDark(s.overworld()));
+		check(state.contains("dark=true"), "sleeping at noon should skip to night: " + state);
 		server.runOnServer(s -> player(s).stopSleeping());
 		context.setScreen(() -> null);
 	}

@@ -210,7 +210,7 @@ jobs:
             rm -rf /tmp/shots && mkdir /tmp/shots && cp "$(dirname "$shot")"/*.png /tmp/shots/
             cp dist/*.jar /tmp/shots/ || true
             cp report.txt /tmp/shots/ || true
-            grep -nE "AssertionError|Exception|should|at io\.github|enchant-test" test.log | cut -c1-400 | head -80 > /tmp/shots/failures.txt || true
+            grep -nE "AssertionError|Exception|should|at io\.github|enchant-test|\[sleep\]" test.log | cut -c1-400 | head -80 > /tmp/shots/failures.txt || true
             cd /tmp/shots
             git init -q -b ci-screenshots
             git config user.name "github-actions[bot]"

@@ -27,6 +27,7 @@ public abstract class ServerLevelSleepMixin {
 			ResourceKey<ClockTimeMarker> marker, Operation<ServerClockManager.MoveResult> original) {
 		this.sotatweaks$toNight = SotaTweaksConfig.get().sleep.enabled && marker == ClockTimeMarkers.WAKE_UP_FROM_SLEEP
 				&& SleepChoice.takeNight((ServerLevel) (Object) this);
+		io.github.sotadevop.sotatweaks.SotaTweaks.LOGGER.info("[sleep] skipping to {}", this.sotatweaks$toNight ? "night" : marker.identifier());
 		return original.call(clocks, clock, this.sotatweaks$toNight ? ClockTimeMarkers.NIGHT : marker);
 	}
 
