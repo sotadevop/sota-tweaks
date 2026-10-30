@@ -329,10 +329,28 @@ public final class EnchantList {
 		return lines;
 	}
 
+	private static String toPlain(net.minecraft.util.FormattedCharSequence line) {
+		StringBuilder text = new StringBuilder();
+		line.accept((index, style, codePoint) -> {
+			text.appendCodePoint(codePoint);
+			return true;
+		});
+		return text.toString();
+	}
+
 	private static List<Component> tooltip(Chip chip, ItemStack stack, ItemStack lapis, int power) {
 		List<Component> lines = new ArrayList<>();
 		Holder<Enchantment> enchantment = chip.option().enchantment();
 		lines.add(Enchantment.getFullname(enchantment, chip.level()));
+		// What it does: the text of EnchantmentDescriptions (or another mod or pack using its keys),
+		// "enchantment.<namespace>.<name>.desc"; nothing when no such text exists.
+		enchantment.unwrapKey().ifPresent(key -> {
+			String descKey = "enchantment." + key.identifier().getNamespace() + "." + key.identifier().getPath() + ".desc";
+			if (net.minecraft.locale.Language.getInstance().has(descKey)) {
+				Minecraft.getInstance().font.split(Component.translatable(descKey).withColor(TOOLTIP_DIM), 180)
+						.forEach(line -> lines.add(Component.literal(toPlain(line)).withColor(TOOLTIP_DIM)));
+			}
+		});
 		lines.addAll(description(enchantment));
 		EnchantChoice.Status status = EnchantChoice.status(chip.option(), chip.level(), stack, lapis, player(), power);
 		if (status != EnchantChoice.Status.OWNED) {
