@@ -1350,6 +1350,22 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		check(lunaState.contains("sitting=false") && !lunaState.contains("not found")
 				&& Double.parseDouble(lunaState.replaceAll(".*distance=([0-9.E-]+).*", "$1")) < 6,
 				"Luna should come to the player and stand up: " + lunaState);
+		// Home: set it here, walk away, call Luna, send her home: she sits there.
+		BlockPos lunaHome = server.computeOnServer(s -> player(s).blockPosition());
+		context.runOnClient(mc -> ClientPlayNetworking.send(new WhistlePayloads.Home(luna, false)));
+		context.waitTicks(5);
+		server.runCommand("tp @a ~30 ~ ~");
+		context.waitTicks(10);
+		context.runOnClient(mc -> ClientPlayNetworking.send(new WhistlePayloads.Summon(luna)));
+		context.waitTicks(10);
+		context.runOnClient(mc -> ClientPlayNetworking.send(new WhistlePayloads.Home(luna, true)));
+		context.waitTicks(10);
+		String homeState = server.computeOnServer(s -> {
+			var wolf = (Wolf) s.overworld().getEntity(luna);
+			return wolf == null ? "not found" : "distance=" + Math.sqrt(wolf.blockPosition().distSqr(lunaHome)) + " sitting=" + wolf.isOrderedToSit();
+		});
+		check(homeState.contains("sitting=true") && Double.parseDouble(homeState.replaceAll(".*distance=([0-9.E-]+).*", "$1")) < 2,
+				"Luna should be sent home and sit: " + homeState);
 	}
 
 	/** Sleep anytime: beds work at noon; the sleep screen shows the two choices. */

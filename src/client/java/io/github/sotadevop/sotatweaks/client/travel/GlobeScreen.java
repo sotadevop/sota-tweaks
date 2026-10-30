@@ -87,7 +87,18 @@ public class GlobeScreen extends TileScreen<Waypoint> {
 		}
 		this.addRenderableWidget(Button.builder(Component.translatable("sotatweaks.globe.add"),
 						b -> this.minecraft.setScreenAndShow(new WaypointEditScreen(this, null)))
-				.bounds(this.left + (this.panelWidth - 140) / 2, footerY, 140, 18).build());
+				.bounds(this.left + this.panelWidth - 7 - footerButtonWidth(), footerY, footerButtonWidth(), 18).build());
+	}
+
+	@Override
+	protected int footerButtonWidth() {
+		return 120;
+	}
+
+	/** The search looks through all waypoints, in every dimension. */
+	@Override
+	protected List<Waypoint> searchPool() {
+		return DimensionGlobe.waypoints(this.minecraft.player);
 	}
 
 	@Override
@@ -145,11 +156,11 @@ public class GlobeScreen extends TileScreen<Waypoint> {
 	protected List<Action> actions(Waypoint entry) {
 		boolean favorites = tab == null;
 		List<Waypoint> list = entries();
-		int index = list.indexOf(entry);
+		int index = searching() ? -1 : list.indexOf(entry);
 		return List.of(
 				new Action(grid() ? "◀" : "▲", Component.translatable("sotatweaks.globe.up"), index > 0,
 						() -> ClientPlayNetworking.send(WaypointPayload.move(entry.id(), -1, favorites))),
-				new Action(grid() ? "▶" : "▼", Component.translatable("sotatweaks.globe.down"), index < list.size() - 1,
+				new Action(grid() ? "▶" : "▼", Component.translatable("sotatweaks.globe.down"), index >= 0 && index < list.size() - 1,
 						() -> ClientPlayNetworking.send(WaypointPayload.move(entry.id(), 1, favorites))),
 				new Action(entry.favorite() ? "★" : "☆", Component.translatable("sotatweaks.globe.favorite"), true,
 						() -> ClientPlayNetworking.send(WaypointPayload.simple(WaypointPayload.Action.FAVORITE, entry.id()))),

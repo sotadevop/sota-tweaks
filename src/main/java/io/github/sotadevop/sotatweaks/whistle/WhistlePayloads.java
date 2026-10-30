@@ -37,6 +37,18 @@ public final class WhistlePayloads {
 		}
 	}
 
+	/** Set the animal's home to where the player stands, or send it there. */
+	public record Home(UUID id, boolean send) implements CustomPacketPayload {
+		public static final Type<Home> TYPE = new Type<>(Identifier.fromNamespaceAndPath(SotaTweaks.MOD_ID, "pet_home"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Home> CODEC = StreamCodec.composite(
+				UUIDUtil.STREAM_CODEC, Home::id, ByteBufCodecs.BOOL, Home::send, Home::new).cast();
+
+		@Override
+		public Type<Home> type() {
+			return TYPE;
+		}
+	}
+
 	public record Summon(UUID id) implements CustomPacketPayload {
 		public static final Type<Summon> TYPE = new Type<>(Identifier.fromNamespaceAndPath(SotaTweaks.MOD_ID, "summon_pet"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Summon> CODEC = UUIDUtil.STREAM_CODEC.map(Summon::new, Summon::id).cast();

@@ -74,8 +74,9 @@ public final class Whistle {
 	private static final List<String> NOT_DRAWN = List.of("Brain", "Items", "Inventory", "Passengers", "attributes", "Attributes",
 			"active_effects", "ActiveEffects", "Leash", "leash", "Pos", "Motion");
 
+	/** A far away animal being loaded; {@code home} is where it goes, or null for "to the player". */
 	private record Search(UUID player, UUID pet, ResourceKey<net.minecraft.world.level.Level> dimension, ChunkPos chunk, boolean wasForced,
-			long until) {
+			long until, net.minecraft.core.GlobalPos home) {
 	}
 
 	private static final List<Search> SEARCHES = new ArrayList<>();
@@ -88,6 +89,8 @@ public final class Whistle {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.accept(ITEM));
 		PayloadTypeRegistry.serverboundPlay().register(WhistlePayloads.RequestPets.TYPE, WhistlePayloads.RequestPets.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(WhistlePayloads.Summon.TYPE, WhistlePayloads.Summon.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(WhistlePayloads.Home.TYPE, WhistlePayloads.Home.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(WhistlePayloads.Home.TYPE, (payload, context) -> home(context.player(), payload));
 		PayloadTypeRegistry.clientboundPlay().register(WhistlePayloads.PetList.TYPE, WhistlePayloads.PetList.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(WhistlePayloads.RequestPets.TYPE, (payload, context) -> sendList(context.player()));
 		ServerPlayNetworking.registerGlobalReceiver(WhistlePayloads.Summon.TYPE, (payload, context) -> summon(context.player(), payload.id()));
@@ -139,7 +142,7 @@ public final class Whistle {
 				CompoundTag snapshot = snapshots || old == null ? snapshot(living) : old.snapshot();
 				pets.put(living.getUUID(), new Pet(living.getUUID(), BuiltInRegistries.ENTITY_TYPE.getKey(living.getType()),
 						living.hasCustomName() ? living.getCustomName().getString() : "", level.dimension(), living.blockPosition(),
-						snapshot, -1));
+						snapshot, -1, old == null ? java.util.Optional.empty() : old.home()));
 			}
 		}
 		changed.forEach((player, pets) -> player.setAttached(PETS, List.copyOf(pets.values())));
@@ -212,9 +215,16 @@ public final class Whistle {
 				return;
 			}
 		}
+		fetch(player, pet, null);
+	}
+
+	/** Brings the animal to the player (home null) or to its home, loading its area first if needed. */
+	private static void fetch(ServerPlayer player, Pet pet, net.minecraft.core.GlobalPos home) {
+		MinecraftServer server = player.level().getServer();
+		UUID id = pet.id();
 		Entity entity = findLoaded(server, id);
 		if (entity != null) {
-			bring(player, entity);
+			deliver(player, entity, home);
 			return;
 		}
 		ServerLevel level = server.getLevel(pet.dimension());
@@ -226,7 +236,7 @@ public final class Whistle {
 		long packed = (chunk.x() & 0xFFFFFFFFL) | (chunk.z() & 0xFFFFFFFFL) << 32;
 		boolean wasForced = level.getForceLoadedChunks().contains(packed);
 		level.setChunkForced(chunk.x(), chunk.z(), true);
-		SEARCHES.add(new Search(player.getUUID(), id, pet.dimension(), chunk, wasForced, server.getTickCount() + SEARCH_TICKS));
+		SEARCHES.add(new Search(player.getUUID(), id, pet.dimension(), chunk, wasForced, server.getTickCount() + SEARCH_TICKS, home));
 	}
 
 	private static Entity findLoaded(MinecraftServer server, UUID id) {
@@ -252,7 +262,7 @@ public final class Whistle {
 			it.remove();
 			ServerPlayer player = server.getPlayerList().getPlayer(search.player());
 			if (entity != null && player != null) {
-				bring(player, entity);
+				deliver(player, entity, search.home());
 			} else if (player != null) {
 				Pet pet = find(player, search.pet());
 				player.sendOverlayMessage(Component.translatable("sotatweaks.whistle.lost", pet == null ? Component.empty() : label(pet)));
@@ -268,6 +278,55 @@ public final class Whistle {
 		return pet.name().isEmpty()
 				? BuiltInRegistries.ENTITY_TYPE.getValue(pet.type()).getDescription()
 				: Component.literal(pet.name());
+	}
+
+	/** Sets the home to where the player stands, or sends the animal there. */
+	private static void home(ServerPlayer player, WhistlePayloads.Home payload) {
+		if (!SotaTweaksConfig.get().whistle.enabled || !carries(player)) {
+			return;
+		}
+		Pet pet = find(player, payload.id());
+		if (pet == null) {
+			return;
+		}
+		if (!payload.send()) {
+			net.minecraft.core.GlobalPos home = net.minecraft.core.GlobalPos.of(player.level().dimension(), player.blockPosition());
+			player.setAttached(PETS, pets(player).stream().map(p -> p.id().equals(pet.id()) ? p.withHome(home) : p).toList());
+			player.sendOverlayMessage(Component.translatable("sotatweaks.whistle.home_set", label(pet)));
+			sendList(player);
+			return;
+		}
+		pet.home().ifPresent(home -> {
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SOUND, SoundSource.PLAYERS, 1.0f, 0.8f);
+			fetch(player, pet, home);
+		});
+	}
+
+	private static void deliver(ServerPlayer player, Entity entity, net.minecraft.core.GlobalPos home) {
+		if (home == null) {
+			bring(player, entity);
+			return;
+		}
+		ServerLevel level = player.level().getServer().getLevel(home.dimension());
+		if (level == null) {
+			return;
+		}
+		entity.ejectPassengers();
+		entity.stopRiding();
+		if (entity instanceof Leashable leashable && leashable.isLeashed()) {
+			leashable.dropLeash();
+		}
+		Vec3 spot = Vec3.atBottomCenterOf(home.pos());
+		Entity arrived = entity.teleport(new TeleportTransition(level, spot, Vec3.ZERO, entity.getYRot(), 0f, TeleportTransition.DO_NOTHING));
+		if (arrived == null) {
+			return;
+		}
+		arrived.resetFallDistance();
+		if (arrived instanceof TamableAnimal tamable) {
+			tamable.setOrderedToSit(true);
+			tamable.setInSittingPose(true);
+		}
+		level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.PLAYER_TELEPORT, SoundSource.NEUTRAL, 0.6f, 1.3f);
 	}
 
 	/** Brings the animal next to the player and makes it stand up, so it follows. */

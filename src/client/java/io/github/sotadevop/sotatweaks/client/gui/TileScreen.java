@@ -49,6 +49,8 @@ public abstract class TileScreen<T> extends Screen {
 	protected int panelWidth;
 	protected int panelHeight;
 	private int scroll;
+	private String query = "";
+	private net.minecraft.client.gui.components.EditBox search;
 	private final List<Hit> hits = new ArrayList<>();
 
 	protected TileScreen(Component title) {
@@ -56,6 +58,35 @@ public abstract class TileScreen<T> extends Screen {
 	}
 
 	protected abstract List<T> entries();
+
+	/** Where the search looks (all entries, not only the current tab). */
+	protected List<T> searchPool() {
+		return entries();
+	}
+
+	/** Whether an entry matches the search text (lower case). */
+	protected boolean matches(T entry, String query) {
+		return name(entry).getString().toLowerCase(java.util.Locale.ROOT).contains(query);
+	}
+
+	/** Whether a search is active (then manual ordering makes no sense). */
+	protected boolean searching() {
+		return !this.query.isBlank();
+	}
+
+	/** What is listed: the tab's entries, or the search results. */
+	protected List<T> shown() {
+		if (!searching()) {
+			return entries();
+		}
+		String q = this.query.strip().toLowerCase(java.util.Locale.ROOT);
+		return searchPool().stream().filter(entry -> matches(entry, q)).toList();
+	}
+
+	/** Width the search field leaves free at the right of the footer (for a button). */
+	protected int footerButtonWidth() {
+		return 0;
+	}
 
 	protected abstract void drawIcon(GuiGraphicsExtractor graphics, T entry, int x, int y, int size);
 
@@ -104,7 +135,18 @@ public abstract class TileScreen<T> extends Screen {
 				.bounds(this.left + this.panelWidth - PAD - 20, this.top + 4, 20, 16)
 				.tooltip(Tooltip.create(Component.translatable(grid ? "sotatweaks.view.list" : "sotatweaks.view.grid")))
 				.build());
-		addControls(this.top + 4, this.top + this.panelHeight - FOOTER + 4);
+		int footerY = this.top + this.panelHeight - FOOTER + 4;
+		int buttonRoom = footerButtonWidth() > 0 ? footerButtonWidth() + 4 : 0;
+		this.search = new net.minecraft.client.gui.components.EditBox(this.font, this.left + PAD, footerY + 1,
+				this.panelWidth - 2 * PAD - buttonRoom, 16, Component.translatable("sotatweaks.search"));
+		this.search.setHint(Component.translatable("sotatweaks.search"));
+		this.search.setValue(this.query);
+		this.search.setResponder(value -> {
+			this.query = value;
+			this.scroll = 0;
+		});
+		this.addRenderableWidget(this.search);
+		addControls(this.top + 4, footerY);
 	}
 
 	private int listX() {
@@ -138,7 +180,7 @@ public abstract class TileScreen<T> extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 		graphics.text(this.font, this.title, this.left + PAD + 1, this.top + PAD - 1, LABEL, false);
-		List<T> entries = entries();
+		List<T> entries = shown();
 		this.scroll = Math.clamp(this.scroll, 0, Math.max(0, entries.size() - perPage()));
 		if (grid()) {
 			this.scroll -= this.scroll % COLUMNS;

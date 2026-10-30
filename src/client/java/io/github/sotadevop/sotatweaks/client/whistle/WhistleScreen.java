@@ -131,6 +131,26 @@ public class WhistleScreen extends TileScreen<Pet> {
 		return entry.respawnSeconds() >= 0;
 	}
 
+	/** Search by name or by kind of animal ("wolf"). */
+	@Override
+	protected boolean matches(Pet entry, String query) {
+		return label(entry).getString().toLowerCase(java.util.Locale.ROOT).contains(query)
+				|| BuiltInRegistries.ENTITY_TYPE.getValue(entry.type()).getDescription().getString().toLowerCase(java.util.Locale.ROOT).contains(query);
+	}
+
+	@Override
+	protected List<Action> actions(Pet entry) {
+		boolean hasHome = entry.home().isPresent();
+		return List.of(
+				new Action("\u2691", Component.translatable("sotatweaks.whistle.set_home"), true,
+						() -> ClientPlayNetworking.send(new WhistlePayloads.Home(entry.id(), false))),
+				new Action("\u2302", Component.translatable(hasHome ? "sotatweaks.whistle.send_home" : "sotatweaks.whistle.no_home"),
+						hasHome && !disabled(entry), () -> {
+							ClientPlayNetworking.send(new WhistlePayloads.Home(entry.id(), true));
+							this.onClose();
+						}));
+	}
+
 	@Override
 	protected Component clickHint(Pet entry) {
 		return Component.translatable("sotatweaks.whistle.call");

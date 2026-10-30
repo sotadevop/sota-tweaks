@@ -205,5 +205,10 @@
 	"sotatweaks.enchanting.desc.breach": "Hits partly ignore armor.",
 	"sotatweaks.enchanting.desc.density": "More mace damage the further you fall.",
 	"sotatweaks.enchanting.desc.wind_burst": "Mace smash attacks launch you upward.",
-	"sotatweaks.enchanting.desc.lunge": "The spear dashes you forward."
+	"sotatweaks.enchanting.desc.lunge": "The spear dashes you forward.",
+	"sotatweaks.search": "Search...",
+	"sotatweaks.whistle.set_home": "Set home here",
+	"sotatweaks.whistle.send_home": "Send home",
+	"sotatweaks.whistle.no_home": "No home set",
+	"sotatweaks.whistle.home_set": "Home set for %s"
 }
