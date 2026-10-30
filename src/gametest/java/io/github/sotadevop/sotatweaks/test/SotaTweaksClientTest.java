@@ -817,9 +817,9 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 					stoneSlot = i;
 				}
 			}
-			int before = p.getInventory().countItem(Items.STONE);
 			menu.quickMoveStack(p, stoneSlot);
-			boolean toInventory = p.getInventory().countItem(Items.STONE) > before;
+			// Like from the inventory: into the crafting grid or the inventory, out of the backpack.
+			boolean toInventory = !menu.slots.get(stoneSlot).hasItem();
 			// Inventory -> vanilla's rule (main rows to the hotbar), never into the backpack.
 			p.getInventory().setItem(20, new ItemStack(Items.REDSTONE, 5));
 			int redstoneSlot = -1;
@@ -832,7 +832,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			boolean notIntoBackpack = menu.slots.stream().noneMatch(slot -> slot instanceof BackpackSlot && slot.getItem().is(Items.REDSTONE));
 			return new boolean[] {toInventory, notIntoBackpack};
 		});
-		check(crafting[0], "shift-click from the backpack should move into the inventory at the crafting table");
+		check(crafting[0], "shift-click from the backpack at the crafting table should move it like from the inventory");
 		check(crafting[1], "shift-click from the inventory at the crafting table must not fill the backpack");
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(1);
