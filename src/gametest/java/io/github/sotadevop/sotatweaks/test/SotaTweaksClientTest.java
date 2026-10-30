@@ -1358,7 +1358,10 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		BlockPos bed = server.computeOnServer(s -> player(s).blockPosition().offset(1, 0, 0));
 		server.runCommand("setblock " + bed.getX() + " " + bed.getY() + " " + bed.getZ() + " minecraft:red_bed[part=head,facing=east]");
 		server.runCommand("gamerule players_sleeping_percentage 0");
-		server.runOnServer(s -> player(s).startSleeping(bed));
+		server.runOnServer(s -> {
+			player(s).startSleeping(bed);
+			s.overworld().updateSleepingPlayerList(); // What vanilla does when you click a bed.
+		});
 		context.waitTicks(10);
 		context.takeScreenshot("33-sleep-choice");
 		// At noon the default is "until night"; after the sleep the world should be dark.
