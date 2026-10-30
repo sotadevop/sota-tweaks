@@ -222,8 +222,9 @@ public final class Whistle {
 			player.sendOverlayMessage(Component.translatable("sotatweaks.whistle.lost", label(pet)));
 			return;
 		}
-		ChunkPos chunk = new ChunkPos(pet.pos());
-		boolean wasForced = level.getForceLoadedChunks().contains(chunk.toLong());
+		ChunkPos chunk = new ChunkPos(pet.pos().getX() >> 4, pet.pos().getZ() >> 4);
+		long packed = (chunk.x() & 0xFFFFFFFFL) | (chunk.z() & 0xFFFFFFFFL) << 32;
+		boolean wasForced = level.getForceLoadedChunks().contains(packed);
 		level.setChunkForced(chunk.x(), chunk.z(), true);
 		SEARCHES.add(new Search(player.getUUID(), id, pet.dimension(), chunk, wasForced, server.getTickCount() + SEARCH_TICKS));
 	}
