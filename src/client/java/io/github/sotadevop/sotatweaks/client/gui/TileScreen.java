@@ -23,7 +23,7 @@ import java.util.List;
  */
 public abstract class TileScreen<T> extends Screen {
 	/** A small button of an entry: a symbol, its tooltip and what it does. */
-	protected record Action(String symbol, Component tooltip, boolean active, Runnable run) {
+	public record Action(String symbol, Component tooltip, boolean active, Runnable run) {
 	}
 
 	private record Hit(Object entry, Action action, int x, int y, int w, int h) {

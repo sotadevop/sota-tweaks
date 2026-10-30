@@ -52,7 +52,7 @@ public class GlobeScreen extends TileScreen<Waypoint> {
 		return list;
 	}
 
-	static Component dimensionName(ResourceKey<Level> key) {
+	public static Component dimensionName(ResourceKey<Level> key) {
 		Identifier id = key.identifier();
 		String path = id.getPath();
 		String nice = path.equals("overworld") ? "Overworld" : path.equals("the_nether") ? "Nether" : path.equals("the_end") ? "End"
