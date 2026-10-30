@@ -353,7 +353,7 @@ public final class EnchantList {
 	 */
 	public boolean press(EnchantmentMenu menu, int left, int top, double mouseX, double mouseY, int button) {
 		Minecraft minecraft = Minecraft.getInstance();
-		if (button != 0 || minecraft.gameMode == null || player() == null) {
+		if (button != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT || minecraft.gameMode == null || player() == null) {
 			return false;
 		}
 		ItemStack stack = menu.getSlot(0).getItem();

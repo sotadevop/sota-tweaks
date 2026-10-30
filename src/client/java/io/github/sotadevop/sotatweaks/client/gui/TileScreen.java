@@ -277,7 +277,7 @@ public abstract class TileScreen<T> extends Screen {
 	@Override
 	@SuppressWarnings("unchecked")
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() == 0) {
+		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
 			for (Hit hit : this.hits) {
 				if (hit.action() != null && inside((int) event.x(), (int) event.y(), hit.x(), hit.y(), hit.w(), hit.h())) {
 					if (hit.action().active()) {

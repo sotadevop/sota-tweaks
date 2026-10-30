@@ -173,7 +173,7 @@ public class WaypointEditScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-		if (event.button() == 0) {
+		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
 			int mx = (int) event.x();
 			int my = (int) event.y();
 			for (DyeColor dye : DyeColor.values()) {

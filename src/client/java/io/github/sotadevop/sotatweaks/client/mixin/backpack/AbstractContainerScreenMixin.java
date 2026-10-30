@@ -103,7 +103,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Bac
 	/** The backpack's sort button (a press straight from the mouse handler, see MouseHandlerMixin). */
 	@Override
 	public boolean sotatweaks$pressBackpack(double mouseX, double mouseY, int button) {
-		if (this.sotatweaks$spec == null || button != 0 || !BackpackPanel.isOverSortButton(this.menu, this.sotatweaks$below,
+		if (this.sotatweaks$spec == null || button != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT || !BackpackPanel.isOverSortButton(this.menu, this.sotatweaks$below,
 				this.width, this.leftPos, this.topPos, this.imageWidth, mouseX, mouseY, this.sotatweaks$preferLeft())) {
 			return false;
 		}

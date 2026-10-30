@@ -801,7 +801,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			return new double[] {(at[0] + 5) * scale, (at[1] + 5) * scale};
 		});
 		context.getInput().setCursorPos(sortButton[0], sortButton[1]);
-		context.getInput().pressMouse(0);
+		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(10);
 		check(server.computeOnServer(s -> ExtraSlot.BACKPACK.get(player(s)).getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
 						.nonEmptyItemCopyStream().anyMatch(stack -> stack.is(Items.STONE) && stack.getCount() == 30)),
@@ -1191,7 +1191,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.waitTicks(1);
 		context.takeScreenshot("28c-enchanting-hover");
-		context.getInput().pressMouse(0);
+		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(5);
 		check(server.computeOnServer(s -> EnchantmentHelper.getItemEnchantmentLevel(
 						EnchantChoice.registry(s.registryAccess()).getOrThrow(Enchantments.KNOCKBACK),
@@ -1207,7 +1207,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.waitTicks(2);
 		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.takeScreenshot("28d-enchanting-confirm");
-		context.getInput().pressMouse(0);
+		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(10);
 		check(server.computeOnServer(s -> EnchantmentHelper.getItemEnchantmentLevel(
 						EnchantChoice.registry(s.registryAccess()).getOrThrow(Enchantments.KNOCKBACK),
