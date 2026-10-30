@@ -1,5 +1,7 @@
 package io.github.sotadevop.sotatweaks.torchkey;
 
+import io.github.sotadevop.sotatweaks.backpack.Backpack;
+
 import io.github.sotadevop.sotatweaks.SotaTweaks;
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -59,6 +61,11 @@ public final class TorchKey {
 			return false;
 		}
 		ItemStack torch = findTorch(player.getInventory());
+		boolean fromBackpack = false;
+		if (torch.isEmpty()) {
+			torch = Backpack.find(player, stack -> stack.is(TORCHES));
+			fromBackpack = !torch.isEmpty();
+		}
 		if (torch.isEmpty()) {
 			player.sendOverlayMessage(Component.translatable("sotatweaks.torchkey.none"));
 			return false;
@@ -72,6 +79,9 @@ public final class TorchKey {
 		BlockPlaceContext context = new BlockPlaceContext(player.level(), player, InteractionHand.MAIN_HAND, torch, blockHit);
 		if (!((BlockItem) torch.getItem()).place(context).consumesAction()) {
 			return false;
+		}
+		if (fromBackpack) {
+			Backpack.changed(player);
 		}
 		playPlaceSoundFor(player, context.getClickedPos());
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);

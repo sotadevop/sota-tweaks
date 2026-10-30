@@ -67,6 +67,41 @@ public final class Backpack {
 		return contents == null || contents.equals(ItemContainerContents.EMPTY);
 	}
 
+	/**
+	 * A stack in the worn backpack matching the test (the live stack: changing it changes the
+	 * backpack; call {@link #changed} afterwards), or EMPTY. Lets the backpack count as part of the
+	 * inventory wherever items are looked for.
+	 */
+	public static ItemStack find(Player player, java.util.function.Predicate<ItemStack> test) {
+		BackpackContainer container = worn(player) ? container(player) : null;
+		if (container == null) {
+			return ItemStack.EMPTY;
+		}
+		for (int i = 0; i < container.getContainerSize(); i++) {
+			ItemStack stack = container.getItem(i);
+			if (!stack.isEmpty() && test.test(stack)) {
+				return stack;
+			}
+		}
+		return ItemStack.EMPTY;
+	}
+
+	/** Players whose bow took ammo from the backpack this tick (written at the end of the tick). */
+	public static final java.util.Set<ServerPlayer> USED_AMMO = new java.util.HashSet<>();
+
+	/** Writes changes made to stacks from {@link #find} into the worn backpack. */
+	public static void changed(Player player) {
+		BackpackContainer container = container(player);
+		if (container != null) {
+			container.setChanged();
+		}
+	}
+
+	/** Whether the inventory or the worn backpack holds a matching item. */
+	public static boolean carries(Player player, java.util.function.Predicate<ItemStack> test) {
+		return player.getInventory().contains(test) || !find(player, test).isEmpty();
+	}
+
 	/** The backpack container of a player's inventory menu, or null. */
 	public static BackpackContainer container(Player player) {
 		for (Slot slot : player.inventoryMenu.slots) {

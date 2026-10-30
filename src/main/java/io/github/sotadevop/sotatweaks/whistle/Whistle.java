@@ -96,7 +96,7 @@ public final class Whistle {
 	}
 
 	private static boolean carries(ServerPlayer player) {
-		return player.getInventory().contains(stack -> stack.is(ITEM));
+		return io.github.sotadevop.sotatweaks.backpack.Backpack.carries(player, stack -> stack.is(ITEM));
 	}
 
 	private static List<Pet> pets(ServerPlayer player) {

@@ -70,7 +70,7 @@ public final class DimensionGlobe {
 	}
 
 	public static boolean carries(ServerPlayer player) {
-		return player.getInventory().contains(stack -> stack.is(ITEM));
+		return io.github.sotadevop.sotatweaks.backpack.Backpack.carries(player, stack -> stack.is(ITEM));
 	}
 
 	static void handle(ServerPlayer player, WaypointPayload payload) {

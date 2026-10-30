@@ -776,6 +776,21 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			return items.size() == 2 && items.stream().anyMatch(stack -> stack.is(Items.STONE) && stack.getCount() == 30);
 		}), "sorting should merge the two stone stacks");
 
+		// The backpack counts as inventory: arrows for a bow, torches for the Torch Key.
+		boolean[] asInventory = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.getInventory().clearContent();
+			ItemStack worn = ExtraSlot.BACKPACK.get(p).copy();
+			worn.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(
+					List.of(new ItemStack(Items.ARROW, 5), new ItemStack(Items.TORCH, 3))));
+			ExtraSlot.BACKPACK.set(p, worn);
+			boolean arrows = p.getProjectile(new ItemStack(Items.BOW)).is(Items.ARROW);
+			boolean torches = Backpack.find(p, stack -> stack.is(TorchKey.TORCHES)).is(Items.TORCH);
+			return new boolean[] {arrows, torches};
+		});
+		check(asInventory[0], "a bow should find arrows in the backpack");
+		check(asInventory[1], "the Torch Key should find torches in the backpack");
+
 		// Other screens with the inventory: a crafting table shows the backpack too.
 		BlockPos table = chest.offset(2, 0, 0);
 		server.runCommand("setblock " + table.getX() + " " + table.getY() + " " + table.getZ() + " minecraft:crafting_table");

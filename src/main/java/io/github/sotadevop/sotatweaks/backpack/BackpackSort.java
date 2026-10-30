@@ -26,6 +26,12 @@ public final class BackpackSort {
 	public static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(SortBackpackPayload.TYPE, SortBackpackPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(SortBackpackPayload.TYPE, (payload, context) -> sort(context.player()));
+		// Arrows taken from the backpack by bows: write the change into the backpack item.
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+			var used = Backpack.USED_AMMO;
+			used.forEach(Backpack::changed);
+			used.clear();
+		});
 	}
 
 	public static void sort(ServerPlayer player) {
