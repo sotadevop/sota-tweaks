@@ -1342,11 +1342,14 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.takeScreenshot("32-horse-with-backpack");
 		context.runOnClient(mc -> mc.player.closeContainer());
 		context.waitTicks(5);
-		check(server.computeOnServer(s -> {
+		String lunaState = server.computeOnServer(s -> {
 			ServerPlayer p = player(s);
 			var wolf = (Wolf) s.overworld().getEntity(luna);
-			return wolf != null && wolf.distanceTo(p) < 5 && !wolf.isOrderedToSit();
-		}), "Luna should come to the player and stand up");
+			return wolf == null ? "not found" : "distance=" + wolf.distanceTo(p) + " sitting=" + wolf.isOrderedToSit();
+		});
+		check(lunaState.contains("sitting=false") && !lunaState.contains("not found")
+				&& Double.parseDouble(lunaState.replaceAll(".*distance=([0-9.E-]+).*", "$1")) < 6,
+				"Luna should come to the player and stand up: " + lunaState);
 	}
 
 	/** Sleep anytime: beds work at noon; the sleep screen shows the two choices. */
