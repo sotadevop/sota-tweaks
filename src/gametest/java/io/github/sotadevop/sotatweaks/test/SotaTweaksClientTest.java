@@ -1224,7 +1224,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> player(s).getInventory().add(new ItemStack(DimensionGlobe.ITEM)));
 		BlockPos home = server.computeOnServer(s -> player(s).blockPosition());
 		context.runOnClient(mc -> {
-			ClientPlayNetworking.send(WaypointPayload.add("Home", BuiltInRegistries.ITEM.getKey(Items.RED_BED), DyeColor.RED.getId()));
+			ClientPlayNetworking.send(WaypointPayload.add("Home", BuiltInRegistries.ITEM.getKey(Items.CAMPFIRE), DyeColor.RED.getId()));
 			ClientPlayNetworking.send(WaypointPayload.add("Diamond Mine", BuiltInRegistries.ITEM.getKey(Items.DIAMOND_PICKAXE), DyeColor.LIGHT_BLUE.getId()));
 			ClientPlayNetworking.send(WaypointPayload.add("Farm", BuiltInRegistries.ITEM.getKey(Items.WHEAT), DyeColor.LIME.getId()));
 			ClientPlayNetworking.send(WaypointPayload.add("Village with a very long name", BuiltInRegistries.ITEM.getKey(Items.EMERALD), DyeColor.GREEN.getId()));
