@@ -1355,9 +1355,17 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		check(server.computeOnServer(s -> net.minecraft.world.attribute.BedRule.CAN_SLEEP_WHEN_DARK.canSleep(s.overworld())),
 				"beds should work at noon");
-		context.setScreen(() -> new net.minecraft.client.gui.screens.InBedChatScreen("", false));
-		context.waitTicks(5);
+		BlockPos bed = server.computeOnServer(s -> player(s).blockPosition().offset(1, 0, 0));
+		server.runCommand("setblock " + bed.getX() + " " + bed.getY() + " " + bed.getZ() + " minecraft:red_bed[part=head,facing=east]");
+		server.runCommand("gamerule players_sleeping_percentage 0");
+		server.runOnServer(s -> player(s).startSleeping(bed));
+		context.waitTicks(10);
 		context.takeScreenshot("33-sleep-choice");
+		// At noon the default is "until night"; after the sleep the world should be dark.
+		context.waitTicks(120);
+		check(server.computeOnServer(s -> io.github.sotadevop.sotatweaks.sleep.SleepChoice.isDark(s.overworld())),
+				"sleeping at noon should skip to night");
+		server.runOnServer(s -> player(s).stopSleeping());
 		context.setScreen(() -> null);
 	}
 
