@@ -1312,14 +1312,16 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			ExtraSlot.BACKPACK.set(p, new ItemStack(Backpack.ITEM));
 			for (var entity : s.overworld().getAllEntities()) {
 				if (entity instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horse) {
+					horse.snapTo(p.getX() + 2, p.getY(), p.getZ(), 0, 0);
 					horse.openCustomInventoryScreen(p);
 					break;
 				}
 			}
 		});
 		context.waitTicks(10);
-		check(context.computeOnClient(mc -> mc.player.containerMenu.slots.stream().filter(slot -> slot instanceof BackpackSlot).count() == 27),
-				"the horse inventory should have the backpack slots");
+		check(context.computeOnClient(mc -> mc.player.containerMenu instanceof net.minecraft.world.inventory.HorseInventoryMenu
+						&& mc.player.containerMenu.slots.stream().filter(slot -> slot instanceof BackpackSlot).count() == 27),
+				"the horse inventory should be open and have the backpack slots");
 		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.takeScreenshot("32-horse-with-backpack");
 		context.runOnClient(mc -> mc.player.closeContainer());
