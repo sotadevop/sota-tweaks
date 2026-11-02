@@ -131,6 +131,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			sleep(context, server);
 			shulkerBoxes(context, server);
 			worldTweaks(context, server);
+			backpackSlotsOnce(context, server);
 		}
 	}
 
@@ -206,6 +207,31 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 				"closing a box opened from the inventory should lead back to the inventory");
 		context.setScreen(() -> null);
 		server.runOnServer(s -> player(s).getInventory().setItem(0, ItemStack.EMPTY));
+	}
+
+	/** Every menu with the player's inventory gets the 27 backpack slots exactly once. */
+	private static void backpackSlotsOnce(ClientGameTestContext context, TestServerContext server) {
+		String doubled = server.computeOnServer(s -> {
+			var inventory = player(s).getInventory();
+			List<net.minecraft.world.inventory.AbstractContainerMenu> menus = List.of(
+					new net.minecraft.world.inventory.FurnaceMenu(0, inventory),
+					new net.minecraft.world.inventory.BlastFurnaceMenu(0, inventory),
+					new net.minecraft.world.inventory.SmokerMenu(0, inventory),
+					new net.minecraft.world.inventory.AnvilMenu(0, inventory),
+					new net.minecraft.world.inventory.SmithingMenu(0, inventory),
+					new net.minecraft.world.inventory.CraftingMenu(0, inventory),
+					new net.minecraft.world.inventory.ChestMenu(net.minecraft.world.inventory.MenuType.GENERIC_9x3, 0, inventory,
+							new net.minecraft.world.SimpleContainer(27), 3));
+			StringBuilder wrong = new StringBuilder();
+			for (var menu : menus) {
+				long count = menu.slots.stream().filter(slot -> slot instanceof BackpackSlot).count();
+				if (count != 27) {
+					wrong.append(menu.getClass().getSimpleName()).append(": ").append(count).append(' ');
+				}
+			}
+			return wrong.toString();
+		});
+		check(doubled.isEmpty(), "each menu should have 27 backpack slots, got " + doubled);
 	}
 
 	/** Auto-replant, the anvil's cost cap and instant villager restock. */

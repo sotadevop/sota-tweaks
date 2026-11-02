@@ -57,18 +57,18 @@ import java.util.List;
 		net.minecraft.world.inventory.SmithingMenu.class})
 public abstract class BackpackMenusMixin {
 	@Unique
-	private boolean sotatweaks$hasBackpack;
-	@Unique
 	private List<Slot> sotatweaks$detached;
 
 	/**
 	 * After any constructor: adds the slots once the player's inventory slots exist. Constructors
-	 * that call another one run this twice; the flag keeps it to once.
+	 * that call another one, and a subclass constructor after its parent's (FurnaceMenu after
+	 * AbstractFurnaceMenu, AnvilMenu after ItemCombinerMenu), run this more than once, so it checks
+	 * the slots themselves: a field would exist once per class and let both add the rows.
 	 */
 	@Inject(method = "<init>*", at = @At("TAIL"), require = 0)
 	private void sotatweaks$addBackpack(CallbackInfo ci) {
 		AbstractContainerMenu menu = (AbstractContainerMenu) (Object) this;
-		if (this.sotatweaks$hasBackpack) {
+		if (hasBackpack(menu)) {
 			return;
 		}
 		Player player = null;
@@ -81,17 +81,22 @@ public abstract class BackpackMenusMixin {
 		if (player == null) {
 			return;
 		}
-		this.sotatweaks$hasBackpack = true;
 		BackpackContainer backpack = new BackpackContainer(player);
 		for (int i = 0; i < Backpack.SIZE; i++) {
 			((AbstractContainerMenuInvoker) menu).sotatweaks$addSlot(new BackpackSlot(player, backpack, i));
 		}
 	}
 
+	/** The backpack rows are always the last slots. */
+	@Unique
+	private static boolean hasBackpack(AbstractContainerMenu menu) {
+		return !menu.slots.isEmpty() && menu.slots.getLast() instanceof BackpackSlot;
+	}
+
 	@WrapMethod(method = "quickMoveStack", require = 0)
 	private ItemStack sotatweaks$quickMove(Player player, int index, Operation<ItemStack> original) {
 		AbstractContainerMenu menu = (AbstractContainerMenu) (Object) this;
-		if (!this.sotatweaks$hasBackpack || this.sotatweaks$detached != null) {
+		if (this.sotatweaks$detached != null || !hasBackpack(menu)) {
 			return original.call(player, index);
 		}
 		Slot clicked = index >= 0 && index < menu.slots.size() ? menu.slots.get(index) : null;
