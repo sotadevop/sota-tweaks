@@ -12,7 +12,7 @@ public class ShulkerBoxesOptionsScreen extends OptionsScreen {
 	@Override
 	protected int addOptions(int x, int y) {
 		SotaTweaksConfig.ShulkerBoxes config = SotaTweaksConfig.get().shulkerBoxes;
-		y = this.toggle(x, y, "sotatweaks.shulkerboxes.open", config.openAnywhere, value -> config.openAnywhere = value);
-		return this.toggle(x, y, "sotatweaks.shulkerboxes.preview", config.preview, value -> config.preview = value);
+		y = this.onOff(x, y, "sotatweaks.shulkerboxes.open", config.openAnywhere, value -> config.openAnywhere = value);
+		return this.onOff(x, y, "sotatweaks.shulkerboxes.preview", config.preview, value -> config.preview = value);
 	}
 }

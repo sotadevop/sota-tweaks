@@ -12,9 +12,9 @@ public class ChestSearchOptionsScreen extends OptionsScreen {
 	@Override
 	protected int addOptions(int x, int y) {
 		SotaTweaksConfig.ChestSearch config = SotaTweaksConfig.get().chestSearch;
-		y = this.toggle(x, y, "sotatweaks.chestsearch.enchantments", config.matchEnchantments, value -> config.matchEnchantments = value);
-		y = this.toggle(x, y, "sotatweaks.chestsearch.inside", config.searchInside, value -> config.searchInside = value);
-		y = this.toggle(x, y, "sotatweaks.chestsearch.remember", config.remember, value -> config.remember = value);
+		y = this.onOff(x, y, "sotatweaks.chestsearch.enchantments", config.matchEnchantments, value -> config.matchEnchantments = value);
+		y = this.onOff(x, y, "sotatweaks.chestsearch.inside", config.searchInside, value -> config.searchInside = value);
+		y = this.onOff(x, y, "sotatweaks.chestsearch.remember", config.remember, value -> config.remember = value);
 		return y;
 	}
 }
