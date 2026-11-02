@@ -27,7 +27,6 @@
 		"shulker.ItemTooltipImageMixin",
 		"sleep.ServerLevelSleepMixin",
 		"world.AnvilMenuMixin",
-		"world.FarmlandBlockMixin",
 		"world.ItemEntityReplantMixin",
 		"world.VillagerMixin"
 	],

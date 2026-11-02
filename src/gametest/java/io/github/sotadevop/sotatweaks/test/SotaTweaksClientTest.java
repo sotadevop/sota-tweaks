@@ -208,24 +208,9 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> player(s).getInventory().setItem(0, ItemStack.EMPTY));
 	}
 
-	/** No crop trampling, auto-replant, the anvil's cost cap and instant villager restock. */
+	/** Auto-replant, the anvil's cost cap and instant villager restock. */
 	private static void worldTweaks(ClientGameTestContext context, TestServerContext server) {
 		BlockPos base = server.computeOnServer(s -> player(s).blockPosition().offset(4, 0, 4));
-		boolean[] farmland = server.computeOnServer(s -> {
-			ServerPlayer p = player(s);
-			Level level = s.overworld();
-			level.setBlockAndUpdate(base.below(), Blocks.FARMLAND.defaultBlockState());
-			Blocks.FARMLAND.fallOn(level, level.getBlockState(base.below()), base.below(), p, 5.0);
-			boolean kept = level.getBlockState(base.below()).is(Blocks.FARMLAND);
-			SotaTweaksConfig.get().noTrampling.enabled = false;
-			Blocks.FARMLAND.fallOn(level, level.getBlockState(base.below()), base.below(), p, 5.0);
-			boolean vanilla = level.getBlockState(base.below()).is(Blocks.DIRT);
-			SotaTweaksConfig.get().noTrampling.enabled = true;
-			return new boolean[] {kept, vanilla};
-		});
-		check(farmland[0], "landing on farmland should not trample it");
-		check(farmland[1], "with the tweak off, landing on farmland should turn it into dirt");
-
 		BlockPos spot = base.offset(3, 0, 0);
 		server.runOnServer(s -> {
 			Level level = s.overworld();

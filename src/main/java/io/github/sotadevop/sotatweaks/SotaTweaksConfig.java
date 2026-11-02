@@ -56,7 +56,6 @@ public final class SotaTweaksConfig {
 	public final ChestSearch chestSearch = new ChestSearch();
 	public final ShulkerBoxes shulkerBoxes = new ShulkerBoxes();
 	public final Replant replant = new Replant();
-	public final NoTrampling noTrampling = new NoTrampling();
 	public final Villagers villagers = new Villagers();
 	public final AnvilConfig anvil = new AnvilConfig();
 
@@ -79,11 +78,6 @@ public final class SotaTweaksConfig {
 		public int delayTicks() {
 			return Math.clamp(this.delay, 1, MAX_DELAY_SECONDS) * 20;
 		}
-	}
-
-	/** Jumping or falling on farmland doesn't turn it back to dirt. */
-	public static final class NoTrampling {
-		public volatile boolean enabled = true;
 	}
 
 	/** How fast villagers refill their trades. */

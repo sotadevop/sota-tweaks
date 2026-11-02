@@ -97,7 +97,6 @@ public class SotaTweaksScreen extends Screen {
 			}
 			case WORLD -> {
 				this.row("sotatweaks.replant", () -> config.replant.enabled, v -> config.replant.enabled = v, ReplantOptionsScreen::new);
-				this.row("sotatweaks.notrampling", () -> config.noTrampling.enabled, v -> config.noTrampling.enabled = v, null);
 				this.restockRow(config.villagers);
 				this.row("sotatweaks.sleep", () -> config.sleep.enabled, v -> config.sleep.enabled = v, null);
 				this.row("sotatweaks.hunger", () -> config.hunger.enabled, v -> config.hunger.enabled = v, HungerOptionsScreen::new);

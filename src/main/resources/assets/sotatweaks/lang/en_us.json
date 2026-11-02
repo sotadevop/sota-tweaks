@@ -18,7 +18,7 @@
 	"sotatweaks.category.items": "Items",
 	"sotatweaks.category.items.description": "The mod's own items, and tools that never break.",
 	"sotatweaks.category.world": "World",
-	"sotatweaks.category.world.description": "Farming, villagers, sleeping, hunger and your animals.",
+	"sotatweaks.category.world.description": "Saplings, villagers, sleeping, hunger and your animals.",
 	"sotatweaks.category.enchanting": "Enchanting",
 	"sotatweaks.category.enchanting.description": "Choose your enchantments and combine them at the anvil without limits.",
 	"sotatweaks.category.look": "Look",
@@ -36,8 +36,6 @@
 	"sotatweaks.replant.delay": "Plants after: %s s",
 	"sotatweaks.replant.delay.description": "How long a sapling has to lie on the ground before it plants itself.",
 
-	"sotatweaks.notrampling": "No Crop Trampling",
-	"sotatweaks.notrampling.description": "Jumping or landing on farmland no longer turns it into dirt, for players and mobs. Your crops stay where they are.",
 
 	"sotatweaks.restock": "Villager Restock",
 	"sotatweaks.restock.description": "How fast villagers refill trades that ran out.",
