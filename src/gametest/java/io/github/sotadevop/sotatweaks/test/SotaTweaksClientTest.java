@@ -218,12 +218,14 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			level.setBlockAndUpdate(spot.below(), Blocks.GRASS_BLOCK.defaultBlockState());
 			level.setBlockAndUpdate(spot, Blocks.AIR.defaultBlockState());
 			level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, spot.getX() + 0.5, spot.getY() + 0.3,
-					spot.getZ() + 0.5, new ItemStack(Items.OAK_SAPLING, 2)));
+					spot.getZ() + 0.5, new ItemStack(Items.OAK_SAPLING, 2), 0, 0, 0));
 		});
 		context.waitTicks(60);
 		String replant = server.computeOnServer(s -> {
 			var level = s.overworld();
-			if (level.getBlockState(spot).is(Blocks.OAK_SAPLING)) {
+			// The item can roll to a neighbouring block before it plants, so the 3 x 3 around the spot counts.
+			if (BlockPos.betweenClosedStream(spot.offset(-1, 0, -1), spot.offset(1, 0, 1))
+					.anyMatch(pos -> level.getBlockState(pos).is(Blocks.OAK_SAPLING))) {
 				return "";
 			}
 			return level.getBlockState(spot) + " on " + level.getBlockState(spot.below()) + ", items: "
