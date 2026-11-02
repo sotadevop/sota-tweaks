@@ -71,3 +71,7 @@ All hooks wrap or adjust vanilla code instead of replacing it, and check their s
 ## Note on the Beta dirt texture
 
 `assets/sotatweaks/textures/gui/beta_dirt.png` is the dirt tile from Mojang's Beta 1.7.3 client (`terrain.png`), extracted from the official jar after checking its SHA-1 against Mojang's version manifest. It is a Mojang asset, which is why this repository is private and for personal use only.
+
+## StoryQuest
+
+With [StoryQuest](https://github.com/sotadevop/storyquest) installed, the backpack and the extra equipment slots count as carried for its item quests, and a "Sota Tweaks" questline with this mod's items appears. Both mods also work alone.
