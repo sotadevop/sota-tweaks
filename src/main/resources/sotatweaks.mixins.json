@@ -23,7 +23,7 @@
 		"keepinventory.ServerPlayerMixin",
 		"pearl.ThrownEnderpearlMixin",
 		"sleep.BedRuleMixin",
-		"shulker.ItemContainerContentsMixin",
+		"shulker.ItemStackTooltipMixin",
 		"shulker.ItemTooltipImageMixin",
 		"sleep.ServerLevelSleepMixin",
 		"world.AnvilMenuMixin",

@@ -191,6 +191,11 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		check(context.computeOnClient(mc -> mc.player.getInventory().getItem(0)
 						.getTooltipImage().orElse(null) instanceof io.github.sotadevop.sotatweaks.shulker.ShulkerBoxes.Preview),
 				"a filled shulker box should have the contents preview");
+		check(context.computeOnClient(mc -> mc.player.getInventory().getItem(0)
+						.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level), mc.player,
+								net.minecraft.world.item.TooltipFlag.NORMAL)
+						.stream().noneMatch(line -> line.getString().contains("Diamond"))),
+				"with the preview, the tooltip should not also list the contents as text");
 		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT);
 		context.waitForScreen(net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen.class);
 		context.waitTicks(10);
