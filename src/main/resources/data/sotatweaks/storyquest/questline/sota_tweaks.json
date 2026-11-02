@@ -1,0 +1,109 @@
+{
+  "title": "Sota Tweaks",
+  "description": "The extra items of Sota Tweaks: backpack, magic mirror, permanent pearl, whistle and globe.",
+  "group": "Sota Tweaks",
+  "icon": "sotatweaks:backpack",
+  "order": 1000,
+  "requires": [
+    "c1_sleep"
+  ],
+  "quests": [
+    {
+      "id": "st_backpack",
+      "kind": "main",
+      "title": "Backpack",
+      "icon": "sotatweaks:backpack",
+      "short": "Craft a backpack.",
+      "text": "Crafting table: leather all around the edge (7), a diamond in the middle and a chest at the bottom middle.\n\nPut it into the backpack slot next to your inventory. Its 27 slots then show under your inventory, in chests and at crafting stations. Everything stays inside the backpack item: take it off and the contents go with it.\n\nItems in the worn backpack count for every quest, like your inventory.",
+      "goal": {
+        "type": "items",
+        "items": [
+          {
+            "item": "sotatweaks:backpack",
+            "count": 1
+          }
+        ]
+      },
+      "requires": [
+        "c2_diamond"
+      ]
+    },
+    {
+      "id": "st_mirror",
+      "kind": "main",
+      "title": "Magic Mirror",
+      "icon": "sotatweaks:magic_mirror",
+      "short": "Craft a magic mirror.",
+      "text": "Crafting table: 8 glass around a diamond.\n\nRight click it to go back to where you would respawn: your bed, a charged respawn anchor, or the world spawn if you have neither. It works from every dimension, is never used up and has no cooldown.\n\nSleep in a bed at your base first, so the mirror takes you home.",
+      "goal": {
+        "type": "items",
+        "items": [
+          {
+            "item": "sotatweaks:magic_mirror",
+            "count": 1
+          }
+        ]
+      },
+      "requires": [
+        "c2_diamond"
+      ]
+    },
+    {
+      "id": "st_pearl",
+      "kind": "main",
+      "title": "Permanent Ender Pearl",
+      "icon": "sotatweaks:permanent_ender_pearl",
+      "short": "Craft a permanent ender pearl.",
+      "text": "Crafting table: 8 ender pearls around a diamond. Endermen drop ender pearls.\n\nIt throws like a normal ender pearl, with the same teleport, the same fall damage when you land (5 points) and a 1 second cooldown, but it is never used up.",
+      "goal": {
+        "type": "items",
+        "items": [
+          {
+            "item": "sotatweaks:permanent_ender_pearl",
+            "count": 1
+          }
+        ]
+      },
+      "requires": [
+        "c2_diamond"
+      ]
+    },
+    {
+      "id": "st_whistle",
+      "kind": "main",
+      "title": "Whistle",
+      "icon": "sotatweaks:whistle",
+      "short": "Craft a whistle.",
+      "text": "Any crafting grid: an iron nugget, a stick and a bone.\n\nRight click it to see all your tamed animals, with their name and where they are. Pick one and it comes to you, from anywhere and any dimension, even if it was sitting.",
+      "goal": {
+        "type": "items",
+        "items": [
+          {
+            "item": "sotatweaks:whistle",
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "st_globe",
+      "kind": "main",
+      "title": "Dimension Globe",
+      "icon": "sotatweaks:dimension_globe",
+      "short": "Craft a dimension globe.",
+      "text": "Crafting table: 5 planks (top row and both sides of the middle), a diamond in the middle and a stick at the bottom.\n\nRight click it to save waypoints where you stand (with a name, an icon and a color) and to travel to any of them for free, in any dimension. You need the globe in your inventory to travel.",
+      "goal": {
+        "type": "items",
+        "items": [
+          {
+            "item": "sotatweaks:dimension_globe",
+            "count": 1
+          }
+        ]
+      },
+      "requires": [
+        "c2_diamond"
+      ]
+    }
+  ]
+}

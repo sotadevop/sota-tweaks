@@ -23,6 +23,9 @@
 		"modmenu": [
 			"io.github.sotadevop.sotatweaks.client.config.SotaTweaksModMenu"
 		],
+		"storyquest:inventory": [
+			"io.github.sotadevop.sotatweaks.compat.StoryQuestInventory"
+		],
 		"lambdynlights:initializer": [
 			"io.github.sotadevop.sotatweaks.client.compat.LambDynLightsCompat"
 		]
