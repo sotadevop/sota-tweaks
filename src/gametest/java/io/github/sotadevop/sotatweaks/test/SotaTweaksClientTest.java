@@ -169,6 +169,8 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		});
 		check(held[0], "an item put into a box opened from the hand should be saved in the box");
 		check(held[1], "the open box itself should not be movable");
+		// Let the server's close reach the client before the next screen opens.
+		context.waitTicks(10);
 		context.setScreen(() -> null);
 
 		// The tooltip grid, then a right-click on the box in the inventory opens it, Escape leads back.
