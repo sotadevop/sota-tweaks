@@ -110,10 +110,57 @@ public abstract class BackpackMenusMixin {
 				asInventory(menu, player, clicked, original);
 				return ItemStack.EMPTY;
 			}
-			return original.call(player, index);
+			ItemStack result = original.call(player, index);
+			if (clicked != null && !(clicked.container instanceof Inventory) && Backpack.worn(player)) {
+				overflowToBackpack(player, clicked, detached);
+			}
+			return result;
 		} finally {
 			menu.slots.addAll(detached);
 			this.sotatweaks$detached = null;
+		}
+	}
+
+	/**
+	 * Shift-click out of a station (furnace output, brewing stand, ...): what didn't fit into the
+	 * full inventory goes into the backpack, like in chests. Taken through the slot, so the furnace
+	 * still gives its experience. A crafting result only moves if all of it fits, because taking
+	 * part of it would still use up the whole recipe.
+	 */
+	@Unique
+	private static void overflowToBackpack(Player player, Slot clicked, List<Slot> backpack) {
+		ItemStack rest = clicked.getItem();
+		if (rest.isEmpty() || !Backpack.allowed(rest) || !clicked.mayPickup(player)) {
+			return;
+		}
+		int room = 0;
+		for (Slot slot : backpack) {
+			ItemStack inside = slot.getItem();
+			if (inside.isEmpty() ? slot.mayPlace(rest) : ItemStack.isSameItemSameComponents(inside, rest)) {
+				room += slot.getMaxStackSize(rest) - inside.getCount();
+			}
+		}
+		int moving = Math.min(room, rest.getCount());
+		if (moving <= 0 || clicked instanceof net.minecraft.world.inventory.ResultSlot && moving < rest.getCount()) {
+			return;
+		}
+		ItemStack taken = clicked.remove(moving);
+		clicked.onTake(player, taken.copy());
+		for (int pass = 0; pass < 2 && !taken.isEmpty(); pass++) {
+			for (Slot slot : backpack) {
+				ItemStack inside = slot.getItem();
+				if (pass == 0 && !inside.isEmpty() && ItemStack.isSameItemSameComponents(inside, taken)) {
+					int add = Math.min(taken.getCount(), slot.getMaxStackSize(taken) - inside.getCount());
+					inside.grow(add);
+					taken.shrink(add);
+					slot.setChanged();
+				} else if (pass == 1 && inside.isEmpty() && slot.mayPlace(taken)) {
+					slot.set(taken.split(Math.min(taken.getCount(), slot.getMaxStackSize(taken))));
+				}
+				if (taken.isEmpty()) {
+					break;
+				}
+			}
 		}
 	}
 

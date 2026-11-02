@@ -232,6 +232,29 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			return wrong.toString();
 		});
 		check(doubled.isEmpty(), "each menu should have 27 backpack slots, got " + doubled);
+		// Furnace output with a full inventory goes into the backpack on shift-click.
+		int[] furnace = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			List<ItemStack> saved = new ArrayList<>();
+			for (int i = 0; i < 36; i++) {
+				saved.add(p.getInventory().getItem(i));
+				p.getInventory().setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+			}
+			ItemStack wornBefore = ExtraSlot.BACKPACK.get(p);
+			ExtraSlot.BACKPACK.set(p, new ItemStack(Backpack.ITEM));
+			var menu = new net.minecraft.world.inventory.FurnaceMenu(0, p.getInventory());
+			menu.getSlot(2).set(new ItemStack(Items.COOKED_BEEF, 10));
+			menu.quickMoveStack(p, 2);
+			int left = menu.getSlot(2).getItem().getCount();
+			int inBackpack = backpackCount(ExtraSlot.BACKPACK.get(p), Items.COOKED_BEEF);
+			ExtraSlot.BACKPACK.set(p, wornBefore);
+			for (int i = 0; i < 36; i++) {
+				p.getInventory().setItem(i, saved.get(i));
+			}
+			return new int[] {left, inBackpack};
+		});
+		check(furnace[0] == 0 && furnace[1] == 10, "furnace output should go into the backpack when the inventory is full, left "
+				+ furnace[0] + ", in backpack " + furnace[1]);
 	}
 
 	/** Auto-replant, the anvil's cost cap and instant villager restock. */
