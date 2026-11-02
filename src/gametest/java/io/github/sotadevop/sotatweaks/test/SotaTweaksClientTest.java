@@ -138,7 +138,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 	private static void shulkerBoxes(ClientGameTestContext context, TestServerContext server) {
 		server.runOnServer(s -> {
 			ServerPlayer p = player(s);
-			ItemStack box = new ItemStack(Items.LIME_SHULKER_BOX);
+			ItemStack box = new ItemStack(BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("lime_shulker_box")));
 			box.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 5),
 					ItemStack.EMPTY, new ItemStack(Items.TORCH, 64), new ItemStack(Items.OAK_LOG, 12))));
 			p.getInventory().setSelectedSlot(0);
