@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Auto-replant: a sapling item that has lain on the ground long enough plants itself. */
 @Mixin(ItemEntity.class)
 public abstract class ItemEntityReplantMixin {
-	@Inject(method = "tick", at = @At("TAIL"))
+	@Inject(method = "tick", at = @At("RETURN"))
 	private void sotatweaks$replant(CallbackInfo ci) {
 		Replant.tick((ItemEntity) (Object) this);
 	}

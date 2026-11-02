@@ -231,8 +231,16 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 					spot.getZ() + 0.5, new ItemStack(Items.OAK_SAPLING, 2)));
 		});
 		context.waitTicks(60);
-		check(server.computeOnServer(s -> s.overworld().getBlockState(spot).is(Blocks.OAK_SAPLING)),
-				"a sapling lying on grass should plant itself");
+		String replant = server.computeOnServer(s -> {
+			var level = s.overworld();
+			if (level.getBlockState(spot).is(Blocks.OAK_SAPLING)) {
+				return "";
+			}
+			return level.getBlockState(spot) + " on " + level.getBlockState(spot.below()) + ", items: "
+					+ level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(spot).inflate(3))
+					.stream().map(e -> e.getItem() + " age " + e.getAge() + " ground " + e.onGround() + " at " + e.blockPosition()).toList();
+		});
+		check(replant.isEmpty(), "a sapling lying on grass should plant itself: " + replant);
 		server.runOnServer(s -> SotaTweaksConfig.get().replant.delay = 5);
 
 		int[] anvil = server.computeOnServer(s -> {
