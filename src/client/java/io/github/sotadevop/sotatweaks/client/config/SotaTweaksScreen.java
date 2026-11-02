@@ -222,7 +222,7 @@ public class SotaTweaksScreen extends Screen {
 		}
 		this.listeningForTorchKey = false;
 		InputConstants.Key key = event.key() == InputConstants.KEY_ESCAPE ? InputConstants.UNKNOWN : InputConstants.getKey(event);
-		this.minecraft.options.setKey(TorchKeyClient.PLACE_TORCH, key);
+		TorchKeyClient.PLACE_TORCH.setKey(key);
 		KeyMapping.resetMapping();
 		this.minecraft.options.save();
 		this.updateTorchKeyButton();
