@@ -1,6 +1,6 @@
 {
   "textures": {
-    "bag": "sotatweaks:item/backpack",
+    "bag": "sotatweaks:item/backpack_model",
     "particle": "sotatweaks:item/backpack"
   },
   "elements": [
@@ -8,7 +8,7 @@
       "from": [
         3,
         1,
-        5
+        6
       ],
       "to": [
         13,
@@ -18,10 +18,10 @@
       "faces": {
         "north": {
           "uv": [
+            10,
             0,
-            0,
-            16,
-            16
+            14,
+            12
           ],
           "texture": "#bag"
         },
@@ -29,34 +29,34 @@
           "uv": [
             0,
             0,
-            16,
-            16
+            10,
+            12
           ],
           "texture": "#bag"
         },
         "east": {
           "uv": [
+            10,
             0,
-            0,
-            16,
-            16
+            14,
+            12
           ],
           "texture": "#bag"
         },
         "west": {
           "uv": [
+            10,
             0,
-            0,
-            16,
-            16
+            14,
+            12
           ],
           "texture": "#bag"
         },
         "up": {
           "uv": [
             0,
-            0,
-            16,
+            12,
+            10,
             16
           ],
           "texture": "#bag"
@@ -64,145 +64,9 @@
         "down": {
           "uv": [
             0,
-            0,
-            16,
+            12,
+            10,
             16
-          ],
-          "texture": "#bag"
-        }
-      }
-    },
-    {
-      "from": [
-        4,
-        2,
-        10
-      ],
-      "to": [
-        12,
-        7,
-        12
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            8,
-            8,
-            16
-          ],
-          "texture": "#bag"
-        },
-        "south": {
-          "uv": [
-            0,
-            8,
-            8,
-            16
-          ],
-          "texture": "#bag"
-        },
-        "east": {
-          "uv": [
-            0,
-            8,
-            8,
-            16
-          ],
-          "texture": "#bag"
-        },
-        "west": {
-          "uv": [
-            0,
-            8,
-            8,
-            16
-          ],
-          "texture": "#bag"
-        },
-        "up": {
-          "uv": [
-            0,
-            8,
-            8,
-            16
-          ],
-          "texture": "#bag"
-        },
-        "down": {
-          "uv": [
-            0,
-            8,
-            8,
-            16
-          ],
-          "texture": "#bag"
-        }
-      }
-    },
-    {
-      "from": [
-        3,
-        9,
-        10
-      ],
-      "to": [
-        13,
-        13,
-        10.5
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#bag"
-        },
-        "south": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#bag"
-        },
-        "east": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#bag"
-        },
-        "west": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#bag"
-        },
-        "up": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
-          ],
-          "texture": "#bag"
-        },
-        "down": {
-          "uv": [
-            8,
-            0,
-            16,
-            8
           ],
           "texture": "#bag"
         }
