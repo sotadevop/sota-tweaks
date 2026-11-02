@@ -2,6 +2,11 @@ package io.github.sotadevop.sotatweaks.client.config;
 
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig.Villagers.Restock;
+import io.github.sotadevop.sotatweaks.client.torchkey.TorchKeyClient;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -58,6 +63,9 @@ public class SotaTweaksScreen extends Screen {
 	}
 
 	private final Screen parent;
+	private Button torchKeyButton;
+	/** True after clicking the torch key button: the next key press becomes the torch key. */
+	private boolean listeningForTorchKey;
 	private int left;
 	private int rowsTop;
 	private int y;
@@ -71,6 +79,7 @@ public class SotaTweaksScreen extends Screen {
 
 	@Override
 	protected void init() {
+		this.listeningForTorchKey = false;
 		this.addTabs();
 		this.left = this.width / 2 - ROW_WIDTH / 2;
 		this.rowsTop = DESCRIPTION_Y + 2 * LINE_HEIGHT + 4;
@@ -85,7 +94,7 @@ public class SotaTweaksScreen extends Screen {
 						ShulkerBoxesOptionsScreen::new);
 				this.row("sotatweaks.chestsearch", () -> config.chestSearch.enabled, v -> config.chestSearch.enabled = v,
 						ChestSearchOptionsScreen::new);
-				this.row("sotatweaks.torchkey", () -> config.torchKey.enabled, v -> config.torchKey.enabled = v, null);
+				this.torchKeyRow(config.torchKey);
 				this.row("sotatweaks.keepinventory", () -> config.keepInventory.enabled, v -> config.keepInventory.enabled = v, null);
 			}
 			case ITEMS -> {
@@ -154,28 +163,70 @@ public class SotaTweaksScreen extends Screen {
 	 * @param optionsScreen opens the tweak's own settings, or null if it has none
 	 */
 	private void row(String key, Supplier<Boolean> enabled, Consumer<Boolean> setEnabled, Function<Screen, Screen> optionsScreen) {
-		Button options = null;
-		int toggleWidth = ROW_WIDTH;
-		if (optionsScreen != null) {
-			toggleWidth = ROW_WIDTH - OPTIONS_WIDTH - GAP;
-			options = Button.builder(Component.translatable("sotatweaks.settings.options"),
-							button -> this.minecraft.setScreenAndShow(optionsScreen.apply(this)))
-					.bounds(this.left + toggleWidth + GAP, this.y, OPTIONS_WIDTH, BUTTON_HEIGHT)
-					.build();
-			options.active = enabled.get();
-			this.addRenderableWidget(options);
+		Button options = optionsScreen == null ? null
+				: Button.builder(Component.translatable("sotatweaks.settings.options"),
+								button -> this.minecraft.setScreenAndShow(optionsScreen.apply(this)))
+						.bounds(this.left + ROW_WIDTH - OPTIONS_WIDTH, this.y, OPTIONS_WIDTH, BUTTON_HEIGHT)
+						.build();
+		this.rowWith(key, enabled, setEnabled, options);
+	}
+
+	/** A tweak's row with its own button on the right (or none), active only while the tweak is on. */
+	private void rowWith(String key, Supplier<Boolean> enabled, Consumer<Boolean> setEnabled, Button side) {
+		int toggleWidth = side == null ? ROW_WIDTH : ROW_WIDTH - OPTIONS_WIDTH - GAP;
+		if (side != null) {
+			side.active = enabled.get();
+			this.addRenderableWidget(side);
 		}
-		Button optionsButton = options;
 		CycleButton<Boolean> toggle = CycleButton.booleanBuilder(CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF, enabled.get())
 				.create(this.left, this.y, toggleWidth, BUTTON_HEIGHT, Component.translatable(key), (button, value) -> {
 					setEnabled.accept(value);
 					SotaTweaksConfig.save();
-					if (optionsButton != null) {
-						optionsButton.active = value;
+					if (side != null) {
+						side.active = value;
 					}
 				});
 		toggle.setTooltip(Tooltip.create(Component.translatable(key + ".description")));
 		this.addRow(toggle);
+	}
+
+	/**
+	 * Torch Key: the switch, and next to it the key itself, set like in Controls: click the button,
+	 * then press a key (Escape removes it). It is the same key as in Controls, saved with the game's
+	 * options.
+	 */
+	private void torchKeyRow(SotaTweaksConfig.TorchKey config) {
+		this.torchKeyButton = Button.builder(Component.empty(), button -> {
+					this.listeningForTorchKey = true;
+					this.updateTorchKeyButton();
+				})
+				.bounds(this.left + ROW_WIDTH - OPTIONS_WIDTH, this.y, OPTIONS_WIDTH, BUTTON_HEIGHT)
+				.tooltip(Tooltip.create(Component.translatable("sotatweaks.torchkey.key.description")))
+				.build();
+		this.updateTorchKeyButton();
+		this.rowWith("sotatweaks.torchkey", () -> config.enabled, v -> config.enabled = v, this.torchKeyButton);
+	}
+
+	private void updateTorchKeyButton() {
+		KeyMapping mapping = TorchKeyClient.PLACE_TORCH;
+		Component name = mapping.isUnbound() ? Component.translatable("sotatweaks.torchkey.key.none") : mapping.getTranslatedKeyMessage();
+		this.torchKeyButton.setMessage(this.listeningForTorchKey
+				? Component.literal("> ").append(name.copy().withStyle(ChatFormatting.YELLOW)).append(" <")
+				: name);
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent event) {
+		if (!this.listeningForTorchKey) {
+			return super.keyPressed(event);
+		}
+		this.listeningForTorchKey = false;
+		InputConstants.Key key = event.key() == InputConstants.KEY_ESCAPE ? InputConstants.UNKNOWN : InputConstants.getKey(event);
+		this.minecraft.options.setKey(TorchKeyClient.PLACE_TORCH, key);
+		KeyMapping.resetMapping();
+		this.minecraft.options.save();
+		this.updateTorchKeyButton();
+		return true;
 	}
 
 	/** Villager restock speed: Vanilla, Fast or Instant; the tooltip explains the chosen speed. */

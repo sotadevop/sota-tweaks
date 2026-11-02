@@ -49,7 +49,7 @@ public final class ExtraSlots {
 	}
 
 	/**
-	 * Unlocks every slot the player has an item for: anywhere in the inventory, worn, or held. Runs
+	 * Unlocks every slot the player has an item for: anywhere in the inventory or the worn backpack, worn, or held. Runs
 	 * on the server twice a second. A slot stays unlocked once unlocked, also after death.
 	 */
 	public static void checkUnlocks(ServerPlayer player) {
@@ -57,7 +57,8 @@ public final class ExtraSlots {
 			if (Boolean.TRUE.equals(player.getAttached(slot.unlocked)) || !slot.enabled()) {
 				continue;
 			}
-			boolean found = !slot.get(player).isEmpty() || player.getInventory().contains(slot::fits);
+			boolean found = !slot.get(player).isEmpty() || player.getInventory().contains(slot::fits)
+					|| !io.github.sotadevop.sotatweaks.backpack.Backpack.find(player, slot::fits).isEmpty();
 			for (EquipmentSlot worn : EquipmentSlot.values()) {
 				found |= slot.fits(player.getItemBySlot(worn));
 			}

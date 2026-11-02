@@ -232,6 +232,24 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			return wrong.toString();
 		});
 		check(doubled.isEmpty(), "each menu should have 27 backpack slots, got " + doubled);
+		// A carved pumpkin in the backpack unlocks the headgear slot.
+		boolean unlocked = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			Boolean before = p.getAttached(ExtraSlot.HEADGEAR.unlocked);
+			ItemStack wornBefore = ExtraSlot.BACKPACK.get(p);
+			p.removeAttached(ExtraSlot.HEADGEAR.unlocked);
+			ItemStack pack = new ItemStack(Backpack.ITEM);
+			pack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.CARVED_PUMPKIN))));
+			ExtraSlot.BACKPACK.set(p, pack);
+			io.github.sotadevop.sotatweaks.equipment.ExtraSlots.checkUnlocks(p);
+			boolean result = Boolean.TRUE.equals(p.getAttached(ExtraSlot.HEADGEAR.unlocked));
+			ExtraSlot.BACKPACK.set(p, wornBefore);
+			if (before != null) {
+				p.setAttached(ExtraSlot.HEADGEAR.unlocked, before);
+			}
+			return result;
+		});
+		check(unlocked, "a carved pumpkin in the backpack should unlock the headgear slot");
 		// Furnace output with a full inventory goes into the backpack on shift-click.
 		int[] furnace = server.computeOnServer(s -> {
 			ServerPlayer p = player(s);

@@ -127,10 +127,13 @@
 	"sotatweaks.appearance.gear.tooltip": "Hidden for everyone, you and other players. The item still works.",
 
 	"sotatweaks.torchkey": "Torch Key",
-	"sotatweaks.torchkey.description": "A key that places a torch from your inventory where you look, without switching items. Set the key in Controls. Never uses the torch in the light slot.",
+	"sotatweaks.torchkey.description": "A key that places a torch from your inventory where you look, without switching items. Set the key with the button next to the switch, or in Controls. Never uses the torch in the light slot.",
 	"sotatweaks.torchkey.none": "No torches in your inventory",
 	"key.sotatweaks.place_torch": "Place Torch",
 	"key.category.sotatweaks.sotatweaks": "Sota Tweaks",
+
+	"sotatweaks.torchkey.key.description": "The key that places a torch. Click, then press the key you want; Escape removes it. The same key as in Controls.",
+	"sotatweaks.torchkey.key.none": "Not set",
 
 	"sotatweaks.chestsearch": "Chest Search",
 	"sotatweaks.chestsearch.description": "A search field in chests, barrels, shulker boxes and the ender chest. Matching items are highlighted, the rest is dimmed.",
