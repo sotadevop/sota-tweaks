@@ -347,6 +347,29 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			context.takeScreenshot("04-settings-tab" + i);
 		}
 		SotaTweaksScreen.select(0);
+		// The torch key button: click it, press K, the torch key is K.
+		context.setScreen(() -> new SotaTweaksScreen(new TitleScreen()));
+		context.waitTicks(5);
+		double[] keyButton = context.computeOnClient(mc -> {
+			var button = mc.gui.screen().children().stream()
+					.filter(w -> w instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals("Not set"))
+					.map(w -> (net.minecraft.client.gui.components.Button) w).findFirst().orElseThrow();
+			double scale = mc.getWindow().getGuiScale();
+			return new double[] {(button.getX() + button.getWidth() / 2.0) * scale, (button.getY() + 10) * scale};
+		});
+		context.getInput().setCursorPos(keyButton[0], keyButton[1]);
+		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTicks(2);
+		context.takeScreenshot("04b-settings-torch-key-listening");
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_K);
+		context.waitTicks(2);
+		context.takeScreenshot("04c-settings-torch-key-set");
+		check(context.computeOnClient(mc -> io.github.sotadevop.sotatweaks.client.torchkey.TorchKeyClient.PLACE_TORCH.saveString()
+				.equals("key.keyboard.k")), "the torch key button should set the torch key");
+		context.runOnClient(mc -> {
+			io.github.sotadevop.sotatweaks.client.torchkey.TorchKeyClient.PLACE_TORCH.setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
+			net.minecraft.client.KeyMapping.resetMapping();
+		});
 		context.setScreen(() -> new io.github.sotadevop.sotatweaks.client.config.ShulkerBoxesOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
 		context.waitTicks(5);
 		context.takeScreenshot("06g-settings-shulker-boxes");
