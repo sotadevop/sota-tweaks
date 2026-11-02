@@ -54,6 +54,57 @@ public final class SotaTweaksConfig {
 	public final WhistleConfig whistle = new WhistleConfig();
 	public final SleepConfig sleep = new SleepConfig();
 	public final ChestSearch chestSearch = new ChestSearch();
+	public final ShulkerBoxes shulkerBoxes = new ShulkerBoxes();
+	public final Replant replant = new Replant();
+	public final NoTrampling noTrampling = new NoTrampling();
+	public final Villagers villagers = new Villagers();
+	public final AnvilConfig anvil = new AnvilConfig();
+
+	/** Shulker boxes: open them without placing them, and see what is inside in the tooltip. */
+	public static final class ShulkerBoxes {
+		public volatile boolean enabled = true;
+		/** Right-click in the air with a held box, or right-click it in the inventory. */
+		public volatile boolean openAnywhere = true;
+		/** The tooltip shows the contents as a grid of slots (client only). */
+		public volatile boolean preview = true;
+	}
+
+	/** Saplings lying on the ground plant themselves after a while. */
+	public static final class Replant {
+		public static final int MAX_DELAY_SECONDS = 60;
+		public volatile boolean enabled = true;
+		/** Seconds a sapling has to lie on the ground first (1 to 60). */
+		public volatile int delay = 5;
+
+		public int delayTicks() {
+			return Math.clamp(this.delay, 1, MAX_DELAY_SECONDS) * 20;
+		}
+	}
+
+	/** Jumping or falling on farmland doesn't turn it back to dirt. */
+	public static final class NoTrampling {
+		public volatile boolean enabled = true;
+	}
+
+	/** How fast villagers refill their trades. */
+	public static final class Villagers {
+		public volatile Restock restock = Restock.FAST;
+
+		public enum Restock {
+			/** Up to twice a day, at their job site. */
+			VANILLA,
+			/** Every 30 seconds at their job site, as often as needed. */
+			FAST,
+			/** Trades never run out. */
+			INSTANT
+		}
+	}
+
+	/** Anvil: no "Too Expensive!", the cost stops at 39 levels. */
+	public static final class AnvilConfig {
+		public static final int MAX_COST = 39;
+		public volatile boolean enabled = true;
+	}
 
 	/** Beta 1.7.3 look for the title screen, pause menu, options and world selection (client only). */
 	public static final class BetaMenu {
@@ -226,6 +277,9 @@ public final class SotaTweaksConfig {
 				if (loaded.equipmentSlots.position == null) {
 					// Gson sets unknown enum names to null, e.g. after a hand edit.
 					loaded.equipmentSlots.position = EquipmentSlots.Position.AUTO;
+				}
+				if (loaded.villagers.restock == null) {
+					loaded.villagers.restock = Villagers.Restock.FAST;
 				}
 				if (loaded.backpack.position == null) {
 					loaded.backpack.position = Backpack.Position.RIGHT;

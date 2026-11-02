@@ -25,6 +25,7 @@
 		"equipment.SlotAccessor",
 		"equipment.WingsLayerMixin",
 		"input.MouseHandlerMixin",
+		"shulker.AbstractContainerScreenMixin",
 		"sleep.InBedChatScreenMixin"
 	],
 	"injectors": {

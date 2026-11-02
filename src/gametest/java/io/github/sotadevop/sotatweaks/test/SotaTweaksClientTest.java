@@ -129,7 +129,133 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			dimensionGlobe(context, server);
 			whistle(context, server);
 			sleep(context, server);
+			shulkerBoxes(context, server);
+			worldTweaks(context, server);
 		}
+	}
+
+	/** Shulker boxes: open from the hand and from the inventory, the open box is locked, the tooltip grid. */
+	private static void shulkerBoxes(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			ItemStack box = new ItemStack(Items.LIME_SHULKER_BOX);
+			box.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 5),
+					ItemStack.EMPTY, new ItemStack(Items.TORCH, 64), new ItemStack(Items.OAK_LOG, 12))));
+			p.getInventory().setSelectedSlot(0);
+			p.getInventory().setItem(0, box);
+			net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(p, s.overworld(), InteractionHand.MAIN_HAND);
+		});
+		context.waitForScreen(net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen.class);
+		context.waitTicks(10);
+		context.takeScreenshot("40-shulker-open-from-hand");
+		boolean[] held = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			var menu = p.containerMenu;
+			ItemStack box = p.getInventory().getItem(0);
+			menu.getSlot(1).set(new ItemStack(Items.EMERALD, 2));
+			boolean saved = box.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+					.nonEmptyItemCopyStream().anyMatch(stack -> stack.is(Items.EMERALD));
+			int boxSlot = -1;
+			for (int i = 0; i < menu.slots.size(); i++) {
+				if (menu.getSlot(i).getItem() == box) {
+					boxSlot = i;
+				}
+			}
+			menu.clicked(boxSlot, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, p);
+			menu.clicked(boxSlot, 0, net.minecraft.world.inventory.ContainerInput.THROW, p);
+			boolean locked = boxSlot >= 0 && menu.getCarried().isEmpty() && p.getInventory().getItem(0) == box;
+			p.closeContainer();
+			return new boolean[] {saved, locked};
+		});
+		check(held[0], "an item put into a box opened from the hand should be saved in the box");
+		check(held[1], "the open box itself should not be movable");
+		context.setScreen(() -> null);
+
+		// The tooltip grid, then a right-click on the box in the inventory opens it, Escape leads back.
+		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		context.waitTicks(10);
+		context.runOnClient(mc -> mc.gui.toastManager().clear());
+		double[] boxAt = context.computeOnClient(mc -> {
+			var screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
+			var accessor = (AbstractContainerScreenAccessor) screen;
+			Slot slot = screen.getMenu().slots.stream()
+					.filter(sl -> sl.container == mc.player.getInventory() && sl.getContainerSlot() == 0).findFirst().orElseThrow();
+			double scale = mc.getWindow().getGuiScale();
+			return new double[] {(accessor.sotatweaks$leftPos() + slot.x + 8) * scale, (accessor.sotatweaks$topPos() + slot.y + 8) * scale};
+		});
+		context.getInput().setCursorPos(boxAt[0], boxAt[1]);
+		context.waitTicks(5);
+		context.takeScreenshot("41-shulker-tooltip-preview");
+		check(context.computeOnClient(mc -> mc.player.getInventory().getItem(0)
+						.getTooltipImage().orElse(null) instanceof io.github.sotadevop.sotatweaks.shulker.ShulkerBoxes.Preview),
+				"a filled shulker box should have the contents preview");
+		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT);
+		context.waitForScreen(net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen.class);
+		context.waitTicks(10);
+		context.takeScreenshot("42-shulker-open-from-inventory");
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);
+		context.waitTicks(10);
+		check(context.computeOnClient(mc -> mc.gui.screen() instanceof InventoryScreen),
+				"closing a box opened from the inventory should lead back to the inventory");
+		context.setScreen(() -> null);
+		server.runOnServer(s -> player(s).getInventory().setItem(0, ItemStack.EMPTY));
+	}
+
+	/** No crop trampling, auto-replant, the anvil's cost cap and instant villager restock. */
+	private static void worldTweaks(ClientGameTestContext context, TestServerContext server) {
+		BlockPos base = server.computeOnServer(s -> player(s).blockPosition().offset(4, 0, 4));
+		boolean[] farmland = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			Level level = s.overworld();
+			level.setBlockAndUpdate(base.below(), Blocks.FARMLAND.defaultBlockState());
+			Blocks.FARMLAND.fallOn(level, level.getBlockState(base.below()), base.below(), p, 5.0);
+			boolean kept = level.getBlockState(base.below()).is(Blocks.FARMLAND);
+			SotaTweaksConfig.get().noTrampling.enabled = false;
+			Blocks.FARMLAND.fallOn(level, level.getBlockState(base.below()), base.below(), p, 5.0);
+			boolean vanilla = level.getBlockState(base.below()).is(Blocks.DIRT);
+			SotaTweaksConfig.get().noTrampling.enabled = true;
+			return new boolean[] {kept, vanilla};
+		});
+		check(farmland[0], "landing on farmland should not trample it");
+		check(farmland[1], "with the tweak off, landing on farmland should turn it into dirt");
+
+		BlockPos spot = base.offset(3, 0, 0);
+		server.runOnServer(s -> {
+			Level level = s.overworld();
+			SotaTweaksConfig.get().replant.delay = 1;
+			level.setBlockAndUpdate(spot.below(), Blocks.GRASS_BLOCK.defaultBlockState());
+			level.setBlockAndUpdate(spot, Blocks.AIR.defaultBlockState());
+			level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, spot.getX() + 0.5, spot.getY() + 0.3,
+					spot.getZ() + 0.5, new ItemStack(Items.OAK_SAPLING, 2)));
+		});
+		context.waitTicks(60);
+		check(server.computeOnServer(s -> s.overworld().getBlockState(spot).is(Blocks.OAK_SAPLING)),
+				"a sapling lying on grass should plant itself");
+		server.runOnServer(s -> SotaTweaksConfig.get().replant.delay = 5);
+
+		int[] anvil = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			var menu = new net.minecraft.world.inventory.AnvilMenu(0, p.getInventory(),
+					net.minecraft.world.inventory.ContainerLevelAccess.create(s.overworld(), base));
+			ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+			sword.set(DataComponents.REPAIR_COST, 60);
+			ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+			book.enchant(s.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+					.getOrThrow(Enchantments.SHARPNESS), 3);
+			menu.getSlot(0).set(sword);
+			menu.getSlot(1).set(book);
+			menu.createResult();
+			int capped = menu.getCost();
+			boolean result = menu.getSlot(2).hasItem();
+			SotaTweaksConfig.get().anvil.enabled = false;
+			menu.createResult();
+			int vanilla = menu.getCost();
+			boolean vanillaResult = menu.getSlot(2).hasItem();
+			SotaTweaksConfig.get().anvil.enabled = true;
+			return new int[] {capped, result ? 1 : 0, vanilla, vanillaResult ? 1 : 0};
+		});
+		check(anvil[0] == 39 && anvil[1] == 1, "an expensive anvil job should cost 39 and give a result, was " + anvil[0]);
+		check(anvil[2] >= 40, "with the tweak off, the same job should be too expensive, was " + anvil[2]);
 	}
 
 	private static void screens(ClientGameTestContext context) {
@@ -145,9 +271,19 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		context.takeScreenshot("03-world-select");
 
-		context.setScreen(() -> new SotaTweaksScreen(new TitleScreen()));
+		for (int i = 0; i < SotaTweaksScreen.categories(); i++) {
+			SotaTweaksScreen.select(i);
+			context.setScreen(() -> new SotaTweaksScreen(new TitleScreen()));
+			context.waitTicks(5);
+			context.takeScreenshot("04-settings-tab" + i);
+		}
+		SotaTweaksScreen.select(0);
+		context.setScreen(() -> new io.github.sotadevop.sotatweaks.client.config.ShulkerBoxesOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
 		context.waitTicks(5);
-		context.takeScreenshot("04-settings");
+		context.takeScreenshot("06g-settings-shulker-boxes");
+		context.setScreen(() -> new io.github.sotadevop.sotatweaks.client.config.ReplantOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
+		context.waitTicks(5);
+		context.takeScreenshot("06h-settings-replant");
 
 		context.setScreen(() -> new BetaMenuOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
 		context.waitTicks(5);

@@ -23,7 +23,13 @@
 		"keepinventory.ServerPlayerMixin",
 		"pearl.ThrownEnderpearlMixin",
 		"sleep.BedRuleMixin",
-		"sleep.ServerLevelSleepMixin"
+		"shulker.ItemContainerContentsMixin",
+		"shulker.ItemTooltipImageMixin",
+		"sleep.ServerLevelSleepMixin",
+		"world.AnvilMenuMixin",
+		"world.FarmlandBlockMixin",
+		"world.ItemEntityReplantMixin",
+		"world.VillagerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

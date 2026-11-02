@@ -40,6 +40,16 @@ abstract class OptionsScreen extends Screen {
 				.build());
 	}
 
+	/** An on/off option with its explanation as tooltip ("{key}.description"); returns the next row's y. */
+	protected int toggle(int x, int y, String key, boolean value, java.util.function.Consumer<Boolean> set) {
+		net.minecraft.client.gui.components.CycleButton<Boolean> button = net.minecraft.client.gui.components.CycleButton
+				.booleanBuilder(CommonComponents.OPTION_ON, CommonComponents.OPTION_OFF, value)
+				.create(x, y, WIDGET_WIDTH, WIDGET_HEIGHT, Component.translatable(key), (b, v) -> set.accept(v));
+		button.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(key + ".description")));
+		this.addRenderableWidget(button);
+		return y + ROW_HEIGHT;
+	}
+
 	/** Adds this tweak's widgets starting at y and returns the y below the last one. */
 	protected abstract int addOptions(int x, int y);
 
