@@ -186,9 +186,15 @@ public final class BackpackPanel {
 		graphics.blit(RenderPipelines.GUI_TEXTURED, spec.texture(), x, y, 0, v, WINDOW_WIDTH, height, 256, 256, 0xFFFFFFFF);
 	}
 
-	/** Top-left of the sort button on screen, or null. */
+	/** With Inventory Profiles Next installed its own sorting covers the backpack, so there is no sort button. */
+	private static final boolean IPN = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("inventoryprofilesnext");
+
+	/** Top-left of the sort button on screen, or null (none while IPN is installed). */
 	private static int[] sortButtonAt(AbstractContainerMenu menu, boolean below, int screenWidth, int left, int top, int imageWidth,
 			boolean preferLeft) {
+		if (IPN) {
+			return null;
+		}
 		if (below) {
 			Slot first = firstMainSlot(menu);
 			int x = preferLeft ? left - MARGIN - BUTTON : left + imageWidth + MARGIN;

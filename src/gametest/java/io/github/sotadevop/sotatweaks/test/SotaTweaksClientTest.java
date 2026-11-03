@@ -132,6 +132,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			shulkerBoxes(context, server);
 			worldTweaks(context, server);
 			backpackSlotsOnce(context, server);
+			ipnAndInventorySearch(context, server);
 		}
 	}
 
@@ -857,8 +858,8 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 	private static void backpack(ClientGameTestContext context, TestServerContext server) {
 		useMirror(server);
 		context.waitTicks(20);
-		check(!Backpack.allowed(new ItemStack(Items.SHULKER_BOX)) && !Backpack.allowed(new ItemStack(Backpack.ITEM))
-				&& Backpack.allowed(new ItemStack(Items.DIAMOND)), "shulker boxes and backpacks must not go into a backpack");
+		check(Backpack.allowed(new ItemStack(Items.SHULKER_BOX)) && !Backpack.allowed(new ItemStack(Backpack.ITEM))
+				&& Backpack.allowed(new ItemStack(Items.DIAMOND)), "shulker boxes go into the backpack, other backpacks don't");
 		boolean added = server.computeOnServer(s -> {
 			ServerPlayer p = player(s);
 			p.getInventory().clearContent();
@@ -990,8 +991,12 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		});
 		context.waitTicks(5);
 
-		// Inventory Profiles Next is told to leave the backpack slots alone (so sorting a chest doesn't fill them).
-		check(context.computeOnClient(mc -> ipnIgnores(BackpackSlot.class.getName())), "IPN should ignore the backpack slots");
+		// Inventory Profiles Next counts the backpack as the player's storage, not as part of a container.
+		check(context.computeOnClient(mc -> {
+					var menu = mc.player.inventoryMenu;
+					return ipnArea("getPlayerStorage", menu).stream().anyMatch(i -> menu.slots.get(i) instanceof BackpackSlot)
+							&& ipnArea("getItemStorage", menu).stream().noneMatch(i -> menu.slots.get(i) instanceof BackpackSlot);
+				}), "IPN should count the backpack as player storage");
 
 		// The sort button: merges and orders the contents.
 		server.runOnServer(s -> {
@@ -1045,17 +1050,15 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			ExtraSlot.BACKPACK.set(p, worn);
 		});
 		context.waitTicks(5);
-		double[] sortButton = context.computeOnClient(mc -> {
-			int[] at = BackpackPanel.sortButtonPosition((net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen());
-			double scale = mc.getWindow().getGuiScale();
-			return new double[] {(at[0] + 5) * scale, (at[1] + 5) * scale};
-		});
-		context.getInput().setCursorPos(sortButton[0], sortButton[1]);
-		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		// With IPN installed (as in this test run) there is no sort button; IPN sorts the backpack.
+		check(context.computeOnClient(mc -> BackpackPanel.sortButtonPosition(
+						(net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen()) == null),
+				"with IPN installed there should be no backpack sort button");
+		context.runOnClient(mc -> ClientPlayNetworking.send(new io.github.sotadevop.sotatweaks.backpack.SortBackpackPayload()));
 		context.waitTicks(10);
 		check(server.computeOnServer(s -> ExtraSlot.BACKPACK.get(player(s)).getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
 						.nonEmptyItemCopyStream().anyMatch(stack -> stack.is(Items.STONE) && stack.getCount() == 30)),
-				"clicking the sort button should merge the stone stacks");
+				"sorting should merge the stone stacks");
 		check(context.computeOnClient(mc -> mc.player.containerMenu.slots.stream().filter(slot -> slot instanceof BackpackSlot).count() == 27),
 				"the crafting table should have the 27 backpack slots");
 		boolean[] crafting = server.computeOnServer(s -> {
@@ -1107,15 +1110,74 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 	}
 
-	/** IPN's slot hint for a slot class (via reflection; IPN is only in the dev run). */
-	private static boolean ipnIgnores(String slotClass) {
+	/** The slot indices of one of IPN's areas in a menu (via reflection; IPN is only in the dev run). */
+	@SuppressWarnings("unchecked")
+	private static List<Integer> ipnArea(String getter, net.minecraft.world.inventory.AbstractContainerMenu menu) {
 		try {
-			Class<?> hints = Class.forName("org.anti_ad.mc.ipnext.integration.SlotIntegrationHints");
-			Object data = hints.getMethod("hintFor", String.class).invoke(hints.getField("INSTANCE").get(null), slotClass);
-			return (boolean) data.getClass().getMethod("getIgnore").invoke(data);
+			Class<?> types = Class.forName("org.anti_ad.mc.ipnext.inventory.AreaTypes");
+			Object area = types.getMethod(getter).invoke(types.getField("INSTANCE").get(null));
+			Object items = Class.forName("org.anti_ad.mc.ipnext.inventory.AreaType").getMethod("getItemArea",
+					net.minecraft.world.inventory.AbstractContainerMenu.class, List.class).invoke(area, menu, menu.slots);
+			return (List<Integer>) items.getClass().getMethod("getSlotIndices").invoke(items);
 		} catch (ReflectiveOperationException e) {
 			throw new AssertionError("could not ask IPN", e);
 		}
+	}
+
+	/** IPN's "move matching items to the container" and the inventory's search field, with the backpack. */
+	private static void ipnAndInventorySearch(ClientGameTestContext context, TestServerContext server) {
+		BlockPos chest = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			BlockPos pos = p.blockPosition().offset(-2, 0, 0);
+			s.overworld().setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState());
+			((ChestBlockEntity) s.overworld().getBlockEntity(pos)).setItem(0, new ItemStack(Items.COBBLESTONE, 1));
+			for (int i = 0; i < 36; i++) {
+				p.getInventory().setItem(i, ItemStack.EMPTY);
+			}
+			ItemStack pack = new ItemStack(Backpack.ITEM);
+			pack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.COBBLESTONE, 20),
+					new ItemStack(Items.DIRT, 5), new ItemStack(Items.SHULKER_BOX))));
+			ExtraSlot.BACKPACK.set(p, pack);
+			p.openMenu((ChestBlockEntity) s.overworld().getBlockEntity(pos));
+			return pos;
+		});
+		context.waitForScreen(ContainerScreen.class);
+		context.waitTicks(10);
+		context.runOnClient(mc -> {
+			try {
+				Class<?> actions = Class.forName("org.anti_ad.mc.ipnext.inventory.GeneralInventoryActions");
+				actions.getMethod("doMoveMatch").invoke(actions.getField("INSTANCE").get(null));
+			} catch (ReflectiveOperationException e) {
+				throw new AssertionError("could not run IPN's move matching", e);
+			}
+		});
+		context.waitTicks(20);
+		int[] moved = server.computeOnServer(s -> new int[] {
+				backpackCount(ExtraSlot.BACKPACK.get(player(s)), Items.COBBLESTONE),
+				((ChestBlockEntity) s.overworld().getBlockEntity(chest)).countItem(Items.COBBLESTONE),
+				backpackCount(ExtraSlot.BACKPACK.get(player(s)), Items.DIRT)});
+		check(moved[0] == 0 && moved[1] == 21 && moved[2] == 5,
+				"IPN move matching should take the cobblestone from the backpack into the chest: backpack " + moved[0]
+						+ ", chest " + moved[1] + ", dirt " + moved[2]);
+		context.runOnClient(mc -> mc.player.closeContainer());
+		context.waitTicks(5);
+
+		// The inventory's search field also looks through the backpack.
+		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		context.waitTicks(10);
+		context.runOnClient(mc -> {
+			mc.gui.toastManager().clear();
+			((io.github.sotadevop.sotatweaks.client.chestsearch.ChestSearchField) mc.gui.screen()).sotatweaks$searchField().setValue("dirt");
+		});
+		context.waitTicks(2);
+		context.takeScreenshot("43-inventory-search");
+		context.runOnClient(mc -> ((io.github.sotadevop.sotatweaks.client.chestsearch.ChestSearchField) mc.gui.screen())
+				.sotatweaks$searchField().setValue(""));
+		context.setScreen(() -> null);
+		server.runOnServer(s -> {
+			ExtraSlot.BACKPACK.set(player(s), ItemStack.EMPTY);
+			s.overworld().setBlockAndUpdate(chest, Blocks.AIR.defaultBlockState());
+		});
 	}
 
 	private static int backpackCount(ItemStack backpack, net.minecraft.world.item.Item item) {

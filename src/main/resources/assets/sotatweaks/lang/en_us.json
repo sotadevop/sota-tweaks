@@ -135,8 +135,8 @@
 	"sotatweaks.torchkey.key.description": "The key that places a torch. Click, then press the key you want; Escape removes it. The same key as in Controls.",
 	"sotatweaks.torchkey.key.none": "Not set",
 
-	"sotatweaks.chestsearch": "Chest Search",
-	"sotatweaks.chestsearch.description": "A search field in chests, barrels, shulker boxes and the ender chest. Matching items are highlighted, the rest is dimmed.",
+	"sotatweaks.chestsearch": "Search Field",
+	"sotatweaks.chestsearch.description": "A search field in chests, barrels, shulker boxes, the ender chest and your inventory (it also looks through the backpack). Matching items are highlighted, the rest is dimmed.",
 	"sotatweaks.chestsearch.enchantments": "Match enchantments",
 	"sotatweaks.chestsearch.enchantments.description": "Also find items by their enchantments, for example \"mending\".",
 	"sotatweaks.chestsearch.inside": "Search inside containers",

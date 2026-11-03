@@ -30,6 +30,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Che
 	@Shadow protected int leftPos;
 	@Shadow protected int topPos;
 	@Shadow @Final protected AbstractContainerMenu menu;
+	@Shadow @Final protected int imageWidth;
 
 	@Unique
 	private EditBox sotatweaks$search;
@@ -58,7 +59,9 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Che
 		if (!ChestSearch.appliesTo(this)) {
 			return;
 		}
-		this.sotatweaks$search = ChestSearch.createField(this.font, this.leftPos, this.topPos);
+		this.sotatweaks$search = ChestSearch.isInventory(this)
+				? ChestSearch.createInventoryField(this.font, this.menu, this.leftPos, this.topPos, this.imageWidth)
+				: ChestSearch.createField(this.font, this.leftPos, this.topPos);
 		if (previous != null) {
 			this.sotatweaks$search.setValue(previous);
 		}
@@ -71,7 +74,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Che
 			shift = At.Shift.AFTER))
 	private void sotatweaks$dimNonMatching(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
 		if (this.sotatweaks$search != null && ChestSearch.appliesTo(this)) {
-			ChestSearch.dimNonMatching(graphics, this.menu, this.sotatweaks$search);
+			ChestSearch.dimNonMatching(graphics, this.menu, this.sotatweaks$search, ChestSearch.isInventory(this));
 		}
 	}
 

@@ -49,10 +49,35 @@ public final class ChestSearch {
 	private ChestSearch() {
 	}
 
-	/** Chests, trapped chests, barrels, the ender chest (all ContainerScreen) and shulker boxes. */
+	/** Chests, trapped chests, barrels, the ender chest (all ContainerScreen), shulker boxes and the inventory. */
 	public static boolean appliesTo(Screen screen) {
 		return SotaTweaksConfig.get().chestSearch.enabled
-				&& (screen instanceof ContainerScreen || screen instanceof ShulkerBoxScreen);
+				&& (screen instanceof ContainerScreen || screen instanceof ShulkerBoxScreen || isInventory(screen));
+	}
+
+	/** The survival inventory: there the search looks through the inventory and the backpack. */
+	public static boolean isInventory(Screen screen) {
+		return screen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen;
+	}
+
+	/**
+	 * The field in the survival inventory: above the window's right part, next to the row of
+	 * equipment slots above the armor if there is one (above that row if the space next to it is too
+	 * narrow).
+	 */
+	public static EditBox createInventoryField(Font font, AbstractContainerMenu menu, int left, int top, int imageWidth) {
+		int rowRight = io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient.rowRight(menu);
+		int width = Math.min(FIELD_WIDTH, imageWidth - rowRight - 2 * GAP - CLEAR_SIZE - GAP);
+		int x = left + imageWidth - width - GAP - CLEAR_SIZE;
+		int y = top - FIELD_HEIGHT - GAP;
+		if (width < 50) {
+			width = FIELD_WIDTH;
+			x = left;
+			y = top - io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient.ROW_ROOM - FIELD_HEIGHT - GAP;
+		}
+		EditBox field = createField(font, x, y + FIELD_HEIGHT + GAP);
+		field.setWidth(width);
+		return field;
 	}
 
 	/**
@@ -98,8 +123,11 @@ public final class ChestSearch {
 		return clear;
 	}
 
-	/** Dims the container's slots that don't match. Called with the pose already moved to the window. */
-	public static void dimNonMatching(GuiGraphicsExtractor graphics, AbstractContainerMenu menu, EditBox field) {
+	/**
+	 * Dims the slots that don't match: the container's in chests, the inventory's and the backpack's
+	 * in the inventory screen. Called with the pose already moved to the window.
+	 */
+	public static void dimNonMatching(GuiGraphicsExtractor graphics, AbstractContainerMenu menu, EditBox field, boolean inventory) {
 		String query = field.getValue().trim().toLowerCase(Locale.ROOT);
 		if (query.isEmpty()) {
 			return;
@@ -107,7 +135,10 @@ public final class ChestSearch {
 		// Items are drawn on their own layer; the next stratum is drawn on top of them.
 		graphics.nextStratum();
 		for (Slot slot : menu.slots) {
-			if (slot.container instanceof Inventory || !slot.isActive()) {
+			boolean own = slot.container instanceof Inventory inv ? slot.getContainerSlot() < 36
+					: slot instanceof io.github.sotadevop.sotatweaks.backpack.BackpackSlot;
+			boolean searched = inventory ? own : !(slot.container instanceof Inventory) && !(slot instanceof io.github.sotadevop.sotatweaks.backpack.BackpackSlot);
+			if (!searched || !slot.isActive()) {
 				continue;
 			}
 			if (!matches(slot.getItem(), query, 0)) {

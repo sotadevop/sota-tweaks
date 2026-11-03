@@ -179,6 +179,15 @@ public final class EquipmentSlotsClient {
 		return !shown.isEmpty() && !useColumn(shown);
 	}
 
+	/** Right edge of the row above the armor relative to the window, or 0 without that row. */
+	public static int rowRight(AbstractContainerMenu menu) {
+		if (!usesRowAboveArmor(menu)) {
+			return 0;
+		}
+		int[] panel = rowPanel(shownSlots(menu).size());
+		return panel[0] + panel[2];
+	}
+
 	/** Top of the framed column above the offhand, relative to the window. */
 	private static int columnPanelTop(int count) {
 		return OFFHAND_Y - 1 - COLUMN_PANEL_GAP - columnHeight(count);

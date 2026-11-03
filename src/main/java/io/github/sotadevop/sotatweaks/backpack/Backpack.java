@@ -11,7 +11,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTabs;
@@ -56,15 +55,11 @@ public final class Backpack {
 	}
 
 	/**
-	 * Whether an item may go into a backpack. No nesting: no other backpack and no shulker box (or
-	 * anything else that carries its own container contents), so storage can't be stacked endlessly.
+	 * Whether an item may go into a backpack: anything but another backpack. The backpack is part of
+	 * the inventory, so shulker boxes go in like they go into the inventory.
 	 */
 	public static boolean allowed(ItemStack stack) {
-		if (stack.is(ITEM) || stack.is(ItemTags.SHULKER_BOXES)) {
-			return false;
-		}
-		ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
-		return contents == null || contents.equals(ItemContainerContents.EMPTY);
+		return !stack.is(ITEM);
 	}
 
 	/**
