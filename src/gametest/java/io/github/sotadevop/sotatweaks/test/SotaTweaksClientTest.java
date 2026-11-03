@@ -1744,6 +1744,9 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.waitFor(mc -> WhistleScreen.pets() != null, 200);
 		check(context.computeOnClient(mc -> WhistleScreen.pets().size() >= 3), "the whistle should list the 2 wolves and the horse");
 		context.waitTicks(10);
+		context.runOnClient(mc -> WhistleScreen.pets().stream().filter(pet -> pet.name().equals("Luna")).findFirst()
+				.ifPresent(pet -> SotaTweaksConfig.get().whistle.favorites.add(pet.id().toString())));
+		context.waitTicks(2);
 		context.takeScreenshot("31-whistle-list");
 		context.runOnClient(mc -> {
 			SotaTweaksConfig.get().whistle.grid = true;

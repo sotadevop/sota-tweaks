@@ -218,6 +218,19 @@ public final class SotaTweaksConfig {
 	public static final class WhistleConfig {
 		public volatile boolean enabled = true;
 		public volatile boolean grid = false;
+		/** How the list is sorted (client only). */
+		public volatile Sort sort = Sort.DISTANCE;
+		/** The starred animals, by UUID (client only). */
+		public java.util.Set<String> favorites = new java.util.LinkedHashSet<>();
+
+		public enum Sort {
+			/** Nearest first; animals in other dimensions after them. */
+			DISTANCE,
+			/** By kind of animal (all cats together, ...), then by name. */
+			ANIMAL,
+			/** Alphabetically by name. */
+			NAME
+		}
 	}
 
 	/** Sleep anytime: beds work all day, and you choose to wake up in the morning or at night. */
@@ -284,6 +297,12 @@ public final class SotaTweaksConfig {
 				if (loaded.equipmentSlots.position == null) {
 					// Gson sets unknown enum names to null, e.g. after a hand edit.
 					loaded.equipmentSlots.position = EquipmentSlots.Position.AUTO;
+				}
+				if (loaded.whistle.sort == null) {
+					loaded.whistle.sort = WhistleConfig.Sort.DISTANCE;
+				}
+				if (loaded.whistle.favorites == null) {
+					loaded.whistle.favorites = new java.util.LinkedHashSet<>();
 				}
 				if (loaded.villagers.restock == null) {
 					loaded.villagers.restock = Villagers.Restock.FAST;

@@ -7,6 +7,9 @@ import io.github.sotadevop.sotatweaks.whistle.Pet;
 import io.github.sotadevop.sotatweaks.whistle.WhistlePayloads;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -47,11 +50,72 @@ public class WhistleScreen extends TileScreen<Pet> {
 	}
 
 	public static void register() {
-		ClientPlayNetworking.registerGlobalReceiver(WhistlePayloads.PetList.TYPE, (payload, context) ->
-				pets = payload.pets().stream()
-						.sorted(Comparator.<Pet>comparingInt(pet -> pet.respawnSeconds() >= 0 ? 1 : 0)
-								.thenComparing(pet -> label(pet).getString().toLowerCase(java.util.Locale.ROOT)))
-						.toList());
+		ClientPlayNetworking.registerGlobalReceiver(WhistlePayloads.PetList.TYPE, (payload, context) -> pets = payload.pets());
+	}
+
+	/** Whether the ★ tab (only starred animals) is open; remembered while the game runs. */
+	private static boolean favoritesTab;
+
+	private static boolean favorite(Pet pet) {
+		return SotaTweaksConfig.get().whistle.favorites.contains(pet.id().toString());
+	}
+
+	private static String typeName(Pet pet) {
+		return BuiltInRegistries.ENTITY_TYPE.getValue(pet.type()).getDescription().getString().toLowerCase(java.util.Locale.ROOT);
+	}
+
+	/**
+	 * The list order: starred animals first, resting companions last, and in between the chosen
+	 * sort: nearest first (other dimensions after), by kind of animal, or by name.
+	 */
+	private Comparator<Pet> order() {
+		Comparator<Pet> byName = Comparator.comparing(pet -> label(pet).getString().toLowerCase(java.util.Locale.ROOT));
+		Comparator<Pet> sort = switch (SotaTweaksConfig.get().whistle.sort) {
+			case DISTANCE -> Comparator.<Pet>comparingDouble(this::distance).thenComparing(byName);
+			case ANIMAL -> Comparator.comparing(WhistleScreen::typeName).thenComparing(byName);
+			case NAME -> byName;
+		};
+		return Comparator.<Pet>comparingInt(pet -> favorite(pet) ? 0 : 1)
+				.thenComparingInt(pet -> pet.respawnSeconds() >= 0 ? 1 : 0)
+				.thenComparing(sort);
+	}
+
+	/** Distance in blocks, or a huge number for another dimension. */
+	private double distance(Pet pet) {
+		if (this.minecraft.player == null || !pet.dimension().equals(this.minecraft.player.level().dimension())) {
+			return Double.MAX_VALUE;
+		}
+		return Math.sqrt(this.minecraft.player.blockPosition().distSqr(pet.pos()));
+	}
+
+	/** Tabs (all / ★) after the title, and the sort button left of the view switch. */
+	@Override
+	protected void addControls(int headerY, int footerY) {
+		int x = this.left + this.font.width(this.title) + 16;
+		for (boolean starred : new boolean[] {false, true}) {
+			Component label = starred ? Component.literal("★") : Component.translatable("sotatweaks.whistle.all");
+			int w = this.font.width(label) + 10;
+			Button tab = Button.builder(label, b -> {
+						favoritesTab = starred;
+						this.rebuildWidgets();
+					})
+					.bounds(x, headerY, w, 16)
+					.tooltip(Tooltip.create(Component.translatable(starred ? "sotatweaks.whistle.favorites" : "sotatweaks.whistle.all.description")))
+					.build();
+			tab.active = favoritesTab != starred;
+			this.addRenderableWidget(tab);
+			x += w + 2;
+		}
+		SotaTweaksConfig.WhistleConfig config = SotaTweaksConfig.get().whistle;
+		int sortWidth = 96;
+		this.addRenderableWidget(CycleButton.<SotaTweaksConfig.WhistleConfig.Sort>builder(
+						sort -> Component.translatable("sotatweaks.whistle.sort." + sort.name().toLowerCase(java.util.Locale.ROOT)), config.sort)
+				.withValues(SotaTweaksConfig.WhistleConfig.Sort.values())
+				.create(this.left + this.panelWidth - 7 - 20 - 4 - sortWidth, headerY, sortWidth, 16,
+						Component.translatable("sotatweaks.whistle.sort"), (b, value) -> {
+							config.sort = value;
+							SotaTweaksConfig.save();
+						}));
 	}
 
 	/** The list as last received (for tests). */
@@ -85,7 +149,10 @@ public class WhistleScreen extends TileScreen<Pet> {
 
 	@Override
 	protected List<Pet> entries() {
-		return pets == null ? List.of() : pets;
+		if (pets == null) {
+			return List.of();
+		}
+		return pets.stream().filter(pet -> !favoritesTab || favorite(pet)).sorted(this.order()).toList();
 	}
 
 	@Override
@@ -141,7 +208,16 @@ public class WhistleScreen extends TileScreen<Pet> {
 	@Override
 	protected List<Action> actions(Pet entry) {
 		boolean hasHome = entry.home().isPresent();
+		boolean starred = favorite(entry);
 		return List.of(
+				new Action(starred ? "★" : "☆", Component.translatable(starred ? "sotatweaks.whistle.unstar" : "sotatweaks.whistle.star"), true,
+						() -> {
+							java.util.Set<String> favorites = SotaTweaksConfig.get().whistle.favorites;
+							if (!favorites.remove(entry.id().toString())) {
+								favorites.add(entry.id().toString());
+							}
+							SotaTweaksConfig.save();
+						}),
 				new Action("\u2691", Component.translatable("sotatweaks.whistle.set_home"), true,
 						() -> ClientPlayNetworking.send(new WhistlePayloads.Home(entry.id(), false))),
 				new Action("\u2302", Component.translatable(hasHome ? "sotatweaks.whistle.send_home" : "sotatweaks.whistle.no_home"),
@@ -164,7 +240,8 @@ public class WhistleScreen extends TileScreen<Pet> {
 
 	@Override
 	protected Component emptyText() {
-		return Component.translatable(pets == null ? "sotatweaks.whistle.loading" : "sotatweaks.whistle.empty");
+		return Component.translatable(pets == null ? "sotatweaks.whistle.loading"
+				: favoritesTab ? "sotatweaks.whistle.no_favorites" : "sotatweaks.whistle.empty");
 	}
 
 	@Override
