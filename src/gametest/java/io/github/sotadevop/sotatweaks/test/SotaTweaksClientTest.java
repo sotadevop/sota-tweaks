@@ -104,6 +104,8 @@ import java.util.concurrent.atomic.AtomicReference;
 public class SotaTweaksClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		// The magnet would pull the items other tests drop; it gets its own test.
+		SotaTweaksConfig.get().magnet.enabled = false;
 		screens(context);
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
 			context.waitFor(mc -> mc.level != null && mc.player != null);
@@ -134,6 +136,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			backpackSlotsOnce(context, server);
 			ipnAndInventorySearch(context, server);
 			permaRocket(context, server);
+			magnet(context, server);
 		}
 	}
 
@@ -209,6 +212,33 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 				"closing a box opened from the inventory should lead back to the inventory");
 		context.setScreen(() -> null);
 		server.runOnServer(s -> player(s).getInventory().setItem(0, ItemStack.EMPTY));
+	}
+
+	/** Item magnet: an item 6 blocks away flies to the player; with the magnet off it stays. */
+	private static void magnet(ClientGameTestContext context, TestServerContext server) {
+		java.util.function.Function<MinecraftServer, Integer> spawn = s -> {
+			ServerPlayer p = player(s);
+			p.getInventory().clearContent();
+			net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(s.overworld(),
+					p.getX() + 6, p.getY() + 0.5, p.getZ(), new ItemStack(Items.EMERALD, 3), 0, 0, 0);
+			s.overworld().addFreshEntity(item);
+			return item.getId();
+		};
+		server.runOnServer(s -> SotaTweaksConfig.get().magnet.enabled = false);
+		server.computeOnServer(spawn::apply);
+		context.waitTicks(40);
+		check(server.computeOnServer(s -> player(s).getInventory().countItem(Items.EMERALD) == 0), "with the magnet off the item should stay");
+		server.runOnServer(s -> {
+			SotaTweaksConfig.get().magnet.enabled = true;
+			SotaTweaksConfig.get().magnet.strength = 2;
+		});
+		context.waitTicks(40);
+		int emeralds = server.computeOnServer(s -> player(s).getInventory().countItem(Items.EMERALD));
+		server.runOnServer(s -> {
+			SotaTweaksConfig.get().magnet.enabled = false;
+			player(s).getInventory().clearContent();
+		});
+		check(emeralds == 3, "the magnet should pull the emeralds 6 blocks away into the inventory, got " + emeralds);
 	}
 
 	/** Perma Rocket: on the ground with an elytra on, right-click launches you up; it is never used up. */
@@ -628,7 +658,6 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.takeScreenshot("17c-backpack-right-resource-pack");
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(1);
-			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.BELOW;
 			mc.resizeGui();
 		});
 		context.waitTicks(5);
@@ -639,7 +668,6 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.takeScreenshot("17d-backpack-below-resource-pack");
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(0);
-			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.RIGHT;
 			mc.resizeGui();
 		});
 		context.setScreen(() -> null);
@@ -988,7 +1016,6 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		// GUI scale 1: room for the 3 rows under the window instead of the side strip.
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(1);
-			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.BELOW;
 			mc.resizeGui();
 		});
 		context.waitTicks(5);
@@ -1006,7 +1033,6 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 				}), "below, the hotbar should stay the bottom row, under the backpack rows");
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(0);
-			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.RIGHT;
 			mc.resizeGui();
 		});
 		context.waitTicks(5);
@@ -1051,7 +1077,6 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		check(moves[1], "shift-click from the backpack should move into the chest");
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(1);
-			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.BELOW;
 			mc.resizeGui();
 		});
 		context.waitTicks(10);
@@ -1060,7 +1085,6 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.takeScreenshot("27b-chest-with-backpack-below");
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(0);
-			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.RIGHT;
 			mc.resizeGui();
 			mc.player.closeContainer(); // tells the server too, so the inventory syncs normally again
 		});
@@ -1164,7 +1188,6 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		check(crafting[1], "shift-click from the inventory at the crafting table must not fill the backpack");
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(1);
-			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.BELOW;
 			mc.resizeGui();
 		});
 		context.waitTicks(10);
@@ -1173,7 +1196,6 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.takeScreenshot("29b-crafting-with-backpack-below");
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(0);
-			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.RIGHT;
 			mc.resizeGui();
 			mc.player.closeContainer();
 		});
@@ -1267,7 +1289,6 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		// "Below" layout: putting the backpack on while the inventory is open moves its rows under the window.
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(1);
-			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.BELOW;
 			mc.resizeGui();
 		});
 		ItemStack[] pack = new ItemStack[1];
@@ -1286,7 +1307,6 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.takeScreenshot("44-backpack-on-below");
 		context.runOnClient(mc -> {
 			mc.options.guiScale().set(0);
-			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.RIGHT;
 			mc.resizeGui();
 		});
 		context.setScreen(() -> null);
@@ -1532,6 +1552,9 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.gui.toastManager().clear());
 		context.waitTicks(1);
 		context.takeScreenshot("28-enchanting-list");
+		check(context.computeOnClient(mc -> mc.player.containerMenu.slots.stream()
+						.filter(slot -> slot instanceof io.github.sotadevop.sotatweaks.equipment.WornArmorSlot).count() == 4),
+				"the enchanting table should show the 4 armor slots");
 
 		boolean sharpness = server.computeOnServer(s -> {
 			ServerPlayer p = player(s);

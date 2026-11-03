@@ -106,6 +106,7 @@ public class SotaTweaksScreen extends Screen {
 				this.row("sotatweaks.permarocket", () -> config.permaRocket.enabled, v -> config.permaRocket.enabled = v, null);
 			}
 			case WORLD -> {
+				this.row("sotatweaks.magnet", () -> config.magnet.enabled, v -> config.magnet.enabled = v, MagnetOptionsScreen::new);
 				this.row("sotatweaks.replant", () -> config.replant.enabled, v -> config.replant.enabled = v, ReplantOptionsScreen::new);
 				this.restockRow(config.villagers);
 				this.row("sotatweaks.sleep", () -> config.sleep.enabled, v -> config.sleep.enabled = v, null);

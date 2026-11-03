@@ -46,6 +46,22 @@ public final class SotaTweaksConfig {
 	public final KeepInventory keepInventory = new KeepInventory();
 	public final PermanentPearl permanentPearl = new PermanentPearl();
 	public final PermaRocketConfig permaRocket = new PermaRocketConfig();
+	public final Magnet magnet = new Magnet();
+
+	/** Item magnet: items and experience orbs nearby fly to the player. */
+	public static final class Magnet {
+		/** The strength steps: range in blocks. */
+		public static final int[] RANGES = {3, 5, 8, 12, 16};
+		public volatile boolean enabled = true;
+		/** Index into {@link #RANGES}. */
+		public volatile int strength = 2;
+		/** Also pull items the player dropped (they come back once they can be picked up). */
+		public volatile boolean pullOwnDrops = false;
+
+		public int range() {
+			return RANGES[Math.clamp(this.strength, 0, RANGES.length - 1)];
+		}
+	}
 	public final TorchKey torchKey = new TorchKey();
 	public final Companions companions = new Companions();
 	public final Backpack backpack = new Backpack();
@@ -213,20 +229,11 @@ public final class SotaTweaksConfig {
 		public volatile boolean enabled = true;
 	}
 
-	/** The backpack: worn in its own slot, adds 27 slots under the inventory. */
+	/** The backpack: worn in its own slot, adds 27 slots under the inventory (beside it only when the screen is too short). */
 	public static final class Backpack {
 		public volatile boolean enabled = true;
 		/** When the inventory is full, picked-up items go into the worn backpack. */
 		public volatile boolean autoPickup = true;
-		/** Where the backpack rows show next to inventories and chests (client only). */
-		public volatile Position position = Position.RIGHT;
-
-		public enum Position {
-			/** A strip attached to the right of the window (left if the right has no room). */
-			RIGHT,
-			/** Under the window, when the screen is tall enough; else on the right. */
-			BELOW
-		}
 	}
 
 	/** The Perma Rocket item. Off: the item stays, but using it does nothing. */
@@ -280,9 +287,6 @@ public final class SotaTweaksConfig {
 				}
 				if (loaded.villagers.restock == null) {
 					loaded.villagers.restock = Villagers.Restock.FAST;
-				}
-				if (loaded.backpack.position == null) {
-					loaded.backpack.position = Backpack.Position.RIGHT;
 				}
 				loaded.configVersion = CURRENT_VERSION;
 				instance = loaded;

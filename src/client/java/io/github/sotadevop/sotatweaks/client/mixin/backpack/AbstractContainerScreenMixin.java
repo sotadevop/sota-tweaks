@@ -89,7 +89,6 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Bac
 		this.sotatweaks$spec = BackpackPanel.specFor(this);
 		this.sotatweaks$wornAtLayout = BackpackPanel.shown();
 		this.sotatweaks$below = this.sotatweaks$spec != null && BackpackPanel.shown()
-				&& SotaTweaksConfig.get().backpack.position == SotaTweaksConfig.Backpack.Position.BELOW
 				&& BackpackPanel.fitsBelow(this.menu, this.imageWidth, this.imageHeight, this.height, this.sotatweaks$roomAbove());
 	}
 

@@ -119,9 +119,11 @@ public final class BackpackPanel {
 	 */
 	private static int sideLeft(int screenWidth, int left, int imageWidth, boolean preferLeft) {
 		boolean roomRight = left + imageWidth + SIDE_WIDTH <= screenWidth - MARGIN;
-		boolean roomLeft = left >= SIDE_WIDTH + MARGIN;
+		// preferLeft is the enchanting table, which has its equipment panel on the left.
+		int leftWidth = SIDE_WIDTH + (preferLeft ? io.github.sotadevop.sotatweaks.client.enchanting.EquipmentPanel.WIDTH : 0);
+		boolean roomLeft = left >= leftWidth + MARGIN;
 		boolean right = preferLeft ? !roomLeft && roomRight : roomRight || !roomLeft;
-		return right ? imageWidth : -SIDE_WIDTH;
+		return right ? imageWidth : -leftWidth;
 	}
 
 	/**

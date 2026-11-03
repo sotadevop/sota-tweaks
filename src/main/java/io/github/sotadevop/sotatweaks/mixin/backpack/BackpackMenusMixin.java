@@ -81,6 +81,17 @@ public abstract class BackpackMenusMixin {
 		if (player == null) {
 			return;
 		}
+		if (menu instanceof EnchantmentMenu) {
+			// The enchanting table shows the worn armor and equipment slots next to the character,
+			// so worn gear can be enchanted without taking it off first. Added before the backpack,
+			// whose slots must stay the last ones.
+			for (net.minecraft.world.entity.EquipmentSlot slot : io.github.sotadevop.sotatweaks.equipment.EnchantingEquipment.ARMOR) {
+				((AbstractContainerMenuInvoker) menu).sotatweaks$addSlot(new io.github.sotadevop.sotatweaks.equipment.WornArmorSlot(player, slot));
+			}
+			for (io.github.sotadevop.sotatweaks.equipment.ExtraSlot type : io.github.sotadevop.sotatweaks.equipment.EnchantingEquipment.EXTRA) {
+				((AbstractContainerMenuInvoker) menu).sotatweaks$addSlot(new io.github.sotadevop.sotatweaks.equipment.ExtraInventorySlot(player, type));
+			}
+		}
 		BackpackContainer backpack = new BackpackContainer(player);
 		for (int i = 0; i < Backpack.SIZE; i++) {
 			((AbstractContainerMenuInvoker) menu).sotatweaks$addSlot(new BackpackSlot(player, backpack, i));

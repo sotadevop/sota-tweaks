@@ -33,6 +33,7 @@ public class SotaTweaks implements ModInitializer {
 		GearVisibility.register();
 		MagicMirror.register();
 		PermanentPearl.register();
+		io.github.sotadevop.sotatweaks.magnet.Magnet.register();
 		io.github.sotadevop.sotatweaks.rocket.PermaRocket.register();
 		TorchKey.register();
 		Companions.register();

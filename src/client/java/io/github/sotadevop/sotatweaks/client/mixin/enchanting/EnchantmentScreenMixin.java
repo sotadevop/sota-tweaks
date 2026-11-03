@@ -35,6 +35,13 @@ public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enc
 		return SotaTweaksConfig.get().enchanting.enabled;
 	}
 
+	/** The armor and equipment slots with the character, left of the window (see EquipmentPanel). */
+	@Inject(method = "extractBackground", at = @At("HEAD"))
+	private void sotatweaks$drawEquipment(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+		io.github.sotadevop.sotatweaks.client.enchanting.EquipmentPanel.place(this.menu);
+		io.github.sotadevop.sotatweaks.client.enchanting.EquipmentPanel.draw(graphics, this.menu, this.leftPos, this.topPos, mouseX, mouseY);
+	}
+
 	@Inject(method = "extractBackground", at = @At("TAIL"))
 	private void sotatweaks$drawList(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
 		if (sotatweaks$on()) {
@@ -59,6 +66,7 @@ public abstract class EnchantmentScreenMixin extends AbstractContainerScreen<Enc
 	@Override
 	protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top) {
 		return super.hasClickedOutside(mouseX, mouseY, left, top)
-				&& !(sotatweaks$on() && this.sotatweaks$list.isOverPanel(mouseX, mouseY));
+				&& !(sotatweaks$on() && this.sotatweaks$list.isOverPanel(mouseX, mouseY))
+				&& !io.github.sotadevop.sotatweaks.client.enchanting.EquipmentPanel.isOver(mouseX - left, mouseY - top);
 	}
 }
