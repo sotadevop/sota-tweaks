@@ -1238,6 +1238,32 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.runOnClient(mc -> ((io.github.sotadevop.sotatweaks.client.chestsearch.ChestSearchField) mc.gui.screen())
 				.sotatweaks$searchField().setValue(""));
 		context.setScreen(() -> null);
+		// "Below" layout: putting the backpack on while the inventory is open moves its rows under the window.
+		context.runOnClient(mc -> {
+			mc.options.guiScale().set(1);
+			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.BELOW;
+			mc.resizeGui();
+		});
+		ItemStack[] pack = new ItemStack[1];
+		server.runOnServer(s -> {
+			pack[0] = ExtraSlot.BACKPACK.get(player(s));
+			ExtraSlot.BACKPACK.set(player(s), ItemStack.EMPTY);
+		});
+		context.waitTicks(5);
+		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
+		context.waitTicks(5);
+		server.runOnServer(s -> ExtraSlot.BACKPACK.set(player(s), pack[0]));
+		context.waitTicks(10);
+		check(context.computeOnClient(mc -> ((io.github.sotadevop.sotatweaks.client.backpack.BackpackScreen) mc.gui.screen())
+						.sotatweaks$backpackBelow()),
+				"putting the backpack on with the inventory open should use the Below layout");
+		context.takeScreenshot("44-backpack-on-below");
+		context.runOnClient(mc -> {
+			mc.options.guiScale().set(0);
+			SotaTweaksConfig.get().backpack.position = SotaTweaksConfig.Backpack.Position.RIGHT;
+			mc.resizeGui();
+		});
+		context.setScreen(() -> null);
 		server.runOnServer(s -> {
 			ExtraSlot.BACKPACK.set(player(s), ItemStack.EMPTY);
 			s.overworld().setBlockAndUpdate(chest, Blocks.AIR.defaultBlockState());

@@ -43,6 +43,8 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Bac
 
 	@Unique private BackpackPanel.Spec sotatweaks$spec;
 	@Unique private boolean sotatweaks$below;
+	/** Whether a backpack was worn when the layout was chosen. */
+	@Unique private boolean sotatweaks$wornAtLayout;
 
 	protected AbstractContainerScreenMixin(Component title) {
 		super(title);
@@ -85,9 +87,22 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Bac
 	@Inject(method = "init", at = @At("HEAD"))
 	private void sotatweaks$chooseLayout(CallbackInfo ci) {
 		this.sotatweaks$spec = BackpackPanel.specFor(this);
+		this.sotatweaks$wornAtLayout = BackpackPanel.shown();
 		this.sotatweaks$below = this.sotatweaks$spec != null && BackpackPanel.shown()
 				&& SotaTweaksConfig.get().backpack.position == SotaTweaksConfig.Backpack.Position.BELOW
 				&& BackpackPanel.fitsBelow(this.menu, this.imageWidth, this.imageHeight, this.height, this.sotatweaks$roomAbove());
+	}
+
+	/**
+	 * Putting the backpack on or taking it off while the screen is open (in its slot, from the
+	 * inventory) changes the layout: the screen is laid out again, so "Below" gets its rows under
+	 * the window instead of the side strip.
+	 */
+	@Inject(method = "tick", at = @At("HEAD"))
+	private void sotatweaks$relayoutOnBackpackChange(CallbackInfo ci) {
+		if (this.sotatweaks$spec != null && this.sotatweaks$wornAtLayout != BackpackPanel.shown()) {
+			this.rebuildWidgets();
+		}
 	}
 
 	/** Centers the taller window, keeping the equipment row above the armor on screen. */
