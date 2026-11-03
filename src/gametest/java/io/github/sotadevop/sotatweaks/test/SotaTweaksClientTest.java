@@ -133,6 +133,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			worldTweaks(context, server);
 			backpackSlotsOnce(context, server);
 			ipnAndInventorySearch(context, server);
+			permaRocket(context, server);
 		}
 	}
 
@@ -208,6 +209,31 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 				"closing a box opened from the inventory should lead back to the inventory");
 		context.setScreen(() -> null);
 		server.runOnServer(s -> player(s).getInventory().setItem(0, ItemStack.EMPTY));
+	}
+
+	/** Perma Rocket: on the ground with an elytra on, right-click launches you up; it is never used up. */
+	private static void permaRocket(ClientGameTestContext context, TestServerContext server) {
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
+			p.getInventory().setSelectedSlot(0);
+			p.getInventory().setItem(0, new ItemStack(io.github.sotadevop.sotatweaks.rocket.PermaRocket.ITEM));
+		});
+		context.waitTicks(10);
+		double startY = context.computeOnClient(mc -> mc.player.getY());
+		context.runOnClient(mc -> mc.gameMode.useItem(mc.player, InteractionHand.MAIN_HAND));
+		context.waitTicks(8);
+		double peak = context.computeOnClient(mc -> mc.player.getY());
+		context.takeScreenshot("45-perma-rocket-launch");
+		check(peak - startY > 4, "the Perma Rocket should launch the player up, rose " + (peak - startY));
+		check(server.computeOnServer(s -> player(s).getInventory().getItem(0).is(io.github.sotadevop.sotatweaks.rocket.PermaRocket.ITEM)),
+				"the Perma Rocket should not be used up");
+		context.waitTicks(60);
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			p.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+			p.getInventory().setItem(0, ItemStack.EMPTY);
+		});
 	}
 
 	/** Every menu with the player's inventory gets the 27 backpack slots exactly once. */

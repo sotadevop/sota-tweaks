@@ -6,6 +6,12 @@
 	"item.sotatweaks.permanent_ender_pearl.tooltip": "Never runs out",
 	"item.sotatweaks.permanent_ender_pearl.disabled": "The Perma Pearl is switched off in the Sota Tweaks settings",
 	"item.sotatweaks.backpack": "Backpack",
+	"item.sotatweaks.perma_rocket": "Perma Rocket",
+	"item.sotatweaks.perma_rocket.tooltip": "Elytra boost that never runs out",
+	"item.sotatweaks.perma_rocket.disabled": "The Perma Rocket is switched off in the Sota Tweaks settings",
+	"item.sotatweaks.perma_rocket.no_elytra": "Put on an elytra to launch with the Perma Rocket",
+	"sotatweaks.permarocket": "Perma Rocket",
+	"sotatweaks.permarocket.description": "A firework rocket for the elytra that never runs out: the same boost as a rocket with 3 gunpowder, 1 second apart. On the ground it launches you into the air, then press jump to open the elytra. Recipe: 8 rockets around a diamond.",
 	"item.sotatweaks.magic_mirror.no_home": "Your bed or respawn anchor is missing or blocked, so you were sent to world spawn",
 
 	"sotatweaks.settings.title": "Sota Tweaks",

@@ -103,6 +103,7 @@ public class SotaTweaksScreen extends Screen {
 				this.row("sotatweaks.whistle", () -> config.whistle.enabled, v -> config.whistle.enabled = v, null);
 				this.row("sotatweaks.magicmirror", () -> config.magicMirror.enabled, v -> config.magicMirror.enabled = v, null);
 				this.row("sotatweaks.permanentpearl", () -> config.permanentPearl.enabled, v -> config.permanentPearl.enabled = v, null);
+				this.row("sotatweaks.permarocket", () -> config.permaRocket.enabled, v -> config.permaRocket.enabled = v, null);
 			}
 			case WORLD -> {
 				this.row("sotatweaks.replant", () -> config.replant.enabled, v -> config.replant.enabled = v, ReplantOptionsScreen::new);

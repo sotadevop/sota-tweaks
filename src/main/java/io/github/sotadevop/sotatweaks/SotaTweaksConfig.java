@@ -45,6 +45,7 @@ public final class SotaTweaksConfig {
 	public final MagicMirror magicMirror = new MagicMirror();
 	public final KeepInventory keepInventory = new KeepInventory();
 	public final PermanentPearl permanentPearl = new PermanentPearl();
+	public final PermaRocketConfig permaRocket = new PermaRocketConfig();
 	public final TorchKey torchKey = new TorchKey();
 	public final Companions companions = new Companions();
 	public final Backpack backpack = new Backpack();
@@ -226,6 +227,11 @@ public final class SotaTweaksConfig {
 			/** Under the window, when the screen is tall enough; else on the right. */
 			BELOW
 		}
+	}
+
+	/** The Perma Rocket item. Off: the item stays, but using it does nothing. */
+	public static final class PermaRocketConfig {
+		public volatile boolean enabled = true;
 	}
 
 	/** The Permanent Ender Pearl item. Off: the item stays, but throwing it does nothing. */
