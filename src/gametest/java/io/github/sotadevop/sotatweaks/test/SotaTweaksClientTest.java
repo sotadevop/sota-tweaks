@@ -1171,6 +1171,21 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		});
 		context.waitTicks(2);
 		context.takeScreenshot("43-inventory-search");
+		// With the recipe book open the window moves right; the field moves with it.
+		context.runOnClient(mc -> {
+			var screen = (net.minecraft.client.gui.screens.inventory.InventoryScreen) mc.gui.screen();
+			screen.children().stream().filter(w -> w instanceof net.minecraft.client.gui.components.ImageButton)
+					.map(w -> (net.minecraft.client.gui.components.ImageButton) w).findFirst()
+					.ifPresent(b -> b.onPress(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0)));
+		});
+		context.waitTicks(5);
+		context.takeScreenshot("43b-inventory-search-recipe-book");
+		check(context.computeOnClient(mc -> {
+			var accessor = (AbstractContainerScreenAccessor) mc.gui.screen();
+			var field = ((io.github.sotadevop.sotatweaks.client.chestsearch.ChestSearchField) mc.gui.screen()).sotatweaks$searchField();
+			return field.getX() + field.getWidth() <= accessor.sotatweaks$leftPos() + accessor.sotatweaks$imageWidth()
+					&& field.getX() >= accessor.sotatweaks$leftPos();
+		}), "the inventory search field should stay above the window with the recipe book open");
 		context.runOnClient(mc -> ((io.github.sotadevop.sotatweaks.client.chestsearch.ChestSearchField) mc.gui.screen())
 				.sotatweaks$searchField().setValue(""));
 		context.setScreen(() -> null);

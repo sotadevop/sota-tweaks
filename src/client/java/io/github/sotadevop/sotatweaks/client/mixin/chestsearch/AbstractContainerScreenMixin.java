@@ -69,6 +69,14 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Che
 		this.sotatweaks$clear = this.addRenderableWidget(ChestSearch.createClearButton(this.sotatweaks$search));
 	}
 
+	/** Keeps the inventory's field next to the window when the recipe book moves it. */
+	@Inject(method = "extractContents", at = @At("HEAD"))
+	private void sotatweaks$followWindow(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+		if (this.sotatweaks$search != null && ChestSearch.isInventory(this)) {
+			ChestSearch.placeInventoryField(this.sotatweaks$search, this.sotatweaks$clear, this.menu, this.leftPos, this.topPos, this.imageWidth);
+		}
+	}
+
 	@Inject(method = "extractContents", at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;extractSlots(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V",
 			shift = At.Shift.AFTER))

@@ -66,6 +66,17 @@ public final class ChestSearch {
 	 * narrow).
 	 */
 	public static EditBox createInventoryField(Font font, AbstractContainerMenu menu, int left, int top, int imageWidth) {
+		EditBox field = createField(font, left, top);
+		placeInventoryField(field, null, menu, left, top, imageWidth);
+		return field;
+	}
+
+	/**
+	 * Puts the inventory's field (and its "x") where it belongs for the window's current position.
+	 * Called every frame: opening the recipe book moves the window sideways without rebuilding the
+	 * screen, and the equipment row above the armor can grow when a slot unlocks.
+	 */
+	public static void placeInventoryField(EditBox field, Button clear, AbstractContainerMenu menu, int left, int top, int imageWidth) {
 		int rowRight = io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient.rowRight(menu);
 		int width = Math.min(FIELD_WIDTH, imageWidth - rowRight - 2 * GAP - CLEAR_SIZE - GAP);
 		int x = left + imageWidth - width - GAP - CLEAR_SIZE;
@@ -75,9 +86,10 @@ public final class ChestSearch {
 			x = left;
 			y = top - io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient.ROW_ROOM - FIELD_HEIGHT - GAP;
 		}
-		EditBox field = createField(font, x, y + FIELD_HEIGHT + GAP);
-		field.setWidth(width);
-		return field;
+		field.setRectangle(width, FIELD_HEIGHT, x, y);
+		if (clear != null) {
+			clear.setPosition(x + width + GAP, y);
+		}
 	}
 
 	/**
