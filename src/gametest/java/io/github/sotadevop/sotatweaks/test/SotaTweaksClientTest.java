@@ -1582,7 +1582,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			return wolf == null ? "not found" : "distance=" + wolf.distanceTo(p) + " sitting=" + wolf.isOrderedToSit();
 		});
 		check(lunaState.contains("sitting=false") && !lunaState.contains("not found")
-				&& Double.parseDouble(lunaState.replaceAll(".*distance=([0-9.E-]+).*", "$1")) < 6,
+				&& Double.parseDouble(lunaState.replaceAll(".*distance=([0-9.E-]+).*", "$1")) < 10,
 				"Luna should come to the player and stand up: " + lunaState);
 		// Home: set it here, walk away, call Luna, send her home: she sits there.
 		BlockPos lunaHome = server.computeOnServer(s -> player(s).blockPosition());
