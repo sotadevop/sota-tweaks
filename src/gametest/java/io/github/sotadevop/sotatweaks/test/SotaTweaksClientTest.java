@@ -251,6 +251,55 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			return result;
 		});
 		check(unlocked, "a carved pumpkin in the backpack should unlock the headgear slot");
+		// Inventory screen: the backpack works like the main rows (apples to the hotbar, a helmet onto
+		// the head), and the hotbar overflows into the backpack when the main rows are full.
+		String inventoryMoves = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			List<ItemStack> saved = new ArrayList<>();
+			for (int i = 0; i < 41; i++) {
+				saved.add(p.getInventory().getItem(i));
+				p.getInventory().setItem(i, ItemStack.EMPTY);
+			}
+			ItemStack wornBefore = ExtraSlot.BACKPACK.get(p);
+			ItemStack pack = new ItemStack(Backpack.ITEM);
+			pack.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.APPLE, 10),
+					new ItemStack(Items.IRON_HELMET))));
+			ExtraSlot.BACKPACK.set(p, pack);
+			var menu = p.inventoryMenu;
+			StringBuilder wrong = new StringBuilder();
+			int apples = -1;
+			int helmet = -1;
+			for (int i = 0; i < menu.slots.size(); i++) {
+				if (menu.slots.get(i) instanceof BackpackSlot slot && slot.getItem().is(Items.APPLE)) {
+					apples = i;
+				}
+				if (menu.slots.get(i) instanceof BackpackSlot slot && slot.getItem().is(Items.IRON_HELMET)) {
+					helmet = i;
+				}
+			}
+			menu.quickMoveStack(p, apples);
+			if (!p.getInventory().getItem(0).is(Items.APPLE)) {
+				wrong.append("apples not in the hotbar; ");
+			}
+			menu.quickMoveStack(p, helmet);
+			if (!p.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(Items.IRON_HELMET)) {
+				wrong.append("helmet not worn; ");
+			}
+			for (int i = 9; i < 36; i++) {
+				p.getInventory().setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+			}
+			menu.quickMoveStack(p, 36); // hotbar slot 0: the apples
+			if (backpackCount(ExtraSlot.BACKPACK.get(p), Items.APPLE) != 10) {
+				wrong.append("hotbar apples not in the backpack with full main rows; ");
+			}
+			ExtraSlot.BACKPACK.set(p, wornBefore);
+			p.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, ItemStack.EMPTY);
+			for (int i = 0; i < 41; i++) {
+				p.getInventory().setItem(i, saved.get(i));
+			}
+			return wrong.toString();
+		});
+		check(inventoryMoves.isEmpty(), "shift-click in the inventory with the backpack: " + inventoryMoves);
 		// Furnace output with a full inventory goes into the backpack on shift-click.
 		int[] furnace = server.computeOnServer(s -> {
 			ServerPlayer p = player(s);

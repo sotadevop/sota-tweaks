@@ -27,6 +27,8 @@ public abstract class InventoryMenuMixin {
 	/** Vanilla's main inventory and hotbar slots in this menu, and the offhand. */
 	private static final int INVENTORY_START = 9;
 	private static final int OFFHAND = 45;
+	private static final int ARMOR_START = 5;
+	private static final int HOTBAR_START = 36;
 
 	@Inject(method = "<init>", at = @At("TAIL"))
 	private void sotatweaks$addExtraSlots(Inventory inventory, boolean active, Player owner, CallbackInfo ci) {
@@ -62,8 +64,14 @@ public abstract class InventoryMenuMixin {
 	}
 
 	/**
-	 * Shift-click: an item from the inventory that fits an empty extra slot goes there first;
-	 * shift-clicking an extra slot moves its item back into the inventory. Everything else is vanilla.
+	 * Shift-click. The backpack is part of the inventory, so it works like the main rows:
+	 * <ul>
+	 * <li>an item from the inventory or the backpack that fits an empty extra slot goes there first;</li>
+	 * <li>backpack: like a main row slot, i.e. armor onto the body, everything else into the hotbar;</li>
+	 * <li>hotbar, armor, offhand: into the main rows, and into the backpack when those are full
+	 * (see {@link #sotatweaks$overflowToBackpack});</li>
+	 * <li>shift-clicking an extra slot moves its item back into the inventory.</li>
+	 * </ul>
 	 */
 	@Inject(method = "quickMoveStack", at = @At("HEAD"), cancellable = true)
 	private void sotatweaks$quickMoveExtra(Player player, int index, CallbackInfoReturnable<ItemStack> cir) {
@@ -73,8 +81,15 @@ public abstract class InventoryMenuMixin {
 			return;
 		}
 		if (clicked instanceof BackpackSlot) {
-			// Backpack -> inventory (main rows first, then the hotbar).
-			this.sotatweaks$move(clicked, INVENTORY_START, OFFHAND);
+			// Run the main-row shift-click for it: put the stack into the first main slot for a
+			// moment, let the normal rules move it, and put what stays back into the backpack.
+			Slot stand = menu.slots.get(INVENTORY_START);
+			ItemStack kept = stand.container.getItem(stand.getContainerSlot());
+			stand.container.setItem(stand.getContainerSlot(), clicked.getItem().copy());
+			menu.quickMoveStack(player, INVENTORY_START);
+			ItemStack rest = stand.container.getItem(stand.getContainerSlot());
+			stand.container.setItem(stand.getContainerSlot(), kept);
+			clicked.set(rest.isEmpty() ? ItemStack.EMPTY : rest);
 			cir.setReturnValue(ItemStack.EMPTY);
 			return;
 		}
@@ -97,11 +112,16 @@ public abstract class InventoryMenuMixin {
 				return;
 			}
 		}
-		// With a backpack worn, shift-click moves items from the inventory into it, like into an
-		// open chest. If it is full, vanilla's main <-> hotbar move happens instead.
-		if (index != OFFHAND && Backpack.worn(player)
-				&& this.sotatweaks$move(clicked, this.sotatweaks$backpackStart, this.sotatweaks$backpackStart + Backpack.SIZE)) {
-			cir.setReturnValue(ItemStack.EMPTY);
+	}
+
+	/** Hotbar, armor or offhand: what didn't fit into the full main rows goes into the backpack. */
+	@Inject(method = "quickMoveStack", at = @At("RETURN"))
+	private void sotatweaks$overflowToBackpack(Player player, int index, CallbackInfoReturnable<ItemStack> cir) {
+		InventoryMenu menu = (InventoryMenu) (Object) this;
+		boolean hotbar = index >= HOTBAR_START && index < OFFHAND;
+		boolean worn = index >= ARMOR_START && index < INVENTORY_START || index == OFFHAND;
+		if ((hotbar || worn) && index < menu.slots.size() && menu.slots.get(index).hasItem() && Backpack.worn(player)) {
+			this.sotatweaks$move(menu.slots.get(index), this.sotatweaks$backpackStart, this.sotatweaks$backpackStart + Backpack.SIZE);
 		}
 	}
 }
