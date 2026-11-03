@@ -25,7 +25,7 @@ public final class Magnet {
 	}
 
 	public static void register() {
-		ServerTickEvents.END_WORLD_TICK.register(Magnet::tick);
+		ServerTickEvents.END_SERVER_TICK.register(server -> server.getAllLevels().forEach(Magnet::tick));
 	}
 
 	private static void tick(ServerLevel level) {
