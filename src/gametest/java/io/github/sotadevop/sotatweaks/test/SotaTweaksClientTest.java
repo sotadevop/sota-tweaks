@@ -168,7 +168,14 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 				new net.minecraft.world.phys.AABB(28, 98, 28, 34, 104, 33), f -> f.getItem().is(Items.FILLED_MAP)).size());
 		check(filled == 4, "the map wall should put a filled map into each of the 4 frames, got " + filled);
 		check(server.computeOnServer(s -> player(s).getInventory().countItem(Items.MAP) == 0), "the wall should take the 4 empty maps");
+		server.runCommand("tp @a 31 100 33.5 180 0");
+		context.waitTicks(20);
 		context.takeScreenshot("50-map-wall");
+		context.setScreen(() -> new io.github.sotadevop.sotatweaks.client.mapwall.MapWallScreen(
+				new io.github.sotadevop.sotatweaks.mapwall.MapWallPayloads.Open(frameId, 2, 2, 0, 0, 0, true, 2, 1, 31, 33)));
+		context.waitTicks(5);
+		context.takeScreenshot("51-map-wall-screen");
+		context.setScreen(() -> null);
 		server.runOnServer(s -> io.github.sotadevop.sotatweaks.mapwall.MapWall.build(player(s), frameId, 1, 0, 0));
 		context.waitTicks(3);
 		check(server.computeOnServer(s -> s.overworld().getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class,
