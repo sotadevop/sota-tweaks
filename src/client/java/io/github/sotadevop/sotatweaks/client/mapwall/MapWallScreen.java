@@ -143,7 +143,7 @@ public class MapWallScreen extends Screen {
 
 		int gx = gridX();
 		int gy = gridY();
-		int line = Skin.get().insetLight();
+		int line = (Skin.get().insetLight() & 0x00FFFFFF) | 0x40000000;
 		for (int c = 1; c < this.columns; c++) {
 			graphics.fill(gx + c * this.cell, gy, gx + c * this.cell + 1, gy + this.rows * this.cell, line);
 		}
