@@ -136,7 +136,44 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			ipnAndInventorySearch(context, server);
 			permaRocket(context, server);
 			magnet(context, server);
+			mapWall(context, server);
 		}
+	}
+
+	/** Map wall: a 2x2 wall of frames gets four filled maps, and building it again costs nothing. */
+	private static void mapWall(ClientGameTestContext context, TestServerContext server) {
+		int frameId = server.computeOnServer(s -> {
+			ServerPlayer p = player(s);
+			var level = s.overworld();
+			p.getInventory().clearContent();
+			p.getInventory().add(new ItemStack(Items.MAP, 4));
+			int id = 0;
+			for (int dx = 0; dx < 2; dx++) {
+				for (int dy = 0; dy < 2; dy++) {
+					net.minecraft.core.BlockPos wall = new net.minecraft.core.BlockPos(30 + dx, 100 + dy, 30);
+					level.setBlockAndUpdate(wall, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+					net.minecraft.world.entity.decoration.ItemFrame frame = new net.minecraft.world.entity.decoration.ItemFrame(
+							level, wall.south(), net.minecraft.core.Direction.SOUTH);
+					level.addFreshEntity(frame);
+					id = frame.getId();
+				}
+			}
+			p.teleportTo(30.5, 100, 33.5);
+			return id;
+		});
+		context.waitTicks(5);
+		server.runOnServer(s -> io.github.sotadevop.sotatweaks.mapwall.MapWall.build(player(s), frameId, 0, 0, 0));
+		context.waitTicks(5);
+		long filled = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class,
+				new net.minecraft.world.phys.AABB(28, 98, 28, 34, 104, 33), f -> f.getItem().is(Items.FILLED_MAP)).size());
+		check(filled == 4, "the map wall should put a filled map into each of the 4 frames, got " + filled);
+		check(server.computeOnServer(s -> player(s).getInventory().countItem(Items.MAP) == 0), "the wall should take the 4 empty maps");
+		context.takeScreenshot("50-map-wall");
+		server.runOnServer(s -> io.github.sotadevop.sotatweaks.mapwall.MapWall.build(player(s), frameId, 1, 0, 0));
+		context.waitTicks(3);
+		check(server.computeOnServer(s -> s.overworld().getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class,
+				new net.minecraft.world.phys.AABB(28, 98, 28, 34, 104, 33), f -> f.getItem().is(Items.FILLED_MAP)).size()) == 4,
+				"moving the area should replace the maps for free");
 	}
 
 	/** Item magnet: an item 6 blocks away flies to the player; with the magnet off it stays. */

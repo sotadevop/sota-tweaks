@@ -72,6 +72,12 @@ public final class SotaTweaksConfig {
 	public final SleepConfig sleep = new SleepConfig();
 	public final ChestSearch chestSearch = new ChestSearch();
 	public final Replant replant = new Replant();
+	public final MapWallConfig mapWall = new MapWallConfig();
+
+	/** Map wall: fill a rectangle of item frames with maps of a chosen area. */
+	public static final class MapWallConfig {
+		public volatile boolean enabled = true;
+	}
 	public final Villagers villagers = new Villagers();
 	public final AnvilConfig anvil = new AnvilConfig();
 

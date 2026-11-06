@@ -28,6 +28,7 @@ public class SotaTweaks implements ModInitializer {
 		BackpackSort.register();
 		io.github.sotadevop.sotatweaks.sleep.SleepChoice.register();
 		io.github.sotadevop.sotatweaks.travel.DimensionGlobe.register();
+		io.github.sotadevop.sotatweaks.mapwall.MapWall.register();
 		io.github.sotadevop.sotatweaks.whistle.Whistle.register();
 		ExtraSlots.register();
 		GearVisibility.register();
