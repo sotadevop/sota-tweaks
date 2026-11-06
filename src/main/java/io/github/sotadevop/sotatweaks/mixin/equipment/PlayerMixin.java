@@ -52,4 +52,24 @@ public abstract class PlayerMixin {
 		}
 		this.turtleHelmetTick();
 	}
+
+	/**
+	 * Elytra minimum height: the elytra only opens with at least {@code elytraMinHeight} blocks of free
+	 * space below the player, so a jump or a 1-block drop doesn't open it by accident. Runs on both
+	 * sides (the client starts gliding first, the server checks again).
+	 */
+	@Inject(method = "tryToStartFallFlying", at = @At("HEAD"), cancellable = true)
+	private void sotatweaks$elytraMinHeight(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
+		io.github.sotadevop.sotatweaks.SotaTweaksConfig.EquipmentSlots config = io.github.sotadevop.sotatweaks.SotaTweaksConfig.get().equipmentSlots;
+		int height = config.elytraMinHeight;
+		if (height <= 0) {
+			return;
+		}
+		Player player = (Player) (Object) this;
+		net.minecraft.world.phys.AABB box = player.getBoundingBox();
+		net.minecraft.world.phys.AABB below = new net.minecraft.world.phys.AABB(box.minX, box.minY - height, box.minZ, box.maxX, box.minY, box.maxZ);
+		if (!player.level().noCollision(player, below)) {
+			cir.setReturnValue(false);
+		}
+	}
 }

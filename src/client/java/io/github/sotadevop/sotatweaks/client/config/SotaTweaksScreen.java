@@ -90,8 +90,6 @@ public class SotaTweaksScreen extends Screen {
 				this.row("sotatweaks.backpack", () -> config.backpack.enabled, v -> config.backpack.enabled = v, BackpackOptionsScreen::new);
 				this.row("sotatweaks.equipmentslots", () -> config.equipmentSlots.enabled, v -> config.equipmentSlots.enabled = v,
 						EquipmentSlotsOptionsScreen::new);
-				this.row("sotatweaks.shulkerboxes", () -> config.shulkerBoxes.enabled, v -> config.shulkerBoxes.enabled = v,
-						ShulkerBoxesOptionsScreen::new);
 				this.row("sotatweaks.chestsearch", () -> config.chestSearch.enabled, v -> config.chestSearch.enabled = v,
 						ChestSearchOptionsScreen::new);
 				this.torchKeyRow(config.torchKey);

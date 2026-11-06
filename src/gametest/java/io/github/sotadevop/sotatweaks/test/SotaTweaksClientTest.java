@@ -131,87 +131,12 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			dimensionGlobe(context, server);
 			whistle(context, server);
 			sleep(context, server);
-			shulkerBoxes(context, server);
 			worldTweaks(context, server);
 			backpackSlotsOnce(context, server);
 			ipnAndInventorySearch(context, server);
 			permaRocket(context, server);
 			magnet(context, server);
 		}
-	}
-
-	/** Shulker boxes: open from the hand and from the inventory, the open box is locked, the tooltip grid. */
-	private static void shulkerBoxes(ClientGameTestContext context, TestServerContext server) {
-		server.runOnServer(s -> {
-			ServerPlayer p = player(s);
-			ItemStack box = new ItemStack(BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("lime_shulker_box")));
-			box.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(List.of(new ItemStack(Items.DIAMOND, 5),
-					ItemStack.EMPTY, new ItemStack(Items.TORCH, 64), new ItemStack(Items.OAK_LOG, 12))));
-			p.getInventory().setSelectedSlot(0);
-			p.getInventory().setItem(0, box);
-			net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(p, s.overworld(), InteractionHand.MAIN_HAND);
-		});
-		context.waitForScreen(net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen.class);
-		context.waitTicks(10);
-		context.takeScreenshot("40-shulker-open-from-hand");
-		boolean[] held = server.computeOnServer(s -> {
-			ServerPlayer p = player(s);
-			var menu = p.containerMenu;
-			ItemStack box = p.getInventory().getItem(0);
-			menu.getSlot(1).set(new ItemStack(Items.EMERALD, 2));
-			boolean saved = box.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-					.nonEmptyItemCopyStream().anyMatch(stack -> stack.is(Items.EMERALD));
-			int boxSlot = -1;
-			for (int i = 0; i < menu.slots.size(); i++) {
-				if (menu.getSlot(i).getItem() == box) {
-					boxSlot = i;
-				}
-			}
-			menu.clicked(boxSlot, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, p);
-			menu.clicked(boxSlot, 0, net.minecraft.world.inventory.ContainerInput.THROW, p);
-			boolean locked = boxSlot >= 0 && menu.getCarried().isEmpty() && p.getInventory().getItem(0) == box;
-			p.closeContainer();
-			return new boolean[] {saved, locked};
-		});
-		check(held[0], "an item put into a box opened from the hand should be saved in the box");
-		check(held[1], "the open box itself should not be movable");
-		// Let the server's close reach the client before the next screen opens.
-		context.waitTicks(10);
-		context.setScreen(() -> null);
-
-		// The tooltip grid, then a right-click on the box in the inventory opens it, Escape leads back.
-		context.setScreen(() -> new InventoryScreen(Minecraft.getInstance().player));
-		context.waitTicks(10);
-		context.runOnClient(mc -> mc.gui.toastManager().clear());
-		double[] boxAt = context.computeOnClient(mc -> {
-			var screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
-			var accessor = (AbstractContainerScreenAccessor) screen;
-			Slot slot = screen.getMenu().slots.stream()
-					.filter(sl -> sl.container == mc.player.getInventory() && sl.getContainerSlot() == 0).findFirst().orElseThrow();
-			double scale = mc.getWindow().getGuiScale();
-			return new double[] {(accessor.sotatweaks$leftPos() + slot.x + 8) * scale, (accessor.sotatweaks$topPos() + slot.y + 8) * scale};
-		});
-		context.getInput().setCursorPos(boxAt[0], boxAt[1]);
-		context.waitTicks(5);
-		context.takeScreenshot("41-shulker-tooltip-preview");
-		check(context.computeOnClient(mc -> mc.player.getInventory().getItem(0)
-						.getTooltipImage().orElse(null) instanceof io.github.sotadevop.sotatweaks.shulker.ShulkerBoxes.Preview),
-				"a filled shulker box should have the contents preview");
-		check(context.computeOnClient(mc -> mc.player.getInventory().getItem(0)
-						.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level), mc.player,
-								net.minecraft.world.item.TooltipFlag.NORMAL)
-						.stream().noneMatch(line -> line.getString().contains("Diamond"))),
-				"with the preview, the tooltip should not also list the contents as text");
-		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT);
-		context.waitForScreen(net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen.class);
-		context.waitTicks(10);
-		context.takeScreenshot("42-shulker-open-from-inventory");
-		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);
-		context.waitTicks(10);
-		check(context.computeOnClient(mc -> mc.gui.screen() instanceof InventoryScreen),
-				"closing a box opened from the inventory should lead back to the inventory");
-		context.setScreen(() -> null);
-		server.runOnServer(s -> player(s).getInventory().setItem(0, ItemStack.EMPTY));
 	}
 
 	/** Item magnet: an item 6 blocks away flies to the player; with the magnet off it stays. */
@@ -476,9 +401,6 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			io.github.sotadevop.sotatweaks.client.torchkey.TorchKeyClient.PLACE_TORCH.setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
 			net.minecraft.client.KeyMapping.resetMapping();
 		});
-		context.setScreen(() -> new io.github.sotadevop.sotatweaks.client.config.ShulkerBoxesOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
-		context.waitTicks(5);
-		context.takeScreenshot("06g-settings-shulker-boxes");
 		context.setScreen(() -> new io.github.sotadevop.sotatweaks.client.config.ReplantOptionsScreen(new SotaTweaksScreen(new TitleScreen())));
 		context.waitTicks(5);
 		context.takeScreenshot("06h-settings-replant");
@@ -711,6 +633,12 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		check(server.computeOnServer(s -> player(s).hasEffect(MobEffects.WATER_BREATHING)),
 				"the turtle shell in the headgear slot should give water breathing");
 
+		// Elytra minimum height: 2 blocks above a block the elytra stays closed (default needs 3).
+		server.runOnServer(s -> s.overworld().setBlockAndUpdate(new net.minecraft.core.BlockPos(0, 200, 0), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()));
+		server.runCommand("tp @a 0.5 203 0.5");
+		context.waitTicks(1);
+		check(!server.computeOnServer(s -> player(s).tryToStartFallFlying()), "2 blocks above the ground the elytra should stay closed");
+		server.runOnServer(s -> s.overworld().setBlockAndUpdate(new net.minecraft.core.BlockPos(0, 200, 0), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()));
 		server.runCommand("tp @a 0 220 0");
 		context.waitTicks(8);
 		check(server.computeOnServer(s -> player(s).tryToStartFallFlying()), "should start gliding with a chestplate and the elytra slot");

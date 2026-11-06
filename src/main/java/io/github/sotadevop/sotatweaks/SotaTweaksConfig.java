@@ -71,19 +71,9 @@ public final class SotaTweaksConfig {
 	public final WhistleConfig whistle = new WhistleConfig();
 	public final SleepConfig sleep = new SleepConfig();
 	public final ChestSearch chestSearch = new ChestSearch();
-	public final ShulkerBoxes shulkerBoxes = new ShulkerBoxes();
 	public final Replant replant = new Replant();
 	public final Villagers villagers = new Villagers();
 	public final AnvilConfig anvil = new AnvilConfig();
-
-	/** Shulker boxes: open them without placing them, and see what is inside in the tooltip. */
-	public static final class ShulkerBoxes {
-		public volatile boolean enabled = true;
-		/** Right-click in the air with a held box, or right-click it in the inventory. */
-		public volatile boolean openAnywhere = true;
-		/** The tooltip shows the contents as a grid of slots (client only). */
-		public volatile boolean preview = true;
-	}
 
 	/** Saplings lying on the ground plant themselves after a while. */
 	public static final class Replant {
@@ -152,6 +142,9 @@ public final class SotaTweaksConfig {
 		public volatile boolean elytra = true;
 		public volatile boolean totem = true;
 		public volatile boolean light = true;
+		/** Blocks of free air the player needs below him for the elytra to open (0 = vanilla, no minimum). */
+		public volatile int elytraMinHeight = 3;
+		public static final int MAX_ELYTRA_MIN_HEIGHT = 10;
 		/** Where the slots sit in the survival inventory (client only). */
 		public volatile Position position = Position.AUTO;
 

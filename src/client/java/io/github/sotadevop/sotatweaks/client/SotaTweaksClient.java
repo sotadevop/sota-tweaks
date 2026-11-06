@@ -9,7 +9,6 @@ public class SotaTweaksClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		TorchKeyClient.register();
-		io.github.sotadevop.sotatweaks.client.shulker.ShulkerBoxesClient.register();
 		AppearanceClient.register();
 		io.github.sotadevop.sotatweaks.travel.DimensionGlobeItem.openScreen = io.github.sotadevop.sotatweaks.client.travel.GlobeScreen::open;
 		io.github.sotadevop.sotatweaks.whistle.WhistleItem.openScreen = io.github.sotadevop.sotatweaks.client.whistle.WhistleScreen::open;

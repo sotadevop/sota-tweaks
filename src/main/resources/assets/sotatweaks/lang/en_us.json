@@ -20,7 +20,7 @@
 	"sotatweaks.settings.hint": "Changes apply right away, also in a running world.",
 
 	"sotatweaks.category.inventory": "Inventory",
-	"sotatweaks.category.inventory.description": "More room and less hassle with your items: backpack, extra slots, shulker boxes, searching chests.",
+	"sotatweaks.category.inventory.description": "More room and less hassle with your items: backpack, extra slots, searching chests.",
 	"sotatweaks.category.items": "Items",
 	"sotatweaks.category.items.description": "The mod's own items, and tools that never break.",
 	"sotatweaks.category.world": "World",
@@ -30,12 +30,6 @@
 	"sotatweaks.category.look": "Look",
 	"sotatweaks.category.look.description": "How the menus and your character look. Changes nothing in the game itself.",
 
-	"sotatweaks.shulkerboxes": "Shulker Boxes",
-	"sotatweaks.shulkerboxes.description": "Open shulker boxes without placing them, and see what is inside right in the tooltip.",
-	"sotatweaks.shulkerboxes.open": "Open Without Placing",
-	"sotatweaks.shulkerboxes.open.description": "Right-click into the air with a box in your hand, or right-click a box in your inventory. Right-clicking a block still places it.",
-	"sotatweaks.shulkerboxes.preview": "Contents Preview",
-	"sotatweaks.shulkerboxes.preview.description": "The tooltip of a filled box shows its 27 slots with the items in them, instead of a list of names.",
 
 	"sotatweaks.magnet": "Item Magnet",
 	"sotatweaks.magnet.description": "Items and experience orbs near you fly to you on their own. Set how far it reaches under Options.",
@@ -65,7 +59,7 @@
 	"sotatweaks.restock.instant.description": "Instant: a trade refills right after you use it. It never shows as sold out.",
 
 	"sotatweaks.anvil": "No \"Too Expensive\"",
-	"sotatweaks.anvil.description": "The anvil never refuses with \"Too Expensive!\". A repair or combination costs at most 39 levels, so you can keep improving your gear.",
+	"sotatweaks.anvil.description": "The anvil never refuses with \"Too Expensive!\". A repair or combination costs at most 39 levels, and the cost no longer rises each time you use the anvil on the same item.",
 
 	"sotatweaks.betamenu": "Beta Menu",
 	"sotatweaks.betamenu.description": "Title screen, pause menu, options and world selection look like Beta 1.7.3.",
@@ -87,6 +81,9 @@
 	"sotatweaks.equipmentslots.description": "Extra slots for things worn only for their effect, so the armor slots stay free for armor. Each slot unlocks once you find an item for it.",
 	"sotatweaks.equipmentslots.headgear": "Headgear slot",
 	"sotatweaks.equipmentslots.headgear.description": "Turtle shell, carved pumpkin or a mob head, worn on top of your helmet.",
+	"sotatweaks.equipmentslots.elytraheight": "Elytra Opens Above: %s blocks",
+	"sotatweaks.equipmentslots.elytraheight.off": "Elytra Opens Above: Off",
+	"sotatweaks.equipmentslots.elytraheight.description": "The elytra only opens when there are at least this many blocks of air below you, so jumping or stepping down a block doesn't open it by accident. Off = vanilla.",
 	"sotatweaks.equipmentslots.elytra": "Elytra slot",
 	"sotatweaks.equipmentslots.elytra.description": "An elytra, worn together with your chestplate.",
 	"sotatweaks.equipmentslots.totem": "Totem slot",

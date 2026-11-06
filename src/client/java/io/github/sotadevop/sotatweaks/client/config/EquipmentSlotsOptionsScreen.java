@@ -28,6 +28,10 @@ public class EquipmentSlotsOptionsScreen extends OptionsScreen {
 		y = this.toggle(x, y, "elytra", config.elytra, value -> config.elytra = value);
 		y = this.toggle(x, y, "totem", config.totem, value -> config.totem = value);
 		y = this.toggle(x, y, "light", config.light, value -> config.light = value);
+		ElytraHeightSlider elytraHeight = new ElytraHeightSlider(x, y, WIDGET_WIDTH, WIDGET_HEIGHT, config);
+		elytraHeight.setTooltip(Tooltip.create(Component.translatable("sotatweaks.equipmentslots.elytraheight.description")));
+		this.addRenderableWidget(elytraHeight);
+		y += ROW_HEIGHT;
 		this.addRenderableWidget(Button.builder(positionLabel(config.position), button -> {
 					Position[] all = Position.values();
 					config.position = all[(config.position.ordinal() + 1) % all.length];
@@ -60,5 +64,34 @@ public class EquipmentSlotsOptionsScreen extends OptionsScreen {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 		graphics.centeredText(this.font, Component.translatable("sotatweaks.equipmentslots.position.hint"),
 				this.width / 2, this.hintY, 0xFFA0A0A0);
+	}
+
+	/** Free blocks below you before the elytra opens: Off (vanilla) to 10. */
+	private static final class ElytraHeightSlider extends net.minecraft.client.gui.components.AbstractSliderButton {
+		private static final int MAX = SotaTweaksConfig.EquipmentSlots.MAX_ELYTRA_MIN_HEIGHT;
+		private final SotaTweaksConfig.EquipmentSlots config;
+
+		ElytraHeightSlider(int x, int y, int width, int height, SotaTweaksConfig.EquipmentSlots config) {
+			super(x, y, width, height, Component.empty(), config.elytraMinHeight / (double) MAX);
+			this.config = config;
+			this.updateMessage();
+		}
+
+		private int blocks() {
+			return (int) Math.round(this.value * MAX);
+		}
+
+		@Override
+		protected void updateMessage() {
+			int blocks = this.blocks();
+			this.setMessage(blocks == 0
+					? Component.translatable("sotatweaks.equipmentslots.elytraheight.off")
+					: Component.translatable("sotatweaks.equipmentslots.elytraheight", blocks));
+		}
+
+		@Override
+		protected void applyValue() {
+			this.config.elytraMinHeight = this.blocks();
+		}
 	}
 }

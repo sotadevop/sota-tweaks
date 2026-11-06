@@ -3,7 +3,8 @@
 	"package": "io.github.sotadevop.sotatweaks.client.mixin.compat",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"IpnAreaTypesMixin"
+		"IpnAreaTypesMixin",
+		"IpnProfileBarMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

@@ -44,9 +44,6 @@ public abstract class MouseHandlerMixin {
 		if (!used && screen instanceof BackpackScreen backpack) {
 			used = backpack.sotatweaks$pressBackpack(x, y, button);
 		}
-		if (!used && screen instanceof io.github.sotadevop.sotatweaks.client.shulker.ShulkerOpenerScreen opener) {
-			used = opener.sotatweaks$openShulker(button);
-		}
 		if (used) {
 			ci.cancel();
 		}
