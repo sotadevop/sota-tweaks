@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class IpnProfileBarMixin {
 	@ModifyExpressionValue(method = "*", at = @At(value = "INVOKE", target = "Lorg/anti_ad/mc/common/math2d/Rectangle;getBottom()I"))
 	private int sotatweaks$belowBackpack(int bottom) {
-		if (Minecraft.getInstance().screen instanceof BackpackScreen screen && screen.sotatweaks$backpackBelow()) {
+		if (Minecraft.getInstance().gui.screen() instanceof BackpackScreen screen && screen.sotatweaks$backpackBelow()) {
 			return bottom + BackpackPanel.EXTRA_HEIGHT;
 		}
 		return bottom;
