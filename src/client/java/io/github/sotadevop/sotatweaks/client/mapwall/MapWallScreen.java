@@ -349,13 +349,16 @@ public class MapWallScreen extends Screen {
 	/** 3D Maps' start level for the whole wall. */
 	private final class StartYSlider extends AbstractSliderButton {
 		StartYSlider(int x, int y, int width, int height) {
-			super(x, y, width, height, CommonComponents.EMPTY, range() == 0 ? 0
-					: (MapWallScreen.this.startY - MapWallScreen.this.open.maps3d().minY()) / (double) range());
+			super(x, y, width, height, CommonComponents.EMPTY, initial(MapWallScreen.this.open.maps3d(), MapWallScreen.this.startY));
 			this.updateMessage();
 		}
 
 		private static int range(MapWallPayloads.Maps3D m) {
 			return m.maxY() - m.minY();
+		}
+
+		private static double initial(MapWallPayloads.Maps3D m, int startY) {
+			return range(m) == 0 ? 0 : (startY - m.minY()) / (double) range(m);
 		}
 
 		private int range() {
