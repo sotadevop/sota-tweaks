@@ -78,7 +78,10 @@ public final class MapWall {
 		PayloadTypeRegistry.clientboundPlay().register(MapWallPayloads.Open.TYPE, MapWallPayloads.Open.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(MapWallPayloads.Build.TYPE, MapWallPayloads.Build.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(MapWallPayloads.Build.TYPE,
-				(payload, context) -> build(context.player(), payload.frame(), payload.originX(), payload.originZ(), payload.scale()));
+				(payload, context) -> {
+					build(context.player(), payload.frame(), payload.originX(), payload.originZ(), payload.scale());
+					applyMaps3D(context.player(), payload.frame(), payload.rendering3D(), payload.startY());
+				});
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (hand != InteractionHand.MAIN_HAND || !(entity instanceof ItemFrame frame) || !player.getMainHandItem().is(Items.MAP)
 					|| !SotaTweaksConfig.get().mapWall.enabled) {
@@ -201,7 +204,7 @@ public final class MapWall {
 			originZ = Math.floorDiv(player.getBlockZ() + 64, size) - wall.height / 2;
 		}
 		ServerPlayNetworking.send(player, new MapWallPayloads.Open(clicked.getId(), wall.width, wall.height, originX, originZ, scale,
-				existing, cost(wall), emptyMaps(player), player.getBlockX(), player.getBlockZ()));
+				existing, cost(wall), emptyMaps(player), player.getBlockX(), player.getBlockZ(), Maps3DBridge.read(wall.frames[0][0])));
 	}
 
 	/** Fills the wall: frames that already show their cell keep their map; others get a new one. */
@@ -358,4 +361,20 @@ public final class MapWall {
 		}
 	}
 
+
+	/** 3D Maps: the same 2D/3D choice and start level on every frame of the wall. */
+	static void applyMaps3D(ServerPlayer player, int frameId, boolean rendering3D, int startY) {
+		if (!Maps3DBridge.INSTALLED || !(player.level().getEntity(frameId) instanceof ItemFrame clicked)) {
+			return;
+		}
+		Wall wall = find(player, clicked);
+		if (wall == null) {
+			return;
+		}
+		for (ItemFrame[] row : wall.frames) {
+			for (ItemFrame frame : row) {
+				Maps3DBridge.write(frame, rendering3D, startY);
+			}
+		}
+	}
 }

@@ -285,14 +285,18 @@
 	"sotatweaks.mapwall.zoom.4": "16 blocks per pixel",
 	"sotatweaks.mapwall.zoomin": "Zoom in (more detail, smaller area)",
 	"sotatweaks.mapwall.zoomout": "Zoom out (bigger area, less detail)",
-	"sotatweaks.mapwall.click": "Click to move the wall's area here. Red: you. Yellow: the area the wall shows now.",
+	"sotatweaks.mapwall.click": "Click to move the wall's area here. Yellow: the area the wall shows now.",
 	"sotatweaks.mapwall.build": "Make Maps",
 	"sotatweaks.mapwall.build.description": "Frames that already show the right part keep their map. Frames that show another part get a new map for free; their old map is gone. Each empty frame takes one empty map.",
-	"sotatweaks.mapwall.cost": "Needs %s empty maps (you have %s)",
+	"sotatweaks.mapwall.cost": "%s needed (you have %s)",
 	"sotatweaks.mapwall.free": "No empty maps needed",
 	"sotatweaks.mapwall.ceiling": "Map walls work on walls and floors, not on ceilings.",
 	"sotatweaks.mapwall.notrectangle": "The item frames need to form a full rectangle.",
 	"sotatweaks.mapwall.occupied": "Some frames hold other items. Empty them first.",
 	"sotatweaks.mapwall.needmaps": "You need %s empty maps.",
-	"sotatweaks.mapwall.done": "Map wall filled (%sx%s). Areas you haven't loaded yet fill in when you get near them."
+	"sotatweaks.mapwall.done": "Map wall filled (%sx%s). Areas you haven't loaded yet fill in when you get near them.",
+	"sotatweaks.mapwall.view": "View",
+	"sotatweaks.mapwall.view.description": "3D Maps: show the wall's maps as 3D models or as flat maps. Applies to every map of the wall.",
+	"sotatweaks.mapwall.starty": "Starts at Y: %s",
+	"sotatweaks.mapwall.starty.description": "3D Maps: the height the 3D model starts at. Lower it to show caves and what's below the surface. Applies to every map of the wall."
 }

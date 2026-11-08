@@ -172,7 +172,8 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.waitTicks(20);
 		context.takeScreenshot("50-map-wall");
 		context.setScreen(() -> new io.github.sotadevop.sotatweaks.client.mapwall.MapWallScreen(
-				new io.github.sotadevop.sotatweaks.mapwall.MapWallPayloads.Open(frameId, 2, 2, 0, 0, 0, true, 2, 1, 31, 33)));
+				new io.github.sotadevop.sotatweaks.mapwall.MapWallPayloads.Open(frameId, 2, 2, 0, 0, 0, true, 2, 1, 31, 33,
+						new io.github.sotadevop.sotatweaks.mapwall.MapWallPayloads.Maps3D(true, true, 40, -64, 320))));
 		context.waitTicks(5);
 		context.takeScreenshot("51-map-wall-screen");
 		context.setScreen(() -> null);

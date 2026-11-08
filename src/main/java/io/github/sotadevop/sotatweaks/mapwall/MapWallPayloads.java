@@ -28,21 +28,23 @@ public final class MapWallPayloads {
 	 * @param playerZ  the player's block position
 	 */
 	public record Open(int frame, int width, int height, int originX, int originZ, int scale, boolean existing, int cost, int have,
-			int playerX, int playerZ) implements CustomPacketPayload {
+			int playerX, int playerZ, Maps3D maps3d) implements CustomPacketPayload {
 		public static final Type<Open> TYPE = new Type<>(Identifier.fromNamespaceAndPath(SotaTweaks.MOD_ID, "map_wall_open"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.of(
 				(buf, p) -> {
 					for (int v : new int[] {p.frame, p.width, p.height, p.originX, p.originZ, p.scale, p.existing ? 1 : 0, p.cost, p.have,
-							p.playerX, p.playerZ}) {
+							p.playerX, p.playerZ, p.maps3d.installed ? 1 : 0, p.maps3d.rendering3D ? 1 : 0, p.maps3d.startY, p.maps3d.minY,
+							p.maps3d.maxY}) {
 						ByteBufCodecs.VAR_INT.encode(buf, v);
 					}
 				},
 				buf -> {
-					int[] v = new int[11];
+					int[] v = new int[16];
 					for (int i = 0; i < v.length; i++) {
 						v[i] = ByteBufCodecs.VAR_INT.decode(buf);
 					}
-					return new Open(v[0], v[1], v[2], v[3], v[4], v[5], v[6] != 0, v[7], v[8], v[9], v[10]);
+					return new Open(v[0], v[1], v[2], v[3], v[4], v[5], v[6] != 0, v[7], v[8], v[9], v[10],
+							new Maps3D(v[11] != 0, v[12] != 0, v[13], v[14], v[15]));
 				});
 
 		@Override
@@ -51,14 +53,25 @@ public final class MapWallPayloads {
 		}
 	}
 
-	/** Client to server: fill the wall with the chosen area (top-left map cell) and zoom. */
-	public record Build(int frame, int originX, int originZ, int scale) implements CustomPacketPayload {
+	/**
+	 * The 3D Maps settings for the whole wall (from its first map), when 3D Maps is installed.
+	 *
+	 * @param startY the level the 3D model starts at; {@code minY}/{@code maxY} its range
+	 */
+	public record Maps3D(boolean installed, boolean rendering3D, int startY, int minY, int maxY) {
+		public static final Maps3D NONE = new Maps3D(false, true, 0, 0, 0);
+	}
+
+	/** Client to server: fill the wall with the chosen area (top-left map cell) and zoom, and set its 3D Maps settings. */
+	public record Build(int frame, int originX, int originZ, int scale, boolean rendering3D, int startY) implements CustomPacketPayload {
 		public static final Type<Build> TYPE = new Type<>(Identifier.fromNamespaceAndPath(SotaTweaks.MOD_ID, "map_wall_build"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Build> CODEC = StreamCodec.composite(
 				ByteBufCodecs.VAR_INT, Build::frame,
 				ByteBufCodecs.VAR_INT, Build::originX,
 				ByteBufCodecs.VAR_INT, Build::originZ,
 				ByteBufCodecs.VAR_INT, Build::scale,
+				ByteBufCodecs.BOOL, Build::rendering3D,
+				ByteBufCodecs.VAR_INT, Build::startY,
 				Build::new);
 
 		@Override
