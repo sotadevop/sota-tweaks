@@ -82,7 +82,11 @@ public final class MapWall {
 					build(context.player(), payload.frame(), payload.originX(), payload.originZ(), payload.scale());
 					applyMaps3D(context.player(), payload.frame(), payload.rendering3D(), payload.startY());
 				});
-		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+		// Before other mods' handlers: 3D Maps also reacts to right-clicking a framed map (its own menu),
+		// and its handler would otherwise run first. Ours only reacts with an empty map in hand.
+		Identifier early = Identifier.fromNamespaceAndPath(SotaTweaks.MOD_ID, "map_wall_first");
+		UseEntityCallback.EVENT.addPhaseOrdering(early, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+		UseEntityCallback.EVENT.register(early, (player, level, hand, entity, hit) -> {
 			if (hand != InteractionHand.MAIN_HAND || !(entity instanceof ItemFrame frame) || !player.getMainHandItem().is(Items.MAP)
 					|| !SotaTweaksConfig.get().mapWall.enabled) {
 				return InteractionResult.PASS;
