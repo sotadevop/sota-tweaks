@@ -138,6 +138,71 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			magnet(context, server);
 			mapWall(context, server);
 		}
+		// A second world, so there are at least two to tick.
+		try (TestSingleplayerContext second = context.worldBuilder().create()) {
+			context.waitFor(mc -> mc.level != null && mc.player != null);
+		}
+		worldMultiSelect(context);
+	}
+
+	/** Clicks a widget's center with the real mouse, like a player. */
+	private static void clickAt(ClientGameTestContext context, double guiX, double guiY) {
+		double scale = context.computeOnClient(mc -> mc.getWindow().getGuiScale());
+		context.getInput().setCursorPos(guiX * scale, guiY * scale);
+		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTicks(2);
+	}
+
+	private static double[] buttonCenter(ClientGameTestContext context, String label) {
+		return context.computeOnClient(mc -> {
+			var button = mc.gui.screen().children().stream()
+					.filter(w -> w instanceof net.minecraft.client.gui.components.Button b && b.visible
+							&& b.getMessage().getString().equals(label))
+					.map(w -> (net.minecraft.client.gui.components.Button) w).findFirst()
+					.orElseThrow(() -> new AssertionError("no visible button " + label));
+			return new double[] {button.getX() + button.getWidth() / 2.0, button.getY() + button.getHeight() / 2.0};
+		});
+	}
+
+	/** Select mode in the world list: tick two worlds with real clicks, delete both after one confirmation. */
+	private static void worldMultiSelect(ClientGameTestContext context) {
+		context.setScreen(() -> new SelectWorldScreen(new TitleScreen()));
+		context.waitTicks(20);
+		java.util.function.Function<net.minecraft.client.Minecraft, net.minecraft.client.gui.screens.worldselection.WorldSelectionList> listOf =
+				mc -> (net.minecraft.client.gui.screens.worldselection.WorldSelectionList) mc.gui.screen().children().stream()
+						.filter(w -> w instanceof net.minecraft.client.gui.screens.worldselection.WorldSelectionList).findFirst().orElseThrow();
+		int before = context.computeOnClient(mc -> io.github.sotadevop.sotatweaks.client.worldselect.MultiSelect.visible(listOf.apply(mc)).size());
+		check(before >= 2, "the world list should show at least two worlds, was " + before);
+
+		double[] select = buttonCenter(context, "Select");
+		clickAt(context, select[0], select[1]);
+		check(context.computeOnClient(mc -> ((io.github.sotadevop.sotatweaks.client.worldselect.MultiSelectHost) mc.gui.screen())
+				.sotatweaks$multiSelect().active()), "the Select button should turn select mode on");
+		context.takeScreenshot("03b-world-select-mode");
+
+		for (int row = 0; row < 2; row++) {
+			int index = row;
+			double[] at = context.computeOnClient(mc -> {
+				var entry = listOf.apply(mc).children().get(index);
+				return new double[] {entry.getContentXMiddle(), entry.getContentYMiddle()};
+			});
+			clickAt(context, at[0], at[1]);
+		}
+		context.takeScreenshot("03c-world-select-ticked");
+		check(context.computeOnClient(mc -> mc.gui.screen() instanceof SelectWorldScreen), "ticking must not join a world");
+		double[] delete = buttonCenter(context, "Delete (2)");
+		clickAt(context, delete[0], delete[1]);
+		check(context.computeOnClient(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.ConfirmScreen),
+				"Delete (2) should ask first");
+		context.takeScreenshot("03d-world-select-confirm");
+
+		double[] yes = buttonCenter(context, "Delete");
+		clickAt(context, yes[0], yes[1]);
+		context.waitFor(mc -> mc.gui.screen() instanceof SelectWorldScreen
+				&& io.github.sotadevop.sotatweaks.client.worldselect.MultiSelect.visible(listOf.apply(mc)).size() == before - 2);
+		check(!context.computeOnClient(mc -> ((io.github.sotadevop.sotatweaks.client.worldselect.MultiSelectHost) mc.gui.screen())
+				.sotatweaks$multiSelect().active()), "select mode should end after deleting");
+		context.takeScreenshot("03e-world-select-after");
 	}
 
 	/** Map wall: a 2x2 wall of frames gets four filled maps, and building it again costs nothing. */

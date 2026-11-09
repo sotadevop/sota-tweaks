@@ -119,6 +119,7 @@ public class SotaTweaksScreen extends Screen {
 			}
 			case LOOK -> {
 				this.row("sotatweaks.betamenu", () -> config.betaMenu.enabled, v -> config.betaMenu.enabled = v, BetaMenuOptionsScreen::new);
+				this.row("sotatweaks.worldselect", () -> config.worldSelect.enabled, v -> config.worldSelect.enabled = v, null);
 				this.screenRow("sotatweaks.appearance", AppearanceOptionsScreen::new);
 			}
 		}

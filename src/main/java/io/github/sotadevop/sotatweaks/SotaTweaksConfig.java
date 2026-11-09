@@ -73,6 +73,12 @@ public final class SotaTweaksConfig {
 	public final ChestSearch chestSearch = new ChestSearch();
 	public final Replant replant = new Replant();
 	public final MapWallConfig mapWall = new MapWallConfig();
+	public final WorldSelectConfig worldSelect = new WorldSelectConfig();
+
+	/** World selection: select several worlds (Select button, Ctrl-click, Shift-click) and delete them at once. */
+	public static final class WorldSelectConfig {
+		public volatile boolean enabled = true;
+	}
 
 	/** Map wall: fill a rectangle of item frames with maps of a chosen area. */
 	public static final class MapWallConfig {

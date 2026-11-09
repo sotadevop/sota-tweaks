@@ -25,7 +25,12 @@
 		"equipment.SlotAccessor",
 		"equipment.WingsLayerMixin",
 		"input.MouseHandlerMixin",
-		"sleep.InBedChatScreenMixin"
+		"sleep.InBedChatScreenMixin",
+		"worldselect.ScreenEscapeMixin",
+		"worldselect.SelectWorldScreenMixin",
+		"worldselect.WorldListEntryMixin",
+		"worldselect.WorldListOutlineMixin",
+		"worldselect.WorldListSelectionMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
