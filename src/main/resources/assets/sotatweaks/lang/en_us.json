@@ -296,7 +296,7 @@
 	"sotatweaks.mapwall.needmaps": "You need %s empty maps.",
 	"sotatweaks.mapwall.done": "Map wall filled (%sx%s). Areas you haven't loaded yet fill in when you get near them.",
 	"sotatweaks.mapwall.view": "View",
-	"sotatweaks.mapwall.view.description": "3D Maps: show the wall's maps as 3D models or as flat maps. Applies to every map of the wall.",
+	"sotatweaks.mapwall.view.description": "3D Maps: show the wall's maps as 3D models or flat. Applies to every map of the wall right away.",
 	"sotatweaks.mapwall.starty": "Starts at Y: %s",
-	"sotatweaks.mapwall.starty.description": "3D Maps: the height the 3D model starts at. Lower it to show caves and what's below the surface. Applies to every map of the wall."
+	"sotatweaks.mapwall.starty.description": "3D Maps: the height the 3D model starts at. Lower it to show caves and what's below the surface. Applies to every map of the wall right away."
 }

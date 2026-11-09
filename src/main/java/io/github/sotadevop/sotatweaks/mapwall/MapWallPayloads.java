@@ -79,4 +79,19 @@ public final class MapWallPayloads {
 			return TYPE;
 		}
 	}
+
+	/** Client to server: 3D Maps' 2D/3D and start level for the whole wall, applied right away. */
+	public record Settings(int frame, boolean rendering3D, int startY) implements CustomPacketPayload {
+		public static final Type<Settings> TYPE = new Type<>(Identifier.fromNamespaceAndPath(SotaTweaks.MOD_ID, "map_wall_settings"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Settings> CODEC = StreamCodec.composite(
+				ByteBufCodecs.VAR_INT, Settings::frame,
+				ByteBufCodecs.BOOL, Settings::rendering3D,
+				ByteBufCodecs.VAR_INT, Settings::startY,
+				Settings::new);
+
+		@Override
+		public Type<Settings> type() {
+			return TYPE;
+		}
+	}
 }

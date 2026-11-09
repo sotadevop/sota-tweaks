@@ -115,7 +115,10 @@ public class MapWallScreen extends Screen {
 			int y = gridY() + this.rows * this.cell + 4;
 			int half = (gridW() - 4) / 2;
 			this.addRenderableWidget(CycleButton.booleanBuilder(Component.literal("3D"), Component.literal("2D"), this.rendering3D)
-					.create(gridX(), y, half, 18, Component.translatable("sotatweaks.mapwall.view"), (b, v) -> this.rendering3D = v))
+					.create(gridX(), y, half, 18, Component.translatable("sotatweaks.mapwall.view"), (b, v) -> {
+						this.rendering3D = v;
+						this.sendSettings();
+					}))
 					.setTooltip(Tooltip.create(Component.translatable("sotatweaks.mapwall.view.description")));
 			StartYSlider slider = new StartYSlider(gridX() + half + 4, y, gridW() - half - 4, 18);
 			slider.setTooltip(Tooltip.create(Component.translatable("sotatweaks.mapwall.starty.description")));
@@ -133,16 +136,38 @@ public class MapWallScreen extends Screen {
 				.tooltip(Tooltip.create(Component.translatable("sotatweaks.mapwall.zoomin")))
 				.build()).active = this.scale > 0;
 		Button build = Button.builder(Component.translatable("sotatweaks.mapwall.build"), b -> {
-					ClientPlayNetworking.send(new MapWallPayloads.Build(this.open.frame(), this.originX, this.originZ, this.scale,
-							this.rendering3D, this.startY));
+					if (changesMaps()) {
+						ClientPlayNetworking.send(new MapWallPayloads.Build(this.open.frame(), this.originX, this.originZ, this.scale,
+								this.rendering3D, this.startY));
+					}
 					this.onClose();
 				})
 				.bounds(this.left + this.panelWidth - PAD - 90, footerY, 90, 18)
 				.tooltip(Tooltip.create(Component.translatable("sotatweaks.mapwall.build.description")))
 				.build();
-		build.active = enoughMaps();
-		this.addRenderableWidget(build);
+		this.buildButton = this.addRenderableWidget(build);
+		this.updateBuildButton();
 		this.sampleTerrain();
+	}
+
+	/** 2D/3D and the start level apply to the whole wall right away; nothing else changes. */
+	private void sendSettings() {
+		ClientPlayNetworking.send(new MapWallPayloads.Settings(this.open.frame(), this.rendering3D, this.startY));
+	}
+
+	/** Whether the button would make or change maps (area, zoom or empty frames), or just close. */
+	private boolean changesMaps() {
+		return !this.open.existing() || this.open.cost() > 0 || this.originX != this.open.originX()
+				|| this.originZ != this.open.originZ() || this.scale != this.open.scale();
+	}
+
+	private Button buildButton;
+
+	private void updateBuildButton() {
+		if (this.buildButton != null) {
+			this.buildButton.setMessage(Component.translatable(changesMaps() ? "sotatweaks.mapwall.build" : "gui.done"));
+			this.buildButton.active = !changesMaps() || enoughMaps();
+		}
 	}
 
 	private boolean creative() {
@@ -330,6 +355,7 @@ public class MapWallScreen extends Screen {
 			int cz = this.viewZ + (int) ((my - gy) / this.cell);
 			this.originX = cx - (this.open.width() - 1) / 2;
 			this.originZ = cz - (this.open.height() - 1) / 2;
+			this.updateBuildButton();
 			int oldX = this.viewX;
 			int oldZ = this.viewZ;
 			this.centerView();
@@ -372,7 +398,11 @@ public class MapWallScreen extends Screen {
 
 		@Override
 		protected void applyValue() {
-			MapWallScreen.this.startY = MapWallScreen.this.open.maps3d().minY() + (int) Math.round(this.value * range());
+			int y = MapWallScreen.this.open.maps3d().minY() + (int) Math.round(this.value * range());
+			if (y != MapWallScreen.this.startY) {
+				MapWallScreen.this.startY = y;
+				MapWallScreen.this.sendSettings();
+			}
 		}
 	}
 }

@@ -77,6 +77,9 @@ public final class MapWall {
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(MapWallPayloads.Open.TYPE, MapWallPayloads.Open.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(MapWallPayloads.Build.TYPE, MapWallPayloads.Build.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(MapWallPayloads.Settings.TYPE, MapWallPayloads.Settings.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(MapWallPayloads.Settings.TYPE,
+				(payload, context) -> applyMaps3D(context.player(), payload.frame(), payload.rendering3D(), payload.startY()));
 		ServerPlayNetworking.registerGlobalReceiver(MapWallPayloads.Build.TYPE,
 				(payload, context) -> {
 					build(context.player(), payload.frame(), payload.originX(), payload.originZ(), payload.scale());
