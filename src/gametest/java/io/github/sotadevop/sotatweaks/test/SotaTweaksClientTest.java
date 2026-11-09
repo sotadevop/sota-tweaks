@@ -138,9 +138,11 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			magnet(context, server);
 			mapWall(context, server);
 		}
-		// A second world, so there are at least two to tick.
-		try (TestSingleplayerContext second = context.worldBuilder().create()) {
-			context.waitFor(mc -> mc.level != null && mc.player != null);
+		// Two more worlds: two to tick and delete, one left (an empty list opens Create World).
+		for (int i = 0; i < 2; i++) {
+			try (TestSingleplayerContext extra = context.worldBuilder().create()) {
+				context.waitFor(mc -> mc.level != null && mc.player != null);
+			}
 		}
 		worldMultiSelect(context);
 	}
@@ -172,7 +174,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 				mc -> (net.minecraft.client.gui.screens.worldselection.WorldSelectionList) mc.gui.screen().children().stream()
 						.filter(w -> w instanceof net.minecraft.client.gui.screens.worldselection.WorldSelectionList).findFirst().orElseThrow();
 		int before = context.computeOnClient(mc -> io.github.sotadevop.sotatweaks.client.worldselect.MultiSelect.visible(listOf.apply(mc)).size());
-		check(before >= 2, "the world list should show at least two worlds, was " + before);
+		check(before >= 3, "the world list should show at least three worlds, was " + before);
 
 		double[] select = buttonCenter(context, "Select");
 		clickAt(context, select[0], select[1]);

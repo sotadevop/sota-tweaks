@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -68,6 +69,15 @@ public abstract class WorldListEntryMixin {
 	}
 
 	/**
+	 * In select mode the row draws as not hovered, so vanilla's "play" arrow over the icon doesn't
+	 * show: a click ticks the world there, it doesn't join it.
+	 */
+	@ModifyVariable(method = "extractContent", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+	private boolean sotatweaks$noJoinArrow(boolean hovered) {
+		return hovered && !(this.screen instanceof MultiSelectHost host && host.sotatweaks$multiSelect().active());
+	}
+
+	/**
 	 * Ticked rows get the outline vanilla draws around the selected world (the same two fills as
 	 * {@code AbstractSelectionList.extractSelection}, white for focus), before the row's content.
 	 */
@@ -96,6 +106,7 @@ public abstract class WorldListEntryMixin {
 		int x = self.getContentRight() - size - MARGIN;
 		int y = self.getContentYMiddle() - size / 2;
 		boolean ticked = host.sotatweaks$multiSelect().isChecked(this.summary);
+		hovered = self.isMouseOver(mouseX, mouseY);
 		Identifier sprite = ticked ? (hovered ? TICKED_HIGHLIGHTED : TICKED) : (hovered ? BOX_HIGHLIGHTED : BOX);
 		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, size, size);
 	}
