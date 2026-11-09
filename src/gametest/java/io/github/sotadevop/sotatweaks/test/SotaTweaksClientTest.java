@@ -205,6 +205,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		check(!context.computeOnClient(mc -> ((io.github.sotadevop.sotatweaks.client.worldselect.MultiSelectHost) mc.gui.screen())
 				.sotatweaks$multiSelect().active()), "select mode should end after deleting");
 		context.takeScreenshot("03e-world-select-after");
+		context.setScreen(TitleScreen::new);
 	}
 
 	/** Map wall: a 2x2 wall of frames gets four filled maps, and building it again costs nothing. */
