@@ -4,7 +4,6 @@ import io.github.sotadevop.sotatweaks.client.worldselect.MultiSelect;
 import io.github.sotadevop.sotatweaks.client.worldselect.MultiSelectHost;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractSelectionList;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.worldselection.WorldSelectionList;
@@ -36,6 +35,8 @@ public abstract class WorldListEntryMixin {
 	private static final Identifier TICKED_HIGHLIGHTED = Identifier.withDefaultNamespace("widget/checkbox_selected_highlighted");
 	/** Space between the checkbox and the row's right edge. */
 	private static final int MARGIN = 2;
+	private static final int WHITE = -1;
+	private static final int BLACK = 0xFF000000;
 
 	@Shadow @Final private WorldSelectionList list;
 	@Shadow @Final private Minecraft minecraft;
@@ -66,13 +67,31 @@ public abstract class WorldListEntryMixin {
 		host.sotatweaks$refresh();
 	}
 
+	/**
+	 * Ticked rows get the outline vanilla draws around the selected world (the same two fills as
+	 * {@code AbstractSelectionList.extractSelection}, white for focus), before the row's content.
+	 */
+	@Inject(method = "extractContent", at = @At("HEAD"))
+	private void sotatweaks$outline(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick,
+			CallbackInfo ci) {
+		if (this.screen instanceof MultiSelectHost host && host.sotatweaks$multiSelect().isChecked(this.summary)) {
+			WorldSelectionList.Entry self = (WorldSelectionList.Entry) (Object) this;
+			int left = self.getX();
+			int top = self.getY();
+			int right = left + self.getWidth();
+			int bottom = top + self.getHeight();
+			graphics.fill(left, top, right, bottom, WHITE);
+			graphics.fill(left + 1, top + 1, right - 1, bottom - 1, BLACK);
+		}
+	}
+
 	@Inject(method = "extractContent", at = @At("RETURN"))
 	private void sotatweaks$checkbox(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick,
 			CallbackInfo ci) {
 		if (!(this.screen instanceof MultiSelectHost host) || !host.sotatweaks$multiSelect().active() || !this.summary.canDelete()) {
 			return;
 		}
-		AbstractSelectionList.Entry<?> self = (AbstractSelectionList.Entry<?>) (Object) this;
+		WorldSelectionList.Entry self = (WorldSelectionList.Entry) (Object) this;
 		int size = Checkbox.getBoxSize(this.minecraft.font);
 		int x = self.getContentRight() - size - MARGIN;
 		int y = self.getContentYMiddle() - size / 2;

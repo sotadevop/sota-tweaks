@@ -29,7 +29,6 @@
 		"worldselect.ScreenEscapeMixin",
 		"worldselect.SelectWorldScreenMixin",
 		"worldselect.WorldListEntryMixin",
-		"worldselect.WorldListOutlineMixin",
 		"worldselect.WorldListSelectionMixin"
 	],
 	"injectors": {
