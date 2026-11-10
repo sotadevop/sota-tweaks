@@ -124,6 +124,27 @@ public abstract class SelectWorldScreenMixin extends Screen implements MultiSele
 		}
 	}
 
+	@Override
+	public boolean sotatweaks$deleteKey(net.minecraft.client.input.KeyEvent event) {
+		// Delete edits text in the search field, so it only acts on the list when the field isn't focused.
+		if (this.getFocused() instanceof net.minecraft.client.gui.components.EditBox) {
+			return false;
+		}
+		if (this.sotatweaks$state.active()) {
+			Button delete = this.sotatweaks$deleteSelected;
+			if (delete == null || !delete.active) {
+				return false;
+			}
+			this.sotatweaks$confirmDelete();
+			return true;
+		}
+		if (this.deleteButton == null || !this.deleteButton.visible || !this.deleteButton.active) {
+			return false;
+		}
+		this.deleteButton.onPress(event);
+		return true;
+	}
+
 	@Unique
 	private void sotatweaks$confirmDelete() {
 		List<LevelSummary> targets = this.sotatweaks$state.targets(MultiSelect.visible(this.list));

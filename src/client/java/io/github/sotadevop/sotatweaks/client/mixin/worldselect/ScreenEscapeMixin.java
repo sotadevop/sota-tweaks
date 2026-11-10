@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Esc in select mode leaves select mode instead of closing the world list. */
+/** Esc in select mode leaves select mode instead of closing the world list; Delete opens the delete confirmation. */
 @Mixin(Screen.class)
 public abstract class ScreenEscapeMixin {
 	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
@@ -16,6 +16,11 @@ public abstract class ScreenEscapeMixin {
 		if (event.isEscape() && this instanceof MultiSelectHost host && host.sotatweaks$multiSelect().active()) {
 			host.sotatweaks$multiSelect().setActive(false);
 			host.sotatweaks$refresh();
+			cir.setReturnValue(true);
+			return;
+		}
+		if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_DELETE && this instanceof MultiSelectHost host
+				&& host.sotatweaks$deleteKey(event)) {
 			cir.setReturnValue(true);
 		}
 	}

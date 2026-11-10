@@ -192,6 +192,16 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		}
 		context.takeScreenshot("03c-world-select-ticked");
 		check(context.computeOnClient(mc -> mc.gui.screen() instanceof SelectWorldScreen), "ticking must not join a world");
+		// The Delete key only opens the confirmation; Cancel keeps both worlds and select mode.
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_DELETE);
+		check(context.computeOnClient(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.ConfirmScreen),
+				"the Delete key should open the confirmation");
+		double[] cancel = buttonCenter(context, "Cancel");
+		clickAt(context, cancel[0], cancel[1]);
+		check(context.computeOnClient(mc -> mc.gui.screen() instanceof SelectWorldScreen
+				&& io.github.sotadevop.sotatweaks.client.worldselect.MultiSelect.visible(listOf.apply(mc)).size() == before
+				&& ((io.github.sotadevop.sotatweaks.client.worldselect.MultiSelectHost) mc.gui.screen()).sotatweaks$multiSelect().active()),
+				"Cancel after the Delete key must keep the worlds and select mode");
 		double[] delete = buttonCenter(context, "Delete (2)");
 		clickAt(context, delete[0], delete[1]);
 		check(context.computeOnClient(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.ConfirmScreen),
