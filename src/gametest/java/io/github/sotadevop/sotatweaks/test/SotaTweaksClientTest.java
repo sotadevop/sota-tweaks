@@ -182,7 +182,11 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_G);
 		context.waitTicks(5);
 		check(context.computeOnClient(mc -> mc.gui.screen() == null), "without permission the switcher must not open");
-		server.runCommand("op @a");
+		server.runOnServer(s -> {
+			ServerPlayer p = player(s);
+			s.getPlayerList().op(p.nameAndId());
+			s.getPlayerList().sendPlayerPermissionLevel(p);
+		});
 		context.waitTicks(10);
 		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_G);
 		context.waitTicks(5);
@@ -196,7 +200,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		check(server.computeOnServer(s -> player(s).gameMode() != net.minecraft.world.level.GameType.SURVIVAL),
 				"the game mode should have changed");
 		server.runOnServer(s -> player(s).setGameMode(net.minecraft.world.level.GameType.CREATIVE));
-		server.runCommand("deop @a");
+		server.runOnServer(s -> s.getPlayerList().deop(player(s).nameAndId()));
 		context.runOnClient(mc -> {
 			io.github.sotadevop.sotatweaks.client.gamemode.GameModeKey.KEY.setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
 			net.minecraft.client.KeyMapping.resetMapping();
