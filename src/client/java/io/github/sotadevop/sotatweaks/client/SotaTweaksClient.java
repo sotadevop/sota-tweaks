@@ -10,6 +10,7 @@ public class SotaTweaksClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		io.github.sotadevop.sotatweaks.client.compat.CompatCheck.run();
 		TorchKeyClient.register();
+		io.github.sotadevop.sotatweaks.client.gamemode.GameModeKey.register();
 		AppearanceClient.register();
 		io.github.sotadevop.sotatweaks.travel.DimensionGlobeItem.openScreen = io.github.sotadevop.sotatweaks.client.travel.GlobeScreen::open;
 		io.github.sotadevop.sotatweaks.whistle.WhistleItem.openScreen = io.github.sotadevop.sotatweaks.client.whistle.WhistleScreen::open;

@@ -63,9 +63,10 @@ public class SotaTweaksScreen extends Screen {
 	}
 
 	private final Screen parent;
-	private Button torchKeyButton;
-	/** True after clicking the torch key button: the next key press becomes the torch key. */
-	private boolean listeningForTorchKey;
+	/** Key rows on this tab: their button, by the key they set. */
+	private final java.util.Map<KeyMapping, Button> keyButtons = new java.util.LinkedHashMap<>();
+	/** Set after clicking a key button: the next key press becomes that key. */
+	private KeyMapping listeningFor;
 	private int left;
 	private int rowsTop;
 	private int y;
@@ -79,7 +80,8 @@ public class SotaTweaksScreen extends Screen {
 
 	@Override
 	protected void init() {
-		this.listeningForTorchKey = false;
+		this.listeningFor = null;
+		this.keyButtons.clear();
 		this.addTabs();
 		this.left = this.width / 2 - ROW_WIDTH / 2;
 		this.rowsTop = DESCRIPTION_Y + 2 * LINE_HEIGHT + 4;
@@ -92,7 +94,8 @@ public class SotaTweaksScreen extends Screen {
 						EquipmentSlotsOptionsScreen::new);
 				this.row("sotatweaks.chestsearch", () -> config.chestSearch.enabled, v -> config.chestSearch.enabled = v,
 						ChestSearchOptionsScreen::new);
-				this.torchKeyRow(config.torchKey);
+				this.keyRow("sotatweaks.torchkey", () -> config.torchKey.enabled, v -> config.torchKey.enabled = v,
+						TorchKeyClient.PLACE_TORCH);
 				this.row("sotatweaks.keepinventory", () -> config.keepInventory.enabled, v -> config.keepInventory.enabled = v, null);
 			}
 			case ITEMS -> {
@@ -109,6 +112,8 @@ public class SotaTweaksScreen extends Screen {
 				this.row("sotatweaks.replant", () -> config.replant.enabled, v -> config.replant.enabled = v, ReplantOptionsScreen::new);
 				this.restockRow(config.villagers);
 				this.row("sotatweaks.sleep", () -> config.sleep.enabled, v -> config.sleep.enabled = v, null);
+				this.keyRow("sotatweaks.gamemodekey", () -> config.gameModeKey.enabled, v -> config.gameModeKey.enabled = v,
+						io.github.sotadevop.sotatweaks.client.gamemode.GameModeKey.KEY);
 				this.row("sotatweaks.hunger", () -> config.hunger.enabled, v -> config.hunger.enabled = v, HungerOptionsScreen::new);
 				this.row("sotatweaks.companions", () -> config.companions.enabled, v -> config.companions.enabled = v,
 						CompanionsOptionsScreen::new);
@@ -193,41 +198,44 @@ public class SotaTweaksScreen extends Screen {
 	}
 
 	/**
-	 * Torch Key: the switch, and next to it the key itself, set like in Controls: click the button,
-	 * then press a key (Escape removes it). It is the same key as in Controls, saved with the game's
-	 * options.
+	 * A switch with its key next to it, set like in Controls: click the button, then press a key
+	 * (Escape removes it). It is the same key as in Controls, saved with the game's options.
 	 */
-	private void torchKeyRow(SotaTweaksConfig.TorchKey config) {
-		this.torchKeyButton = Button.builder(Component.empty(), button -> {
-					this.listeningForTorchKey = true;
-					this.updateTorchKeyButton();
+	private void keyRow(String key, Supplier<Boolean> getter, Consumer<Boolean> setter,
+			KeyMapping mapping) {
+		Button button = Button.builder(Component.empty(), b -> {
+					this.listeningFor = mapping;
+					this.updateKeyButtons();
 				})
 				.bounds(this.left + ROW_WIDTH - OPTIONS_WIDTH, this.y, OPTIONS_WIDTH, BUTTON_HEIGHT)
-				.tooltip(Tooltip.create(Component.translatable("sotatweaks.torchkey.key.description")))
+				.tooltip(Tooltip.create(Component.translatable(key + ".key.description")))
 				.build();
-		this.updateTorchKeyButton();
-		this.rowWith("sotatweaks.torchkey", () -> config.enabled, v -> config.enabled = v, this.torchKeyButton);
+		this.keyButtons.put(mapping, button);
+		this.updateKeyButtons();
+		this.rowWith(key, getter, setter, button);
 	}
 
-	private void updateTorchKeyButton() {
-		KeyMapping mapping = TorchKeyClient.PLACE_TORCH;
-		Component name = mapping.isUnbound() ? Component.translatable("sotatweaks.torchkey.key.none") : mapping.getTranslatedKeyMessage();
-		this.torchKeyButton.setMessage(this.listeningForTorchKey
-				? Component.literal("> ").append(name.copy().withStyle(ChatFormatting.YELLOW)).append(" <")
-				: name);
+	private void updateKeyButtons() {
+		this.keyButtons.forEach((mapping, button) -> {
+			Component name = mapping.isUnbound() ? Component.translatable("sotatweaks.torchkey.key.none") : mapping.getTranslatedKeyMessage();
+			button.setMessage(this.listeningFor == mapping
+					? Component.literal("> ").append(name.copy().withStyle(ChatFormatting.YELLOW)).append(" <")
+					: name);
+		});
 	}
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
-		if (!this.listeningForTorchKey) {
+		KeyMapping mapping = this.listeningFor;
+		if (mapping == null) {
 			return super.keyPressed(event);
 		}
-		this.listeningForTorchKey = false;
+		this.listeningFor = null;
 		InputConstants.Key key = event.key() == InputConstants.KEY_ESCAPE ? InputConstants.UNKNOWN : InputConstants.getKey(event);
-		TorchKeyClient.PLACE_TORCH.setKey(key);
+		mapping.setKey(key);
 		KeyMapping.resetMapping();
 		this.minecraft.options.save();
-		this.updateTorchKeyButton();
+		this.updateKeyButtons();
 		return true;
 	}
 

@@ -30,6 +30,7 @@
 		"worldselect.SelectWorldScreenMixin",
 		"worldselect.WorldListEntryMixin",
 		"worldselect.WorldListSelectionMixin",
+		"gamemode.GameModeSwitcherScreenMixin",
 		"options.OptionsScreenMixin"
 	],
 	"injectors": {

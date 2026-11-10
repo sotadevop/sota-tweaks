@@ -63,6 +63,7 @@ public final class SotaTweaksConfig {
 		}
 	}
 	public final TorchKey torchKey = new TorchKey();
+	public final GameModeKeyConfig gameModeKey = new GameModeKeyConfig();
 	public final Companions companions = new Companions();
 	public final Backpack backpack = new Backpack();
 	public final Appearance appearance = new Appearance();
@@ -268,6 +269,10 @@ public final class SotaTweaksConfig {
 	 * A key that places a torch from the inventory where you look, without switching items. Never
 	 * takes the torch of the light slot. The key itself is set in Controls (unbound at first).
 	 */
+	public static final class GameModeKeyConfig {
+		public volatile boolean enabled = true;
+	}
+
 	public static final class TorchKey {
 		public volatile boolean enabled = true;
 	}

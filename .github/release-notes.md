@@ -1,4 +1,4 @@
-Sota Tweaks 1.21.0 for Minecraft 26.3 (Fabric). First public release: everything since 1.0. The README lists every tweak in detail; each one can be switched off in the settings (Mod Menu).
+Sota Tweaks 1.22.0 for Minecraft 26.3 (Fabric). First public release: everything since 1.0. The README lists every tweak in detail; each one can be switched off in the settings (Mod Menu).
 
 ## Inventory
 - **Backpack**: own slot, 27 extra slots as 3 rows under your inventory in every screen, counts as inventory everywhere (shift-click, IPN, torch key, arrows, recipe book)
@@ -12,6 +12,7 @@ Sota Tweaks 1.21.0 for Minecraft 26.3 (Fabric). First public release: everything
 - **Whistle**: call any of your animals from anywhere, homes and "Send home", favorites, search
 
 ## World
+- **Game Mode Key**: vanilla's F3 + F4 switcher on one key; press to cycle, it switches a second after the last press
 - **Item Magnet**, **Replant** for saplings, **Villager Restock** speed, **Sleep** any time (until morning or night), **Hunger** slider, **Keep Inventory**
 - **Companions**: tamed animals come back after dying; only your own direct hit kills them for good
 - **Map Wall**: fill a wall or floor of item frames with drawn maps at once; works with 3D Maps

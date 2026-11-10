@@ -16,7 +16,7 @@ import net.minecraft.resources.Identifier;
  * key by default) and sending the press to the server, which does the placing.
  */
 public final class TorchKeyClient {
-	private static final KeyMapping.Category CATEGORY =
+	public static final KeyMapping.Category CATEGORY =
 			KeyMapping.Category.register(Identifier.fromNamespaceAndPath(SotaTweaks.MOD_ID, "sotatweaks"));
 	public static final KeyMapping PLACE_TORCH = new KeyMapping("key.sotatweaks.place_torch",
 			InputConstants.UNKNOWN.getValue(), CATEGORY);

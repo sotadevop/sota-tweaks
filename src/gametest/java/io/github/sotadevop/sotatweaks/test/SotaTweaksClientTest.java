@@ -137,6 +137,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			permaRocket(context, server);
 			magnet(context, server);
 			mapWall(context, server);
+			gameModeKey(context, server);
 		}
 		// Two more worlds: two to tick and delete, one left (an empty list opens Create World).
 		for (int i = 0; i < 2; i++) {
@@ -164,6 +165,32 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 					.map(w -> (net.minecraft.client.gui.components.Button) w).findFirst()
 					.orElseThrow(() -> new AssertionError("no visible button " + label));
 			return new double[] {button.getX() + button.getWidth() / 2.0, button.getY() + button.getHeight() / 2.0};
+		});
+	}
+
+	/** Game Mode Key: one press opens vanilla's switcher, it switches one second after the last press. */
+	private static void gameModeKey(ClientGameTestContext context, TestServerContext server) {
+		context.setScreen(() -> null);
+		server.runOnServer(s -> player(s).setGameMode(net.minecraft.world.level.GameType.SURVIVAL));
+		context.waitTicks(5);
+		context.runOnClient(mc -> {
+			io.github.sotadevop.sotatweaks.client.gamemode.GameModeKey.KEY.setKey(
+					com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(com.mojang.blaze3d.platform.InputConstants.KEY_G));
+			net.minecraft.client.KeyMapping.resetMapping();
+		});
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_G);
+		context.waitTicks(5);
+		check(context.computeOnClient(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen),
+				"the game mode key should open the switcher");
+		context.takeScreenshot("40-game-mode-switcher");
+		context.waitTicks(30);
+		check(context.computeOnClient(mc -> mc.gui.screen() == null), "the switcher should close one second after the last press");
+		check(server.computeOnServer(s -> player(s).gameMode() != net.minecraft.world.level.GameType.SURVIVAL),
+				"the game mode should have changed");
+		server.runOnServer(s -> player(s).setGameMode(net.minecraft.world.level.GameType.CREATIVE));
+		context.runOnClient(mc -> {
+			io.github.sotadevop.sotatweaks.client.gamemode.GameModeKey.KEY.setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
+			net.minecraft.client.KeyMapping.resetMapping();
 		});
 	}
 

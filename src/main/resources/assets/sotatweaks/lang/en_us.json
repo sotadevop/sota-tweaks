@@ -152,6 +152,10 @@
 	"sotatweaks.torchkey.description": "A key that places a torch from your inventory where you look, without switching items. Set the key with the button next to the switch, or in Controls. Never uses the torch in the light slot.",
 	"sotatweaks.torchkey.none": "No torches in your inventory",
 	"key.sotatweaks.place_torch": "Place Torch",
+	"key.sotatweaks.game_mode": "Game Mode Switcher",
+	"sotatweaks.gamemodekey": "Game Mode Key",
+	"sotatweaks.gamemodekey.description": "Vanilla's game mode switcher (F3 + F4) on one key: press to open it, press again for the next mode, it switches one second after your last press. Esc cancels, a click switches right away. Needs cheats, like F3 + F4. Set the key with the button next to the switch, or in Controls.",
+	"sotatweaks.gamemodekey.key.description": "The key that opens the game mode switcher. Click, then press the key you want; Escape removes it. The same key as in Controls.",
 	"key.category.sotatweaks.sotatweaks": "Sota Tweaks",
 
 	"sotatweaks.torchkey.key.description": "The key that places a torch. Click, then press the key you want; Escape removes it. The same key as in Controls.",
