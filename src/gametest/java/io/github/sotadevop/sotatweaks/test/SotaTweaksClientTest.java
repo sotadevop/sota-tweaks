@@ -175,7 +175,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		context.runOnClient(mc -> {
 			io.github.sotadevop.sotatweaks.client.gamemode.GameModeKey.KEY.setKey(
-					com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(com.mojang.blaze3d.platform.InputConstants.KEY_G));
+					com.mojang.blaze3d.platform.InputConstants.getKey(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_G, 0, 0)));
 			net.minecraft.client.KeyMapping.resetMapping();
 		});
 		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_G);
