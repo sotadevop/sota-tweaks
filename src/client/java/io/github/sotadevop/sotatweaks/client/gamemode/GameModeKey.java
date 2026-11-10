@@ -42,7 +42,7 @@ public final class GameModeKey {
 				continue;
 			}
 			if (!GameModeCommand.PERMISSION_CHECK.check(minecraft.player.permissions())) {
-				minecraft.gui.setOverlayMessage(Component.translatable("debug.gamemodes.error"), false);
+				minecraft.player.sendOverlayMessage(Component.translatable("debug.gamemodes.error"));
 				continue;
 			}
 			GameModeSwitcherScreen screen = new GameModeSwitcherScreen();
