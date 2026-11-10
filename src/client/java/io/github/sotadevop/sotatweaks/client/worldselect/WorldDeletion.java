@@ -67,7 +67,14 @@ public final class WorldDeletion {
 			Class<?> handler = Class.forName("fuzs.deleteworldstotrash.common.client.handler.WorldTrashHandler");
 			return (boolean) handler.getMethod("isTrashSupported").invoke(null);
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			if (!trashWarned) {
+				trashWarned = true;
+				LOGGER.warn("[Sota Tweaks] Delete Worlds To Trash is installed but changed its code ({}): "
+						+ "the delete confirmation uses the generic text", e.toString());
+			}
 			return false;
 		}
 	}
+
+	private static boolean trashWarned;
 }

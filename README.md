@@ -42,13 +42,13 @@ CI tests both: plain vanilla, and Recolourful Containers GUI + HUD (DARK), which
 
 ## Settings
 
-With Mod Menu installed: Mods, Sota Tweaks, Configure. The tweaks are sorted into tabs (Inventory, Items, World, Enchanting, Look), each with a short explanation. One switch per tweak, "Options..." for the tweaks that have more settings, and "Appearance..."; hover a switch for a description. Changes apply right away, also in a running world. Stored in `config/sotatweaks.json`.
+Options, "Sota Tweaks..." (no other mod needed), or with Mod Menu: Mods, Sota Tweaks, Configure. The tweaks are sorted into tabs (Inventory, Items, World, Enchanting, Look), each with a short explanation. One switch per tweak, "Options..." for the tweaks that have more settings, and "Appearance..."; hover a switch for a description. Changes apply right away, also in a running world. Stored in `config/sotatweaks.json`.
 
 The first start takes over the settings from the old `betamenu.json` and `nodurability.json`; a 1.0 config file is upgraded to the new layout.
 
 ## Install
 
-Put the jar into the `mods` folder together with Fabric API. Mod Menu is optional (for the settings screen), LambDynamicLights too (for the light slot's glow).
+Put the jar into the `mods` folder together with Fabric API. Mod Menu is optional (a second way to open the settings), LambDynamicLights too (for the light slot's glow).
 Remove the old Beta Menu and No Durability jars; the game refuses to start while they are installed alongside this one.
 
 Singleplayer: the client is enough. Multiplayer: the server and every player need the mod, because of the Magic Mirror item and the extra inventory slots. The server uses its own config file.
@@ -82,6 +82,10 @@ All hooks wrap or adjust vanilla code instead of replacing it, and check their s
 ## Note on the Beta dirt texture
 
 `assets/sotatweaks/textures/gui/beta_dirt.png` is the dirt tile from Mojang's Beta 1.7.3 client (`terrain.png`), extracted from the official jar after checking its SHA-1 against Mojang's version manifest. It is a Mojang asset, which is why this repository is private and for personal use only.
+
+## Other mods
+
+Only Fabric API is required. Every other integration is optional: without that mod the feature it adds is simply missing. Integrations that reach into another mod's internal code (Inventory Profiles Next, 3D Maps, Delete Worlds To Trash) are checked at startup; if that mod changed, the log says so in one line starting with `[Sota Tweaks]`, and the feature turns itself off instead of failing silently.
 
 ## StoryQuest
 

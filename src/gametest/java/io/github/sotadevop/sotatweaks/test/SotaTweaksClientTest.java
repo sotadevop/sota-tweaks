@@ -145,6 +145,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			}
 		}
 		worldMultiSelect(context);
+		optionsButton(context);
 	}
 
 	/** Clicks a widget's center with the real mouse, like a player. */
@@ -164,6 +165,19 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 					.orElseThrow(() -> new AssertionError("no visible button " + label));
 			return new double[] {button.getX() + button.getWidth() / 2.0, button.getY() + button.getHeight() / 2.0};
 		});
+	}
+
+	/** The settings open from vanilla's Options screen, without Mod Menu. */
+	private static void optionsButton(ClientGameTestContext context) {
+		context.setScreen(() -> new net.minecraft.client.gui.screens.options.OptionsScreen(new TitleScreen(),
+				net.minecraft.client.Minecraft.getInstance().options));
+		context.waitTicks(5);
+		context.takeScreenshot("03f-options-button");
+		double[] at = buttonCenter(context, "Sota Tweaks...");
+		clickAt(context, at[0], at[1]);
+		check(context.computeOnClient(mc -> mc.gui.screen() instanceof io.github.sotadevop.sotatweaks.client.config.SotaTweaksScreen),
+				"the Sota Tweaks... button in Options should open the settings");
+		context.setScreen(TitleScreen::new);
 	}
 
 	/** Select mode in the world list: tick two worlds with real clicks, delete both after one confirmation. */

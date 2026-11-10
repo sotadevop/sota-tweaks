@@ -15,6 +15,7 @@
 	"item.sotatweaks.magic_mirror.no_home": "Your bed or respawn anchor is missing or blocked, so you were sent to world spawn",
 
 	"sotatweaks.settings.title": "Sota Tweaks",
+	"sotatweaks.options.button": "Sota Tweaks...",
 	"sotatweaks.settings.options": "Options...",
 	"sotatweaks.settings.open": "%s...",
 	"sotatweaks.settings.hint": "Changes apply right away, also in a running world.",

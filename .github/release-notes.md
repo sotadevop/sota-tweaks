@@ -1,4 +1,4 @@
-Sota Tweaks 1.20.1 for Minecraft 26.3 (Fabric). First public release: everything since 1.0. The README lists every tweak in detail; each one can be switched off in the settings (Mod Menu).
+Sota Tweaks 1.21.0 for Minecraft 26.3 (Fabric). First public release: everything since 1.0. The README lists every tweak in detail; each one can be switched off in the settings (Mod Menu).
 
 ## Inventory
 - **Backpack**: own slot, 27 extra slots as 3 rows under your inventory in every screen, counts as inventory everywhere (shift-click, IPN, torch key, arrows, recipe book)
@@ -23,12 +23,16 @@ Sota Tweaks 1.20.1 for Minecraft 26.3 (Fabric). First public release: everything
 
 ## Look
 - **Beta Menu**: title, pause, options and world screens like Beta 1.7.3
-- **Multi-Select Worlds**: Select button, Ctrl/Shift-click, "Delete (n)" with one confirmation; the Delete key opens the confirmation (new in 1.20.1). Works with Delete Worlds To Trash
+- **Multi-Select Worlds**: Select button, Ctrl/Shift-click, "Delete (n)" with one confirmation; the Delete key opens the confirmation. Works with Delete Worlds To Trash
 - **Appearance**: hide gear for everyone or armor in your own view
 - The mod's panels look like vanilla's and follow GUI resource packs; Recolourful Containers gets a tuned layout
 
+## Settings and other mods
+- Settings open from Options ("Sota Tweaks..." button), so Mod Menu is optional
+- If a supported mod changes in an update and our integration no longer fits, the log says so in one line instead of the feature silently doing nothing
+
 ## Requirements
 - Minecraft 26.3, Fabric Loader 0.19.5 or newer, Fabric API
-- Optional: Mod Menu (settings), LambDynamicLights (glowing light slot), Inventory Profiles Next, 3D Maps, StoryQuest
+- Optional: Mod Menu (second way to open the settings), LambDynamicLights (glowing light slot), Inventory Profiles Next, 3D Maps, StoryQuest
 - Multiplayer: the server and every player need the mod
 - Remove old Beta Menu and No Durability jars, and older Sota Tweaks jars

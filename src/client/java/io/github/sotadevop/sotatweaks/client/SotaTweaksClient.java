@@ -8,6 +8,7 @@ import net.fabricmc.api.ClientModInitializer;
 public class SotaTweaksClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		io.github.sotadevop.sotatweaks.client.compat.CompatCheck.run();
 		TorchKeyClient.register();
 		AppearanceClient.register();
 		io.github.sotadevop.sotatweaks.travel.DimensionGlobeItem.openScreen = io.github.sotadevop.sotatweaks.client.travel.GlobeScreen::open;
