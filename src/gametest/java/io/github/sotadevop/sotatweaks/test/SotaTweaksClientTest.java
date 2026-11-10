@@ -180,8 +180,10 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		});
 		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_G);
 		context.waitTicks(5);
-		check(context.computeOnClient(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen),
-				"the game mode key should open the switcher");
+		String state = context.computeOnClient(mc -> "screen=" + (mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName())
+				+ " permission=" + net.minecraft.server.commands.GameModeCommand.PERMISSION_CHECK.check(mc.player.permissions())
+				+ " key=" + io.github.sotadevop.sotatweaks.client.gamemode.GameModeKey.KEY.saveString());
+		check(state.startsWith("screen=GameModeSwitcherScreen"), "the game mode key should open the switcher: " + state);
 		context.takeScreenshot("40-game-mode-switcher");
 		context.waitTicks(30);
 		check(context.computeOnClient(mc -> mc.gui.screen() == null), "the switcher should close one second after the last press");
