@@ -178,6 +178,12 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 					com.mojang.blaze3d.platform.InputConstants.getKey(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_G, 0, 0)));
 			net.minecraft.client.KeyMapping.resetMapping();
 		});
+		// Without cheats the key does nothing, like F3 + F4.
+		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_G);
+		context.waitTicks(5);
+		check(context.computeOnClient(mc -> mc.gui.screen() == null), "without permission the switcher must not open");
+		server.runCommand("op @a");
+		context.waitTicks(10);
 		context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_G);
 		context.waitTicks(5);
 		String state = context.computeOnClient(mc -> "screen=" + (mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName())
@@ -190,6 +196,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		check(server.computeOnServer(s -> player(s).gameMode() != net.minecraft.world.level.GameType.SURVIVAL),
 				"the game mode should have changed");
 		server.runOnServer(s -> player(s).setGameMode(net.minecraft.world.level.GameType.CREATIVE));
+		server.runCommand("deop @a");
 		context.runOnClient(mc -> {
 			io.github.sotadevop.sotatweaks.client.gamemode.GameModeKey.KEY.setKey(com.mojang.blaze3d.platform.InputConstants.UNKNOWN);
 			net.minecraft.client.KeyMapping.resetMapping();
