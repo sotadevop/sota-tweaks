@@ -26,7 +26,7 @@ public class WardingStoneOptionsScreen extends OptionsScreen {
 				.create(x, y, WIDGET_WIDTH, WIDGET_HEIGHT, Component.translatable(key), (b, value) -> {
 					config.recognition = value;
 					// The engraved mark is part of the block model: redraw the world so it appears or disappears.
-					Minecraft.getInstance().levelRenderer.allChanged();
+					Minecraft.getInstance().levelRenderer.resetLevelRenderData();
 				});
 		button.setTooltip(Tooltip.create(Component.translatable(key + ".description")));
 		this.addRenderableWidget(button);
