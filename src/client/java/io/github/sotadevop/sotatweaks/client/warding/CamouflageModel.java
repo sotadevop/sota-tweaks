@@ -63,7 +63,7 @@ public class CamouflageModel extends WrapperBlockStateModel {
 
 	private static void emitMark(QuadEmitter emitter, Material.Baked camouflageTexture, Predicate<Direction> cullTest) {
 		boolean fine = camouflageTexture != null && camouflageTexture.sprite().contents().width() >= 32;
-		TextureAtlas atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(TextureAtlas.LOCATION_BLOCKS);
+		TextureAtlas atlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.BLOCKS);
 		TextureAtlasSprite sprite = atlas.getSprite(fine ? MARK_32 : MARK_16);
 		Material.Baked mark = new Material.Baked(sprite, false);
 		for (Direction face : Direction.values()) {
