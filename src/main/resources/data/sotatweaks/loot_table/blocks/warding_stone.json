@@ -2,27 +2,21 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "rolls": 1,
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "sotatweaks:warding_stone",
-          "functions": [
-            {
-              "function": "minecraft:copy_components",
-              "source": "block_entity",
-              "include": [
-                "sotatweaks:warding"
-              ]
-            }
-          ]
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "include": [
+              "sotatweaks:warding"
+            ],
+            "source": "block_entity"
+          },
+          "name": "sotatweaks:warding_stone"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "rolls": 1,
+      "condition": "minecraft:survives_explosion"
     }
   ],
   "random_sequence": "sotatweaks:blocks/warding_stone"
