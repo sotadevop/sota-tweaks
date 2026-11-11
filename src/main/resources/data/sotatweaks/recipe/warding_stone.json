@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:iron_bars",
+    "T": "minecraft:torch"
+  },
+  "pattern": [
+    "BBB",
+    "BTB",
+    "BBB"
+  ],
+  "result": {
+    "id": "sotatweaks:warding_stone"
+  }
+}

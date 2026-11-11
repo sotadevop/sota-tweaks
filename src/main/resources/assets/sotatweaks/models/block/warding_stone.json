@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "sotatweaks:block/warding_stone_top",
+    "bottom": "sotatweaks:block/warding_stone_bottom",
+    "side": "sotatweaks:block/warding_stone_side"
+  }
+}

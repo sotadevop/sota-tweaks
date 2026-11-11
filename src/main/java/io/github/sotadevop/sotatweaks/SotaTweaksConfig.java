@@ -75,6 +75,28 @@ public final class SotaTweaksConfig {
 	public final Replant replant = new Replant();
 	public final MapWallConfig mapWall = new MapWallConfig();
 	public final WorldSelectConfig worldSelect = new WorldSelectConfig();
+	public final WardingStoneConfig wardingStone = new WardingStoneConfig();
+
+	/** Warding Stone: stops hostile spawns around it; how a camouflaged stone can be recognised. */
+	public static final class WardingStoneConfig {
+		/** What gives a camouflaged stone away: a small engraved mark, a rare rune particle, or both. */
+		public enum Recognition {
+			MARK, PARTICLES, BOTH
+		}
+
+		public volatile boolean enabled = true;
+		public volatile Recognition recognition = Recognition.BOTH;
+		/** The camouflage list shows tiles (true) or rows. */
+		public volatile boolean grid = true;
+
+		public boolean showMark() {
+			return this.recognition != Recognition.PARTICLES;
+		}
+
+		public boolean showParticles() {
+			return this.recognition != Recognition.MARK;
+		}
+	}
 
 	/** World selection: select several worlds (Select button, Ctrl-click, Shift-click) and delete them at once. */
 	public static final class WorldSelectConfig {
@@ -313,6 +335,9 @@ public final class SotaTweaksConfig {
 				}
 				if (loaded.whistle.favorites == null) {
 					loaded.whistle.favorites = new java.util.LinkedHashSet<>();
+				}
+				if (loaded.wardingStone.recognition == null) {
+					loaded.wardingStone.recognition = WardingStoneConfig.Recognition.BOTH;
 				}
 				if (loaded.villagers.restock == null) {
 					loaded.villagers.restock = Villagers.Restock.FAST;

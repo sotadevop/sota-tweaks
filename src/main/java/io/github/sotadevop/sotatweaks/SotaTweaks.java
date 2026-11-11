@@ -37,6 +37,7 @@ public class SotaTweaks implements ModInitializer {
 		io.github.sotadevop.sotatweaks.magnet.Magnet.register();
 		io.github.sotadevop.sotatweaks.rocket.PermaRocket.register();
 		TorchKey.register();
+		io.github.sotadevop.sotatweaks.warding.WardingStone.register();
 		Companions.register();
 		LOGGER.info("Sota Tweaks loaded");
 	}

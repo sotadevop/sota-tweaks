@@ -106,6 +106,8 @@ public class SotaTweaksScreen extends Screen {
 				this.row("sotatweaks.permanentpearl", () -> config.permanentPearl.enabled, v -> config.permanentPearl.enabled = v, null);
 				this.row("sotatweaks.permarocket", () -> config.permaRocket.enabled, v -> config.permaRocket.enabled = v, null);
 				this.row("sotatweaks.mapwall", () -> config.mapWall.enabled, v -> config.mapWall.enabled = v, null);
+				this.row("sotatweaks.wardingstone", () -> config.wardingStone.enabled, v -> config.wardingStone.enabled = v,
+						WardingStoneOptionsScreen::new);
 			}
 			case WORLD -> {
 				this.row("sotatweaks.magnet", () -> config.magnet.enabled, v -> config.magnet.enabled = v, MagnetOptionsScreen::new);

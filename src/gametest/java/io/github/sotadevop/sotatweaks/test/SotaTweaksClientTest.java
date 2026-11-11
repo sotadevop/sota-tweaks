@@ -137,6 +137,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			permaRocket(context, server);
 			magnet(context, server);
 			mapWall(context, server);
+			wardingStone(context, server);
 			gameModeKey(context, server);
 		}
 		// Two more worlds: two to tick and delete, one left (an empty list opens Create World).
@@ -314,6 +315,75 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		check(server.computeOnServer(s -> s.overworld().getEntitiesOfClass(net.minecraft.world.entity.decoration.ItemFrame.class,
 				new net.minecraft.world.phys.AABB(28, 98, 28, 34, 104, 33), f -> f.getItem().is(Items.FILLED_MAP)).size()) == 4,
 				"moving the area should replace the maps for free");
+	}
+
+	/**
+	 * Warding Stone: the level's list follows placing, settings and breaking; the camouflage shows
+	 * (with its rune); the screen, the block list and the outline while holding one.
+	 */
+	private static void wardingStone(ClientGameTestContext context, TestServerContext server) {
+		net.minecraft.core.BlockPos stone = new net.minecraft.core.BlockPos(60, 100, 60);
+		net.minecraft.resources.Identifier planks = net.minecraft.resources.Identifier.withDefaultNamespace("oak_planks");
+		server.runOnServer(s -> {
+			var level = s.overworld();
+			for (int dx = -2; dx <= 2; dx++) {
+				for (int dz = -1; dz <= 1; dz++) {
+					level.setBlockAndUpdate(stone.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
+				}
+			}
+			level.setBlockAndUpdate(stone.west(), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
+			level.setBlockAndUpdate(stone, io.github.sotadevop.sotatweaks.warding.WardingStone.BLOCK.defaultBlockState());
+		});
+		check(server.computeOnServer(s -> io.github.sotadevop.sotatweaks.warding.WardingStone.isWarded(s.overworld(), stone.east(16))),
+				"a new Warding Stone should protect 16 blocks to the east");
+		check(!server.computeOnServer(s -> io.github.sotadevop.sotatweaks.warding.WardingStone.isWarded(s.overworld(), stone.east(17))),
+				"17 blocks to the east is outside the default box");
+		check(!server.computeOnServer(s -> io.github.sotadevop.sotatweaks.warding.WardingStone.isWarded(s.overworld(), stone.above(9))),
+				"9 blocks up is outside the default box (8)");
+		server.runOnServer(s -> ((io.github.sotadevop.sotatweaks.warding.WardingStoneBlockEntity) s.overworld().getBlockEntity(stone))
+				.setSettings(new io.github.sotadevop.sotatweaks.warding.WardSettings(4, 30, 4, java.util.Optional.of(planks))));
+		check(!server.computeOnServer(s -> io.github.sotadevop.sotatweaks.warding.WardingStone.isWarded(s.overworld(), stone.east(16))),
+				"after shrinking to 4, 16 blocks east should not be protected");
+		check(server.computeOnServer(s -> io.github.sotadevop.sotatweaks.warding.WardingStone.isWarded(s.overworld(), stone.above(30))),
+				"after growing Y to 30, 30 blocks up should be protected");
+
+		server.runCommand("tp @a 60.5 100 63.5 180 15");
+		context.waitTicks(20);
+		context.takeScreenshot("52-warding-camouflage");
+		context.setScreen(() -> new io.github.sotadevop.sotatweaks.client.warding.WardingScreen(stone,
+				new io.github.sotadevop.sotatweaks.warding.WardSettings(4, 2, 3, java.util.Optional.of(planks))));
+		context.waitTicks(5);
+		context.takeScreenshot("53-warding-screen");
+		context.setScreen(() -> new io.github.sotadevop.sotatweaks.client.warding.CamouflageScreen(
+				new io.github.sotadevop.sotatweaks.client.warding.WardingScreen(stone,
+						new io.github.sotadevop.sotatweaks.warding.WardSettings(4, 2, 3, java.util.Optional.of(planks)))));
+		context.waitTicks(5);
+		context.takeScreenshot("54-warding-camouflage-list");
+		context.setScreen(() -> null);
+		server.runOnServer(s -> {
+			// The screen sent its settings when it was replaced; put the test's back.
+			((io.github.sotadevop.sotatweaks.warding.WardingStoneBlockEntity) s.overworld().getBlockEntity(stone))
+					.setSettings(new io.github.sotadevop.sotatweaks.warding.WardSettings(4, 2, 3, java.util.Optional.of(planks)));
+			player(s).getInventory().clearContent();
+			player(s).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+					new ItemStack(io.github.sotadevop.sotatweaks.warding.WardingStone.ITEM));
+		});
+		context.waitTicks(25);
+		context.takeScreenshot("55-warding-outline");
+
+		server.runOnServer(s -> {
+			player(s).getInventory().clearContent();
+			s.overworld().destroyBlock(stone, true);
+		});
+		context.waitTicks(3);
+		check(!server.computeOnServer(s -> io.github.sotadevop.sotatweaks.warding.WardingStone.isWarded(s.overworld(), stone)),
+				"a broken Warding Stone should protect nothing");
+		check(server.computeOnServer(s -> s.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+				new net.minecraft.world.phys.AABB(stone).inflate(3), e -> e.getItem().is(io.github.sotadevop.sotatweaks.warding.WardingStone.ITEM)
+						&& e.getItem().get(io.github.sotadevop.sotatweaks.warding.WardingStone.SETTINGS) != null
+						&& e.getItem().get(io.github.sotadevop.sotatweaks.warding.WardingStone.SETTINGS).camouflage().equals(java.util.Optional.of(planks)))
+				.size() == 1), "the dropped Warding Stone should keep its camouflage");
+		server.runCommand("kill @e[type=item]");
 	}
 
 	/** Item magnet: an item 6 blocks away flies to the player; with the magnet off it stays. */

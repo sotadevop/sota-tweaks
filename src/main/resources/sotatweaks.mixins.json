@@ -26,7 +26,11 @@
 		"sleep.ServerLevelSleepMixin",
 		"world.AnvilMenuMixin",
 		"world.ItemEntityReplantMixin",
-		"world.VillagerMixin"
+		"world.VillagerMixin",
+		"warding.NaturalSpawnerMixin",
+		"warding.NetherPortalBlockMixin",
+		"warding.PatrolSpawnerMixin",
+		"warding.PhantomSpawnerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
