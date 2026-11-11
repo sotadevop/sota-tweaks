@@ -19,12 +19,13 @@ public record WardSettings(int x, int y, int z, Optional<Identifier> camouflage)
 	public static final int MAX = 128;
 	public static final WardSettings DEFAULT = new WardSettings(16, 8, 16, Optional.empty());
 
-	public static final Codec<WardSettings> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+	private static final Codec<WardSettings> RAW = RecordCodecBuilder.<WardSettings>create(instance -> instance.group(
 			Codec.INT.fieldOf("x").forGetter(WardSettings::x),
 			Codec.INT.fieldOf("y").forGetter(WardSettings::y),
 			Codec.INT.fieldOf("z").forGetter(WardSettings::z),
 			Identifier.CODEC.optionalFieldOf("camouflage").forGetter(WardSettings::camouflage)
-	).apply(instance, WardSettings::new)).xmap(WardSettings::clamped, s -> s);
+	).apply(instance, WardSettings::new));
+	public static final Codec<WardSettings> CODEC = RAW.xmap(WardSettings::clamped, settings -> settings);
 
 	public static final StreamCodec<ByteBuf, WardSettings> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, WardSettings::x,

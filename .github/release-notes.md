@@ -1,4 +1,8 @@
-Sota Tweaks 1.22.0 for Minecraft 26.3 (Fabric). First public release: everything since 1.0. The README lists every tweak in detail; each one can be switched off in the settings (Mod Menu).
+Sota Tweaks 1.23.0 for Minecraft 26.3 (Fabric). The README lists every tweak in detail; each one can be switched off in the settings (Options > "Sota Tweaks...").
+
+## New in 1.23.0
+- **Warding Stone**: a block that stops hostile mobs (also zombified piglins from portals, phantoms and patrols) from spawning in a box around it. Right-click to set the box per axis (up to 128 blocks each way, with an outline) and a camouflage block; a small rune and/or rare particles give a camouflaged stone away. Recipe: 8 iron bars around a torch
+
 
 ## Inventory
 - **Backpack**: own slot, 27 extra slots as 3 rows under your inventory in every screen, counts as inventory everywhere (shift-click, IPN, torch key, arrows, recipe book)
@@ -16,6 +20,7 @@ Sota Tweaks 1.22.0 for Minecraft 26.3 (Fabric). First public release: everything
 - **Item Magnet**, **Replant** for saplings, **Villager Restock** speed, **Sleep** any time (until morning or night), **Hunger** slider, **Keep Inventory**
 - **Companions**: tamed animals come back after dying; only your own direct hit kills them for good
 - **Map Wall**: fill a wall or floor of item frames with drawn maps at once; works with 3D Maps
+- **Warding Stone**: no hostile spawns in a box you set, with camouflage
 - Elytra only opens with enough air below you (option), so small drops and jump spam don't open it
 
 ## Enchanting

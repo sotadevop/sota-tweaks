@@ -99,7 +99,7 @@ public final class WardingStone {
 
 	private static void update(ServerPlayer player, BlockPos pos, WardSettings settings) {
 		if (!(player.level() instanceof ServerLevel level) || !level.isLoaded(pos)
-				|| player.distanceToSqr(pos.getCenter()) > REACH * REACH || !player.mayBuild()
+				|| player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) > REACH * REACH || !player.mayBuild()
 				|| !(level.getBlockEntity(pos) instanceof WardingStoneBlockEntity stone)) {
 			return;
 		}
