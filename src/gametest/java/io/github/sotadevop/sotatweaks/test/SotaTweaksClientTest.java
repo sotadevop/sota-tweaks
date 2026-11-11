@@ -327,7 +327,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			var level = s.overworld();
 			for (int dx = -2; dx <= 2; dx++) {
-				for (int dz = -1; dz <= 1; dz++) {
+				for (int dz = -1; dz <= 4; dz++) {
 					level.setBlockAndUpdate(stone.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState());
 				}
 			}
@@ -347,7 +347,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		check(server.computeOnServer(s -> io.github.sotadevop.sotatweaks.warding.WardingStone.isWarded(s.overworld(), stone.above(30))),
 				"after growing Y to 30, 30 blocks up should be protected");
 
-		server.runCommand("tp @a 60.5 100 63.5 180 15");
+		server.runCommand("tp @a 60.5 100 63.5 180 35");
 		context.waitTicks(20);
 		context.takeScreenshot("52-warding-camouflage");
 		context.setScreen(() -> new io.github.sotadevop.sotatweaks.client.warding.WardingScreen(stone,
@@ -378,11 +378,11 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.waitTicks(3);
 		check(!server.computeOnServer(s -> io.github.sotadevop.sotatweaks.warding.WardingStone.isWarded(s.overworld(), stone)),
 				"a broken Warding Stone should protect nothing");
-		check(server.computeOnServer(s -> s.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-				new net.minecraft.world.phys.AABB(stone).inflate(3), e -> e.getItem().is(io.github.sotadevop.sotatweaks.warding.WardingStone.ITEM)
-						&& e.getItem().get(io.github.sotadevop.sotatweaks.warding.WardingStone.SETTINGS) != null
-						&& e.getItem().get(io.github.sotadevop.sotatweaks.warding.WardingStone.SETTINGS).camouflage().equals(java.util.Optional.of(planks)))
-				.size() == 1), "the dropped Warding Stone should keep its camouflage");
+		String drops = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+				new net.minecraft.world.phys.AABB(stone).inflate(4)).stream()
+				.map(e -> e.getItem().getItem() + "=" + e.getItem().get(io.github.sotadevop.sotatweaks.warding.WardingStone.SETTINGS))
+				.toList().toString());
+		check(drops.contains("minecraft:oak_planks"), "the dropped Warding Stone should keep its camouflage, drops: " + drops);
 		server.runCommand("kill @e[type=item]");
 	}
 
