@@ -371,18 +371,20 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.waitTicks(25);
 		context.takeScreenshot("55-warding-outline");
 
+		// The loot table's drop, computed directly (the test world may have block drops turned off).
+		String drops = server.computeOnServer(s -> net.minecraft.world.level.block.Block.getDrops(s.overworld().getBlockState(stone),
+						s.overworld(), stone, s.overworld().getBlockEntity(stone)).stream()
+				.map(stack -> stack.getItem() + "=" + stack.get(io.github.sotadevop.sotatweaks.warding.WardingStone.SETTINGS))
+				.toList().toString());
+		check(drops.contains("warding_stone") && drops.contains("minecraft:oak_planks"),
+				"the dropped Warding Stone should keep its settings, drops: " + drops);
 		server.runOnServer(s -> {
 			player(s).getInventory().clearContent();
-			s.overworld().destroyBlock(stone, true);
+			s.overworld().destroyBlock(stone, false);
 		});
 		context.waitTicks(3);
 		check(!server.computeOnServer(s -> io.github.sotadevop.sotatweaks.warding.WardingStone.isWarded(s.overworld(), stone)),
 				"a broken Warding Stone should protect nothing");
-		String drops = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
-				new net.minecraft.world.phys.AABB(stone).inflate(4)).stream()
-				.map(e -> e.getItem().getItem() + "=" + e.getItem().get(io.github.sotadevop.sotatweaks.warding.WardingStone.SETTINGS))
-				.toList().toString());
-		check(drops.contains("minecraft:oak_planks"), "the dropped Warding Stone should keep its camouflage, drops: " + drops);
 		server.runCommand("kill @e[type=item]");
 	}
 
