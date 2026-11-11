@@ -91,7 +91,7 @@ public final class WardingClient {
 		}
 		Minecraft mc = Minecraft.getInstance();
 		try {
-			if (mc.screen instanceof WardingScreen screen) {
+			if (mc.gui.screen() instanceof WardingScreen screen) {
 				box(screen.pos(), screen.settings());
 			} else if (holding(mc)) {
 				for (Placed placed : NEARBY) {

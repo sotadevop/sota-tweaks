@@ -77,7 +77,7 @@ public class WardingScreen extends Screen {
 		}
 		// The camouflage row: icon and name are drawn left of the button.
 		this.addRenderableWidget(Button.builder(Component.translatable("sotatweaks.warding.change"),
-						b -> this.minecraft.setScreen(new CamouflageScreen(this)))
+						b -> this.minecraft.setScreenAndShow(new CamouflageScreen(this)))
 				.bounds(this.left + WIDTH - PAD - 70, y + 4, 70, 20)
 				.tooltip(Tooltip.create(Component.translatable("sotatweaks.warding.camouflage.description")))
 				.build());

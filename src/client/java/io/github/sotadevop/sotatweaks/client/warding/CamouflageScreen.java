@@ -109,7 +109,7 @@ public class CamouflageScreen extends TileScreen<Block> {
 
 	private void choose(Optional<Identifier> camouflage) {
 		this.parent.setCamouflage(camouflage);
-		this.minecraft.setScreen(this.parent);
+		this.minecraft.setScreenAndShow(this.parent);
 	}
 
 	@Override
@@ -129,7 +129,7 @@ public class CamouflageScreen extends TileScreen<Block> {
 
 	@Override
 	public void onClose() {
-		this.minecraft.setScreen(this.parent);
+		this.minecraft.setScreenAndShow(this.parent);
 	}
 
 	@Override
