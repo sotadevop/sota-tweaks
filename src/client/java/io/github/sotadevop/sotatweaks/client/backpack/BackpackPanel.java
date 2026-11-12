@@ -245,6 +245,48 @@ public final class BackpackPanel {
 		return at != null && mouseX >= at[0] && mouseX < at[0] + BUTTON && mouseY >= at[1] && mouseY < at[1] + BUTTON;
 	}
 
+	/**
+	 * Creative inventory tab: the creative window has tabs above and below it, so the rows can't go
+	 * under it; the side strip goes left of the window (the right side is where potion effects
+	 * show), or right if the left has no room. No sort button here (sorting works in the survival
+	 * inventory). Called every frame, so putting the backpack on or off shows or hides it.
+	 */
+	public static void placeCreative(AbstractContainerMenu menu, int left, int imageWidth) {
+		boolean shown = shown();
+		int x0 = creativeSideLeft(left, imageWidth);
+		int i = 0;
+		for (Slot slot : menu.slots) {
+			if (slot.container instanceof io.github.sotadevop.sotatweaks.backpack.BackpackContainer) {
+				((SlotAccessor) slot).sotatweaks$setX(shown ? x0 + EDGE + 1 + SLOT * (i % ROWS) : -2000);
+				((SlotAccessor) slot).sotatweaks$setY(shown ? EDGE + SIDE_LABEL + 1 + SLOT * (i / ROWS) : -2000);
+				i++;
+			}
+		}
+	}
+
+	public static void drawCreative(GuiGraphicsExtractor graphics, int left, int top, int imageWidth) {
+		if (!shown()) {
+			return;
+		}
+		int x = left + creativeSideLeft(left, imageWidth);
+		Skin skin = Skin.get();
+		skin.window(graphics, x, top, SIDE_WIDTH, SIDE_HEIGHT);
+		graphics.text(Minecraft.getInstance().font, LABEL, x + EDGE + 1, top + EDGE, LABEL_COLOR, false);
+		for (int i = 0; i < Backpack.SIZE; i++) {
+			skin.slot(graphics, x + EDGE + SLOT * (i % ROWS), top + EDGE + SIDE_LABEL + SLOT * (i / ROWS));
+		}
+	}
+
+	/** Whether a mouse position (relative to the creative window) is on the strip. */
+	public static boolean isOverCreative(int left, int imageWidth, double x, double y) {
+		int sx = creativeSideLeft(left, imageWidth);
+		return shown() && x >= sx && x < sx + SIDE_WIDTH && y >= 0 && y < SIDE_HEIGHT;
+	}
+
+	private static int creativeSideLeft(int left, int imageWidth) {
+		return left >= SIDE_WIDTH + MARGIN ? -SIDE_WIDTH : imageWidth;
+	}
+
 	/** Whether a mouse position (relative to the window) is on the side strip. */
 	public static boolean isOverSide(int screenWidth, int left, int imageWidth, double x, double y, boolean preferLeft) {
 		int sx = sideLeft(screenWidth, left, imageWidth, preferLeft);

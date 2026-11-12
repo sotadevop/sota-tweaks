@@ -62,6 +62,9 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Bac
 
 	@Override
 	public boolean sotatweaks$isOnBackpack(double x, double y) {
+		if ((Object) this instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen creative) {
+			return creative.isInventoryOpen() && BackpackPanel.isOverCreative(this.leftPos, this.imageWidth, x, y);
+		}
 		if (this.sotatweaks$spec == null) {
 			return false;
 		}

@@ -871,6 +871,27 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 				Minecraft.getInstance().player.connection.enabledFeatures(), true));
 		context.waitTicks(10);
 		context.takeScreenshot("14-creative-equipment-slots");
+		// Backpack in creative: its slots sit in the strip left of the window (on screen), and a
+		// change there reaches the server's backpack (the creative slot packet).
+		check(context.computeOnClient(mc -> {
+			var menu = ((CreativeModeInventoryScreen) mc.gui.screen()).getMenu();
+			long placed = menu.slots.stream().filter(slot -> slot.container instanceof io.github.sotadevop.sotatweaks.backpack.BackpackContainer
+					&& slot.x < 0 && slot.x > -200 && slot.y > 0).count();
+			return placed == Backpack.SIZE;
+		}), "creative: all backpack slots must be in the strip beside the window");
+		context.runOnClient(mc -> {
+			var inventoryMenu = mc.player.inventoryMenu;
+			for (int i = 0; i < inventoryMenu.slots.size(); i++) {
+				if (inventoryMenu.slots.get(i) instanceof BackpackSlot) {
+					inventoryMenu.slots.get(i).set(new ItemStack(Items.APPLE, 5));
+					mc.gameMode.handleCreativeModeItemAdd(new ItemStack(Items.APPLE, 5), i);
+					break;
+				}
+			}
+		});
+		context.waitTicks(5);
+		check(server.computeOnServer(s -> backpackCount(ExtraSlot.BACKPACK.get(player(s)), Items.APPLE)) == 5,
+				"creative: an item put into the backpack must reach the server");
 		context.setScreen(() -> null);
 		server.runCommand("gamemode survival @a");
 
