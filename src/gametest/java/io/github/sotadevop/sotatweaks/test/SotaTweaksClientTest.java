@@ -873,6 +873,15 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 		context.takeScreenshot("14-creative-equipment-slots");
 		// Backpack in creative: three rows between the main rows and the hotbar (like survival), the
 		// hotbar below them, and a change there reaches the server's backpack (creative slot packet).
+		String creativeSlots = context.computeOnClient(mc -> {
+			var menu = ((CreativeModeInventoryScreen) mc.gui.screen()).getMenu();
+			StringBuilder out = new StringBuilder();
+			for (var slot : menu.slots) {
+				out.append(slot.getClass().getSimpleName()).append('/').append(slot.container.getClass().getSimpleName()).append('#')
+						.append(slot.getContainerSlot()).append('@').append(slot.x).append(',').append(slot.y).append(' ');
+			}
+			return out.toString();
+		});
 		check(context.computeOnClient(mc -> {
 			var menu = ((CreativeModeInventoryScreen) mc.gui.screen()).getMenu();
 			long rows = menu.slots.stream().filter(slot -> slot.container instanceof io.github.sotadevop.sotatweaks.backpack.BackpackContainer
@@ -880,7 +889,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			long hotbar = menu.slots.stream().filter(slot -> slot.container instanceof net.minecraft.world.entity.player.Inventory
 					&& slot.getContainerSlot() < 9 && slot.y == 166).count();
 			return rows == Backpack.SIZE && hotbar == 9;
-		}), "creative: backpack rows between the main rows and the hotbar, hotbar at the bottom");
+		}), "creative: backpack rows between the main rows and the hotbar, hotbar at the bottom: " + creativeSlots);
 		context.runOnClient(mc -> {
 			var inventoryMenu = mc.player.inventoryMenu;
 			for (int i = 0; i < inventoryMenu.slots.size(); i++) {

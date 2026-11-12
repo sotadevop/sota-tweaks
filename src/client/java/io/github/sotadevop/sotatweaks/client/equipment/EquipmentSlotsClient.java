@@ -235,7 +235,7 @@ public final class EquipmentSlotsClient {
 	 * offhand's height (the tab has room for three side by side).
 	 */
 	public static void placeCreative(AbstractContainerMenu menu) {
-		// The backpack slots are placed every frame by BackpackPanel.placeCreative (strip beside the window).
+		// The backpack slots are placed every frame by BackpackPanel.placeCreative (rows between the main rows and the hotbar).
 		List<Slot> shown = shownSlots(menu);
 		int rows = (shown.size() + CREATIVE_PER_ROW - 1) / CREATIVE_PER_ROW;
 		int top = CREATIVE_Y - SLOT * (rows - 1) / 2;
