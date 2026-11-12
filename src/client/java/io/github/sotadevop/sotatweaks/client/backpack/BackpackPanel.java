@@ -246,46 +246,46 @@ public final class BackpackPanel {
 	}
 
 	/**
-	 * Creative inventory tab: the creative window has tabs above and below it, so the rows can't go
-	 * under it; the side strip goes left of the window (the right side is where potion effects
-	 * show), or right if the left has no room. No sort button here (sorting works in the survival
-	 * inventory). Called every frame, so putting the backpack on or off shows or hides it.
+	 * Creative inventory tab: like the survival inventory, three rows go between the main rows and
+	 * the hotbar, the hotbar and the trash slot move down, and the window gets taller (the bottom
+	 * tabs follow it, see CreativeModeInventoryScreenMixin). The rows are copied from the tab's own
+	 * texture, so they match vanilla or a resource pack. Called every frame on the inventory tab.
 	 */
-	public static void placeCreative(AbstractContainerMenu menu, int left, int imageWidth) {
+	public static void placeCreative(AbstractContainerMenu menu, Slot destroyItemSlot) {
 		boolean shown = shown();
-		int x0 = creativeSideLeft(left, imageWidth);
 		int i = 0;
 		for (Slot slot : menu.slots) {
 			if (slot.container instanceof io.github.sotadevop.sotatweaks.backpack.BackpackContainer) {
-				((SlotAccessor) slot).sotatweaks$setX(shown ? x0 + EDGE + 1 + SLOT * (i % ROWS) : -2000);
-				((SlotAccessor) slot).sotatweaks$setY(shown ? EDGE + SIDE_LABEL + 1 + SLOT * (i / ROWS) : -2000);
+				((SlotAccessor) slot).sotatweaks$setX(shown ? CREATIVE_X + SLOT * (i % COLUMNS) : -2000);
+				((SlotAccessor) slot).sotatweaks$setY(shown ? CREATIVE_ROWS_Y + 3 * SLOT + SLOT * (i / COLUMNS) : -2000);
 				i++;
+			} else if (slot.container instanceof Inventory && slot.getContainerSlot() < HOTBAR
+					&& slot.x == CREATIVE_X + SLOT * slot.getContainerSlot()) {
+				((SlotAccessor) slot).sotatweaks$setY(CREATIVE_HOTBAR_Y + (shown ? EXTRA_HEIGHT : 0));
 			}
+		}
+		if (destroyItemSlot != null) {
+			((SlotAccessor) destroyItemSlot).sotatweaks$setY(CREATIVE_HOTBAR_Y + (shown ? EXTRA_HEIGHT : 0));
 		}
 	}
 
-	public static void drawCreative(GuiGraphicsExtractor graphics, int left, int top, int imageWidth) {
+	/** Draws the three extra rows and the moved hotbar part, right after the tab's background. */
+	public static void drawCreative(GuiGraphicsExtractor graphics, Identifier texture, int left, int top, int imageWidth, int imageHeight) {
 		if (!shown()) {
 			return;
 		}
-		int x = left + creativeSideLeft(left, imageWidth);
-		Skin skin = Skin.get();
-		skin.window(graphics, x, top, SIDE_WIDTH, SIDE_HEIGHT);
-		graphics.text(Minecraft.getInstance().font, LABEL, x + EDGE + 1, top + EDGE, LABEL_COLOR, false);
-		for (int i = 0; i < Backpack.SIZE; i++) {
-			skin.slot(graphics, x + EDGE + SLOT * (i % ROWS), top + EDGE + SIDE_LABEL + SLOT * (i / ROWS));
-		}
+		int rowsTop = CREATIVE_ROWS_Y - 1;
+		int rowsBottom = rowsTop + 3 * SLOT;
+		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, top + rowsBottom, 0, rowsTop, imageWidth, EXTRA_HEIGHT, 256, 256,
+				0xFFFFFFFF);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, left, top + rowsBottom + EXTRA_HEIGHT, 0, rowsBottom, imageWidth,
+				imageHeight - rowsBottom, 256, 256, 0xFFFFFFFF);
 	}
 
-	/** Whether a mouse position (relative to the creative window) is on the strip. */
-	public static boolean isOverCreative(int left, int imageWidth, double x, double y) {
-		int sx = creativeSideLeft(left, imageWidth);
-		return shown() && x >= sx && x < sx + SIDE_WIDTH && y >= 0 && y < SIDE_HEIGHT;
-	}
-
-	private static int creativeSideLeft(int left, int imageWidth) {
-		return left >= SIDE_WIDTH + MARGIN ? -SIDE_WIDTH : imageWidth;
-	}
+	/** Vanilla's creative inventory tab: main rows start at y 54, the hotbar is at 112, x starts at 9. */
+	private static final int CREATIVE_X = 9;
+	private static final int CREATIVE_ROWS_Y = 54;
+	private static final int CREATIVE_HOTBAR_Y = 112;
 
 	/** Whether a mouse position (relative to the window) is on the side strip. */
 	public static boolean isOverSide(int screenWidth, int left, int imageWidth, double x, double y, boolean preferLeft) {

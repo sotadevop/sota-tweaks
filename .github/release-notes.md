@@ -1,7 +1,7 @@
-Sota Tweaks 1.23.1 for Minecraft 26.3 (Fabric). The README lists every tweak in detail; each one can be switched off in the settings (Options > "Sota Tweaks...").
+Sota Tweaks 1.23.2 for Minecraft 26.3 (Fabric). The README lists every tweak in detail; each one can be switched off in the settings (Options > "Sota Tweaks...").
 
-## New in 1.23.1
-- **Backpack in creative**: the creative inventory tab now shows the backpack as a strip left of the window; items put in or taken out there are saved like in survival (before, the backpack slots were hidden in creative)
+## New in 1.23.2
+- **Backpack in creative**: the creative inventory tab now shows the backpack's 3 rows between the main rows and the hotbar, like the survival inventory; items put in or taken out there are saved like in survival (before, the backpack slots were hidden in creative)
 
 ## New in 1.23.0
 - **Warding Stone**: a block that stops hostile mobs (also zombified piglins from portals, phantoms and patrols) from spawning in a box around it. Right-click to set the box per axis (up to 128 blocks each way, with an outline) and a camouflage block; a small rune and/or rare particles give a camouflaged stone away. Recipe: 8 iron bars around a torch

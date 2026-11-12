@@ -871,14 +871,16 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 				Minecraft.getInstance().player.connection.enabledFeatures(), true));
 		context.waitTicks(10);
 		context.takeScreenshot("14-creative-equipment-slots");
-		// Backpack in creative: its slots sit in the strip left of the window (on screen), and a
-		// change there reaches the server's backpack (the creative slot packet).
+		// Backpack in creative: three rows between the main rows and the hotbar (like survival), the
+		// hotbar below them, and a change there reaches the server's backpack (creative slot packet).
 		check(context.computeOnClient(mc -> {
 			var menu = ((CreativeModeInventoryScreen) mc.gui.screen()).getMenu();
-			long placed = menu.slots.stream().filter(slot -> slot.container instanceof io.github.sotadevop.sotatweaks.backpack.BackpackContainer
-					&& slot.x < 0 && slot.x > -200 && slot.y > 0).count();
-			return placed == Backpack.SIZE;
-		}), "creative: all backpack slots must be in the strip beside the window");
+			long rows = menu.slots.stream().filter(slot -> slot.container instanceof io.github.sotadevop.sotatweaks.backpack.BackpackContainer
+					&& slot.x >= 9 && slot.x <= 9 + 8 * 18 && slot.y >= 108 && slot.y <= 144).count();
+			long hotbar = menu.slots.stream().filter(slot -> slot.container instanceof net.minecraft.world.entity.player.Inventory
+					&& slot.getContainerSlot() < 9 && slot.y == 166).count();
+			return rows == Backpack.SIZE && hotbar == 9;
+		}), "creative: backpack rows between the main rows and the hotbar, hotbar at the bottom");
 		context.runOnClient(mc -> {
 			var inventoryMenu = mc.player.inventoryMenu;
 			for (int i = 0; i < inventoryMenu.slots.size(); i++) {

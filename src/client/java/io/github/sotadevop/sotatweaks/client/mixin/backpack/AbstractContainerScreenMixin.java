@@ -7,6 +7,7 @@ import io.github.sotadevop.sotatweaks.client.backpack.BackpackScreen;
 import io.github.sotadevop.sotatweaks.client.equipment.EquipmentSlotsClient;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -62,9 +63,6 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Bac
 
 	@Override
 	public boolean sotatweaks$isOnBackpack(double x, double y) {
-		if ((Object) this instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen creative) {
-			return creative.isInventoryOpen() && BackpackPanel.isOverCreative(this.leftPos, this.imageWidth, x, y);
-		}
 		if (this.sotatweaks$spec == null) {
 			return false;
 		}
@@ -102,7 +100,8 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Bac
 	 */
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void sotatweaks$relayoutOnBackpackChange(CallbackInfo ci) {
-		if (this.sotatweaks$spec != null && this.sotatweaks$wornAtLayout != BackpackPanel.shown()) {
+		if ((this.sotatweaks$spec != null || (Object) this instanceof CreativeModeInventoryScreen)
+				&& this.sotatweaks$wornAtLayout != BackpackPanel.shown()) {
 			this.rebuildWidgets();
 		}
 	}
@@ -111,6 +110,12 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Bac
 	@Inject(method = "init", at = @At(value = "FIELD", opcode = Opcodes.PUTFIELD,
 			target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;topPos:I", shift = At.Shift.AFTER))
 	private void sotatweaks$centerTallerWindow(CallbackInfo ci) {
+		// Creative: the inventory tab gets taller with the backpack; the window moves up once for
+		// every tab, so its top (and the top tabs) stay put when switching tabs. 32 = room for the top tabs.
+		if ((Object) this instanceof CreativeModeInventoryScreen && BackpackPanel.shown()) {
+			this.topPos = Math.max(32, (this.height - this.imageHeight - BackpackPanel.EXTRA_HEIGHT) / 2);
+			return;
+		}
 		if (this.sotatweaks$below) {
 			int centered = (this.height - this.imageHeight - BackpackPanel.EXTRA_HEIGHT) / 2;
 			this.topPos = Math.max(centered, this.sotatweaks$roomAbove() + 2);
