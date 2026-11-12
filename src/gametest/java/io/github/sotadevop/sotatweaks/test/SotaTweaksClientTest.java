@@ -887,7 +887,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			long rows = menu.slots.stream().filter(slot -> slot.container instanceof io.github.sotadevop.sotatweaks.backpack.BackpackContainer
 					&& slot.x >= 9 && slot.x <= 9 + 8 * 18 && slot.y >= 108 && slot.y <= 144).count();
 			long hotbar = menu.slots.stream().filter(slot -> slot.container instanceof net.minecraft.world.entity.player.Inventory
-					&& slot.getContainerSlot() < 9 && slot.y == 166).count();
+					&& slot.y == 166).count();
 			return rows == Backpack.SIZE && hotbar == 9;
 		}), "creative: backpack rows between the main rows and the hotbar, hotbar at the bottom: " + creativeSlots);
 		context.runOnClient(mc -> {

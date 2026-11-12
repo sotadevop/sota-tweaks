@@ -259,8 +259,10 @@ public final class BackpackPanel {
 				((SlotAccessor) slot).sotatweaks$setX(shown ? CREATIVE_X + SLOT * (i % COLUMNS) : -2000);
 				((SlotAccessor) slot).sotatweaks$setY(shown ? CREATIVE_ROWS_Y + 3 * SLOT + SLOT * (i / COLUMNS) : -2000);
 				i++;
-			} else if (slot.container instanceof Inventory && slot.getContainerSlot() < HOTBAR
-					&& slot.x == CREATIVE_X + SLOT * slot.getContainerSlot()) {
+			} else if (slot.container instanceof Inventory
+					&& (slot.y == CREATIVE_HOTBAR_Y || slot.y == CREATIVE_HOTBAR_Y + EXTRA_HEIGHT)) {
+				// The hotbar, found by its place: in creative the wrapped slots report their menu
+				// index (36 to 44) as slot number, not the inventory's 0 to 8.
 				((SlotAccessor) slot).sotatweaks$setY(CREATIVE_HOTBAR_Y + (shown ? EXTRA_HEIGHT : 0));
 			}
 		}
