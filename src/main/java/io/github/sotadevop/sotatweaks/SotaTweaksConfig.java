@@ -109,6 +109,17 @@ public final class SotaTweaksConfig {
 	}
 	public final Villagers villagers = new Villagers();
 	public final AnvilConfig anvil = new AnvilConfig();
+	public final LinkedConfig linked = new LinkedConfig();
+
+	/** Linked Doors & Gates: neighbouring doors, fence gates and trapdoors open together. */
+	public static final class LinkedConfig {
+		public volatile boolean enabled = true;
+		public volatile boolean doors = true;
+		public volatile boolean gates = true;
+		public volatile boolean trapdoors = true;
+		/** Hide the posts between closed linked gates so a row looks like one long gate (client only). */
+		public volatile boolean seamless = true;
+	}
 
 	/** Saplings lying on the ground plant themselves after a while. */
 	public static final class Replant {

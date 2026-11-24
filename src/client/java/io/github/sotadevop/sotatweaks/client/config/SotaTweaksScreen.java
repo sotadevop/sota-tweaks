@@ -114,6 +114,10 @@ public class SotaTweaksScreen extends Screen {
 				this.row("sotatweaks.replant", () -> config.replant.enabled, v -> config.replant.enabled = v, ReplantOptionsScreen::new);
 				this.restockRow(config.villagers);
 				this.row("sotatweaks.sleep", () -> config.sleep.enabled, v -> config.sleep.enabled = v, null);
+				this.row("sotatweaks.linked", () -> config.linked.enabled, v -> {
+					config.linked.enabled = v;
+					net.minecraft.client.Minecraft.getInstance().levelRenderer.resetLevelRenderData();
+				}, LinkedOptionsScreen::new);
 				this.keyRow("sotatweaks.gamemodekey", () -> config.gameModeKey.enabled, v -> config.gameModeKey.enabled = v,
 						io.github.sotadevop.sotatweaks.client.gamemode.GameModeKey.KEY);
 				this.row("sotatweaks.hunger", () -> config.hunger.enabled, v -> config.hunger.enabled = v, HungerOptionsScreen::new);

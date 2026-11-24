@@ -17,5 +17,6 @@ public class SotaTweaksClient implements ClientModInitializer {
 		io.github.sotadevop.sotatweaks.client.whistle.WhistleScreen.register();
 		io.github.sotadevop.sotatweaks.client.mapwall.MapWallScreen.register();
 		io.github.sotadevop.sotatweaks.client.warding.WardingClient.register();
+		io.github.sotadevop.sotatweaks.client.linked.LinkedClient.register();
 	}
 }

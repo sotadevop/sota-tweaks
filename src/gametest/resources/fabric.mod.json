@@ -6,7 +6,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
-			"io.github.sotadevop.sotatweaks.test.NoDurabilityTest"
+			"io.github.sotadevop.sotatweaks.test.NoDurabilityTest",
+			"io.github.sotadevop.sotatweaks.test.LinkedTest"
 		],
 		"fabric-client-gametest": [
 			"io.github.sotadevop.sotatweaks.test.SotaTweaksClientTest"
