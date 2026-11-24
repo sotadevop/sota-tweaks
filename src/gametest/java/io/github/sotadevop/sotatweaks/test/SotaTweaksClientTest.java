@@ -138,6 +138,7 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 			magnet(context, server);
 			mapWall(context, server);
 			wardingStone(context, server);
+			linkedGates(context, server);
 			gameModeKey(context, server);
 		}
 		// Two more worlds: two to tick and delete, one left (an empty list opens Create World).
@@ -389,6 +390,35 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 	}
 
 	/** Item magnet: an item 6 blocks away flies to the player; with the magnet off it stays. */
+	/** Seamless gate rows: a closed row of 3 gates (no posts between them) next to a single gate, then open. */
+	private static void linkedGates(ClientGameTestContext context, TestServerContext server) {
+		net.minecraft.core.BlockPos base = new net.minecraft.core.BlockPos(80, 100, 80);
+		net.minecraft.world.level.block.state.BlockState gate = net.minecraft.world.level.block.Blocks.OAK_FENCE_GATE.defaultBlockState()
+				.setValue(net.minecraft.world.level.block.FenceGateBlock.FACING, net.minecraft.core.Direction.NORTH);
+		server.runOnServer(s -> {
+			var level = s.overworld();
+			for (int dx = -3; dx <= 4; dx++) {
+				for (int dz = -1; dz <= 4; dz++) {
+					level.setBlockAndUpdate(base.offset(dx, -1, dz), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+				}
+			}
+			for (int dx = -2; dx <= 0; dx++) {
+				level.setBlockAndUpdate(base.offset(dx, 0, 0), gate);
+			}
+			level.setBlockAndUpdate(base.offset(2, 0, 0), gate);
+		});
+		server.runCommand("tp @a 80.5 100.5 83.5 180 20");
+		context.waitTicks(30);
+		context.takeScreenshot("56-linked-gates-closed");
+		server.runOnServer(s -> {
+			for (int dx = -2; dx <= 0; dx++) {
+				s.overworld().setBlockAndUpdate(base.offset(dx, 0, 0), gate.setValue(net.minecraft.world.level.block.FenceGateBlock.OPEN, true));
+			}
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("57-linked-gates-open");
+	}
+
 	private static void magnet(ClientGameTestContext context, TestServerContext server) {
 		java.util.function.Function<MinecraftServer, Integer> spawn = s -> {
 			ServerPlayer p = player(s);
