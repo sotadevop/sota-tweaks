@@ -10,7 +10,6 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluids;
 
@@ -26,9 +25,14 @@ import java.util.Set;
  */
 public final class LinkedOpening {
 	/** At most this many blocks follow one click, so a long fence line doesn't swing open. */
-	public static final int MAX_LINKED = 16;
-	/** And no further than this along a row. */
-	public static final int MAX_ROW = 8;
+	public static final int MAX_LINKED = 24;
+	/** A door row links at most this many doors, the clicked one included. */
+	public static final int DOOR_ROW = 5;
+	/** Gates link within at most 5 wide by 5 high, the clicked one included. */
+	public static final int GATE_WIDTH = 5;
+	public static final int GATE_HEIGHT = 5;
+	/** Trapdoors: up to 8 to each side. */
+	public static final int TRAPDOOR_WIDTH = 17;
 
 	private LinkedOpening() {
 	}
@@ -55,7 +59,7 @@ public final class LinkedOpening {
 		Direction facing = clicked.getValue(FenceGateBlock.FACING);
 		Direction along = facing.getClockWise();
 		Direction[] steps = {along, along.getOpposite(), Direction.UP, Direction.DOWN};
-		for (BlockPos pos : flood(level, origin, steps, (from, to) -> gatesLink(clicked, to), along.getAxis())) {
+		for (BlockPos pos : flood(level, origin, steps, (from, to) -> gatesLink(clicked, to), along.getAxis(), GATE_WIDTH, GATE_HEIGHT)) {
 			BlockState state = level.getBlockState(pos);
 			if (state.getValue(FenceGateBlock.POWERED) || state.getValue(FenceGateBlock.OPEN) == open
 					&& state.getValue(FenceGateBlock.FACING) == facing) {
@@ -76,18 +80,19 @@ public final class LinkedOpening {
 			return;
 		}
 		Direction facing = clicked.getValue(DoorBlock.FACING);
-		DoorHingeSide hinge = clicked.getValue(DoorBlock.HINGE);
-		// The partner stands on the side away from the hinge, with the opposite hinge.
-		BlockPos otherPos = pos.relative(hinge == DoorHingeSide.LEFT ? facing.getClockWise() : facing.getCounterClockWise());
-		BlockState other = level.getBlockState(otherPos);
-		if (!(other.getBlock() instanceof DoorBlock door) || !door.type().canOpenByHand()
-				|| other.getValue(DoorBlock.FACING) != facing || other.getValue(DoorBlock.HINGE) == hinge
-				|| other.getValue(DoorBlock.HALF) != clicked.getValue(DoorBlock.HALF) || other.getValue(DoorBlock.POWERED)) {
-			return;
-		}
 		boolean open = clicked.getValue(DoorBlock.OPEN);
-		if (other.getValue(DoorBlock.OPEN) != open) {
-			door.setOpen(player, level, other, otherPos, open);
+		Direction along = facing.getClockWise();
+		// Doors standing in one line with the same facing, at the same height: a double door, or a
+		// wider entrance of up to 5 doors.
+		Set<BlockPos> row = flood(level, pos, new Direction[] {along, along.getOpposite()}, (from, to) -> to.getBlock() instanceof DoorBlock
+				&& to.getValue(DoorBlock.FACING) == facing && to.getValue(DoorBlock.HALF) == clicked.getValue(DoorBlock.HALF),
+				along.getAxis(), DOOR_ROW, 1);
+		for (BlockPos otherPos : row) {
+			BlockState other = level.getBlockState(otherPos);
+			if (other.getBlock() instanceof DoorBlock door && door.type().canOpenByHand() && !other.getValue(DoorBlock.POWERED)
+					&& other.getValue(DoorBlock.OPEN) != open) {
+				door.setOpen(player, level, other, otherPos, open);
+			}
 		}
 	}
 
@@ -110,7 +115,7 @@ public final class LinkedOpening {
 				return false;
 			}
 			return to.getValue(TrapDoorBlock.FACING).getAxis() == facing.getAxis();
-		}, along.getAxis());
+		}, along.getAxis(), TRAPDOOR_WIDTH, 1);
 		for (BlockPos pos : linked) {
 			BlockState state = level.getBlockState(pos);
 			if (!(state.getBlock() instanceof TrapDoorBlock trapdoor) || !((TrapDoorBlockAccess) trapdoor).sotatweaks$canOpenByHand()
@@ -130,28 +135,37 @@ public final class LinkedOpening {
 	}
 
 	/**
-	 * Blocks reachable from origin in the given steps where each step passes the link test. A
+	 * Blocks reachable from origin in the given steps where each step passes the link test, nearest
+	 * first, as long as the group stays within width blocks along the row and height blocks up. A
 	 * trapdoor step forward/back must also turn the facing around (a hatch), a sideways step must
 	 * keep it. The origin itself is not included.
 	 */
-	private static Set<BlockPos> flood(Level level, BlockPos origin, Direction[] steps, Link link, Direction.Axis rowAxis) {
+	private static Set<BlockPos> flood(Level level, BlockPos origin, Direction[] steps, Link link, Direction.Axis rowAxis,
+			int width, int height) {
 		Set<BlockPos> seen = new HashSet<>();
 		seen.add(origin);
 		ArrayDeque<BlockPos> queue = new ArrayDeque<>();
 		queue.add(origin);
-		BlockState originState = level.getBlockState(origin);
+		int[] span = {origin.get(rowAxis), origin.get(rowAxis), origin.getY(), origin.getY()};
 		while (!queue.isEmpty() && seen.size() <= MAX_LINKED) {
 			BlockPos from = queue.poll();
 			BlockState fromState = level.getBlockState(from);
 			for (Direction step : steps) {
 				BlockPos to = from.relative(step);
-				if (seen.contains(to) || Math.abs(to.get(rowAxis) - origin.get(rowAxis)) > MAX_ROW) {
+				int r = to.get(rowAxis);
+				int y = to.getY();
+				if (seen.contains(to) || Math.max(span[1], r) - Math.min(span[0], r) >= width
+						|| Math.max(span[3], y) - Math.min(span[2], y) >= height) {
 					continue;
 				}
 				BlockState toState = level.getBlockState(to);
 				if (!link.test(fromState, toState) || !trapdoorStepOk(fromState, toState, step, rowAxis)) {
 					continue;
 				}
+				span[0] = Math.min(span[0], r);
+				span[1] = Math.max(span[1], r);
+				span[2] = Math.min(span[2], y);
+				span[3] = Math.max(span[3], y);
 				seen.add(to);
 				queue.add(to);
 				if (seen.size() > MAX_LINKED) {

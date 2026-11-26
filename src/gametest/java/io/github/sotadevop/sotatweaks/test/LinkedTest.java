@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 /** Linked Doors & Gates in a real server world: rows follow a click, shift + empty hand moves one. */
 public class LinkedTest {
 	private static void floor(GameTestHelper helper) {
-		for (int x = 0; x < 4; x++) {
+		for (int x = 0; x < 8; x++) {
 			for (int z = 0; z < 4; z++) {
 				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE.defaultBlockState());
 			}
@@ -100,6 +100,40 @@ public class LinkedTest {
 			helper.assertTrue(open(helper, new BlockPos(x, 1, 2)), "row trapdoor " + x + " open");
 			helper.assertTrue(open(helper, new BlockPos(x, 1, 1)), "hatch trapdoor " + x + " open");
 		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void doorRowStopsAtFive(GameTestHelper helper) {
+		SotaTweaksConfig.get().linked.enabled = true;
+		floor(helper);
+		BlockState door = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH);
+		for (int x = 0; x < 6; x++) {
+			BlockState state = door.setValue(DoorBlock.HINGE, x % 2 == 0 ? DoorHingeSide.LEFT : DoorHingeSide.RIGHT);
+			helper.setBlock(new BlockPos(x, 1, 1), state);
+			helper.setBlock(new BlockPos(x, 2, 1), state.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+		}
+		helper.useBlock(new BlockPos(0, 1, 1), player(helper, false));
+		for (int x = 0; x < 5; x++) {
+			helper.assertTrue(open(helper, new BlockPos(x, 1, 1)), "door " + x + " open");
+		}
+		helper.assertTrue(!open(helper, new BlockPos(5, 1, 1)), "the 6th door stays closed");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void gateRowStopsAtFiveWide(GameTestHelper helper) {
+		SotaTweaksConfig.get().linked.enabled = true;
+		floor(helper);
+		BlockState gate = Blocks.OAK_FENCE_GATE.defaultBlockState().setValue(FenceGateBlock.FACING, Direction.NORTH);
+		for (int x = 0; x < 7; x++) {
+			helper.setBlock(new BlockPos(x, 1, 2), gate);
+		}
+		helper.useBlock(new BlockPos(0, 1, 2), player(helper, false));
+		for (int x = 0; x < 5; x++) {
+			helper.assertTrue(open(helper, new BlockPos(x, 1, 2)), "gate " + x + " open");
+		}
+		helper.assertTrue(!open(helper, new BlockPos(5, 1, 2)), "the 6th gate stays closed");
 		helper.succeed();
 	}
 }
