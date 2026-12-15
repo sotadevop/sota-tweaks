@@ -39,7 +39,7 @@ public final class CompatCheck {
 					throw new NoSuchMethodException(target);
 				}
 			} catch (ReflectiveOperationException | LinkageError e) {
-				LOGGER.warn("[Sota Tweaks] {} changed its code ({} is missing): {} until Sota Tweaks is updated",
+				LOGGER.warn("[SotaTweaks] {} changed its code ({} is missing): {} until SotaTweaks is updated",
 						name, target, effect);
 				return;
 			}

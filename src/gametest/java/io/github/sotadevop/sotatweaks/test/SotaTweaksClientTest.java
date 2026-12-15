@@ -215,10 +215,10 @@ public class SotaTweaksClientTest implements FabricClientGameTest {
 				net.minecraft.client.Minecraft.getInstance().options));
 		context.waitTicks(5);
 		context.takeScreenshot("03f-options-button");
-		double[] at = buttonCenter(context, "Sota Tweaks...");
+		double[] at = buttonCenter(context, "SotaTweaks...");
 		clickAt(context, at[0], at[1]);
 		check(context.computeOnClient(mc -> mc.gui.screen() instanceof io.github.sotadevop.sotatweaks.client.config.SotaTweaksScreen),
-				"the Sota Tweaks... button in Options should open the settings");
+				"the SotaTweaks... button in Options should open the settings");
 		context.setScreen(TitleScreen::new);
 	}
 

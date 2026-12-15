@@ -69,7 +69,7 @@ public final class WorldDeletion {
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
 			if (!trashWarned) {
 				trashWarned = true;
-				LOGGER.warn("[Sota Tweaks] Delete Worlds To Trash is installed but changed its code ({}): "
+				LOGGER.warn("[SotaTweaks] Delete Worlds To Trash is installed but changed its code ({}): "
 						+ "the delete confirmation uses the generic text", e.toString());
 			}
 			return false;

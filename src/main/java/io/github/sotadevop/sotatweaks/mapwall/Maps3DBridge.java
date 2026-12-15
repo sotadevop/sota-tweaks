@@ -32,8 +32,8 @@ final class Maps3DBridge {
 				maxY = settings.getField("MAX_START_Y").getInt(null);
 			} catch (ReflectiveOperationException | RuntimeException e) {
 				settings = null;
-				com.mojang.logging.LogUtils.getLogger().warn("[Sota Tweaks] 3D Maps is installed but changed its code ({}): "
-						+ "the map wall's 3D settings are hidden until Sota Tweaks is updated", e.toString());
+				com.mojang.logging.LogUtils.getLogger().warn("[SotaTweaks] 3D Maps is installed but changed its code ({}): "
+						+ "the map wall's 3D settings are hidden until SotaTweaks is updated", e.toString());
 			}
 		}
 	}

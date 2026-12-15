@@ -379,7 +379,7 @@ public final class SotaTweaksConfig {
 	 * Moves settings from older layouts to the current one so nothing resets. Returns true if
 	 * anything changed.
 	 * <ul>
-	 * <li>Version 1 (Sota Tweaks 1.0) kept the hunger slider and a separate wear toggle inside
+	 * <li>Version 1 (SotaTweaks 1.0) kept the hunger slider and a separate wear toggle inside
 	 * noDurability.</li>
 	 * <li>Version 2 (1.1) had a single elytraSlot section.</li>
 	 * </ul>

@@ -1,4 +1,4 @@
-Sota Tweaks 1.23.2 for Minecraft 26.3 (Fabric). The README lists every tweak in detail; each one can be switched off in the settings (Options > "Sota Tweaks...").
+SotaTweaks 1.23.2 for Minecraft 26.3 (Fabric). The README lists every tweak in detail; each one can be switched off in the settings (Options > "SotaTweaks...").
 
 ## New in 1.23.2
 - **Backpack in creative**: the creative inventory tab now shows the backpack's 3 rows between the main rows and the hotbar, like the survival inventory; items put in or taken out there are saved like in survival (before, the backpack slots were hidden in creative)
@@ -37,11 +37,11 @@ Sota Tweaks 1.23.2 for Minecraft 26.3 (Fabric). The README lists every tweak in 
 - The mod's panels look like vanilla's and follow GUI resource packs; Recolourful Containers gets a tuned layout
 
 ## Settings and other mods
-- Settings open from Options ("Sota Tweaks..." button), so Mod Menu is optional
+- Settings open from Options ("SotaTweaks..." button), so Mod Menu is optional
 - If a supported mod changes in an update and our integration no longer fits, the log says so in one line instead of the feature silently doing nothing
 
 ## Requirements
 - Minecraft 26.3, Fabric Loader 0.19.5 or newer, Fabric API
 - Optional: Mod Menu (second way to open the settings), LambDynamicLights (glowing light slot), Inventory Profiles Next, 3D Maps, StoryQuest
 - Multiplayer: the server and every player need the mod
-- Remove old Beta Menu and No Durability jars, and older Sota Tweaks jars
+- Remove old Beta Menu and No Durability jars, and older SotaTweaks jars

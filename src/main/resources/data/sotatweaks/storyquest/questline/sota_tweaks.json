@@ -1,7 +1,7 @@
 {
-  "title": "Sota Tweaks",
-  "description": "The extra items of Sota Tweaks: backpack, magic mirror, permanent pearl, whistle and globe.",
-  "group": "Sota Tweaks",
+  "title": "SotaTweaks",
+  "description": "The extra items of SotaTweaks: backpack, magic mirror, permanent pearl, whistle and globe.",
+  "group": "SotaTweaks",
   "icon": "sotatweaks:backpack",
   "order": 1000,
   "requires": [

@@ -1,4 +1,4 @@
-# Sota Tweaks
+# SotaTweaks
 
 Fabric mod for Minecraft 26.3 that bundles my tweaks. Each one can be switched on or off on its own. Personal project.
 
@@ -33,6 +33,21 @@ Fabric mod for Minecraft 26.3 that bundles my tweaks. Each one can be switched o
 
 Switching the Magic Mirror off keeps the item and its recipe; right-clicking it just does nothing.
 
+## Requirements
+
+- Minecraft: Java Edition 26.3
+- Fabric Loader 0.19.5 or newer and Fabric API
+
+## Install
+
+1. Download the jar from the [latest release](../../releases/latest).
+2. Put it into the `mods` folder together with [Fabric API](https://modrinth.com/mod/fabric-api).
+
+Mod Menu is optional (a second way to open the settings), LambDynamicLights too (for the light slot's glow).
+Remove the old Beta Menu and No Durability jars; the game refuses to start while they are installed alongside this one.
+
+Singleplayer: the client is enough. Multiplayer: the server and every player need the mod, because of the Magic Mirror item and the extra inventory slots. The server uses its own config file.
+
 ## Look and resource packs
 
 The mod's own panels (backpack strip, equipment slot row, enchanting list) are drawn exactly like the game's windows: same outline, highlight, shadow and rounded corners as vanilla's container textures, slot frames copied from the inventory texture, game buttons for buttons. Their colors are read from the inventory texture that is active, so without a resource pack they look like Mojang drew them, and a pack that recolors the GUI recolors them too.
@@ -45,22 +60,9 @@ CI tests both: plain vanilla, and Recolourful Containers GUI + HUD (DARK), which
 
 ## Settings
 
-Options, "Sota Tweaks..." (no other mod needed), or with Mod Menu: Mods, Sota Tweaks, Configure. The tweaks are sorted into tabs (Inventory, Items, World, Enchanting, Look), each with a short explanation. One switch per tweak, "Options..." for the tweaks that have more settings, and "Appearance..."; hover a switch for a description. Changes apply right away, also in a running world. Stored in `config/sotatweaks.json`.
+Options, "SotaTweaks..." (no other mod needed), or with Mod Menu: Mods, SotaTweaks, Configure. The tweaks are sorted into tabs (Inventory, Items, World, Enchanting, Look), each with a short explanation. One switch per tweak, "Options..." for the tweaks that have more settings, and "Appearance..."; hover a switch for a description. Changes apply right away, also in a running world. Stored in `config/sotatweaks.json`.
 
 The first start takes over the settings from the old `betamenu.json` and `nodurability.json`; a 1.0 config file is upgraded to the new layout.
-
-## Install
-
-Put the jar into the `mods` folder together with Fabric API. Mod Menu is optional (a second way to open the settings), LambDynamicLights too (for the light slot's glow).
-Remove the old Beta Menu and No Durability jars; the game refuses to start while they are installed alongside this one.
-
-Singleplayer: the client is enough. Multiplayer: the server and every player need the mod, because of the Magic Mirror item and the extra inventory slots. The server uses its own config file.
-
-## Build
-
-Every push to GitHub builds the jar and runs the tests (Actions tab, artifact `sota-tweaks`). Screenshots of every changed screen and the latest jar are pushed to the `ci-screenshots` branch. Locally: `./gradlew build`, output in `build/libs/`.
-
-Requires Java 25.
 
 ## How it works
 
@@ -88,11 +90,17 @@ All hooks wrap or adjust vanilla code instead of replacing it, and check their s
 
 ## Other mods
 
-Only Fabric API is required. Every other integration is optional: without that mod the feature it adds is simply missing. Integrations that reach into another mod's internal code (Inventory Profiles Next, 3D Maps, Delete Worlds To Trash) are checked at startup; if that mod changed, the log says so in one line starting with `[Sota Tweaks]`, and the feature turns itself off instead of failing silently.
+Only Fabric API is required. Every other integration is optional: without that mod the feature it adds is simply missing. Integrations that reach into another mod's internal code (Inventory Profiles Next, 3D Maps, Delete Worlds To Trash) are checked at startup; if that mod changed, the log says so in one line starting with `[SotaTweaks]`, and the feature turns itself off instead of failing silently.
 
 ## StoryQuest
 
-With [StoryQuest](https://github.com/sotadevop/storyquest) installed, the backpack and the extra equipment slots count as carried for its item quests, and a "Sota Tweaks" questline with this mod's items appears. Both mods also work alone.
+With [StoryQuest](https://github.com/sotadevop/story-quest) installed, the backpack and the extra equipment slots count as carried for its item quests, and a "SotaTweaks" questline with this mod's items appears. Both mods also work alone.
+
+## Building from source
+
+Every push to GitHub builds the jar and runs the tests (Actions tab, artifact `sota-tweaks`). Screenshots of every changed screen and the latest jar are pushed to the `ci-screenshots` branch. Locally: `./gradlew build`, output in `build/libs/`.
+
+Requires Java 25.
 
 ## License
 
