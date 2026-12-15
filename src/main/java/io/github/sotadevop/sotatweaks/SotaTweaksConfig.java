@@ -156,7 +156,7 @@ public final class SotaTweaksConfig {
 	/** Beta 1.7.3 look for the title screen, pause menu, options and world selection (client only). */
 	public static final class BetaMenu {
 		public volatile boolean enabled = true;
-		/** true: the original Beta 1.7.3 dirt. false: the dirt of the active resource packs. */
+		/** true: the original Beta 1.7.3 dirt, if a resource pack supplies it. false: the dirt of the active resource packs. */
 		public volatile boolean betaDirt = true;
 	}
 
