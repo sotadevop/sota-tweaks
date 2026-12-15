@@ -59,7 +59,7 @@ Every feature can be switched on or off on its own. They are listed in the same 
 
 ### Look
 
-- **Beta Menu:** Title screen, pause menu, options and world selection look like Beta 1.7.3: tiled dirt background, no blur, version text top left, no "Java Edition" badge. Option: the resource pack's dirt, or the original Beta 1.7.3 dirt if a resource pack supplies it at `assets/sotatweaks/textures/gui/beta_dirt.png` (the mod doesn't include it, because it is Mojang's). On by default.
+- **Beta Menu:** Title screen, pause menu, options and world selection look like Beta 1.7.3: tiled dirt background, no blur, version text top left, no "Java Edition" badge. Option: original Beta dirt or the resource pack's dirt. On by default.
 - **Multi-Select Worlds:** A "Select" button next to the world list's search field turns on select mode (inspired by Bedrock's multi-select): each world gets a vanilla checkbox, a click ticks it, Shift-click ticks a range. Ctrl-click or Shift-click also starts select mode from the normal list. Play, Edit and Re-Create are greyed out, and Delete becomes "Delete (n)": one confirmation listing the worlds, then each is deleted through vanilla's own delete call, so Delete Worlds To Trash moves them to the recycle bin. Only visible worlds count, so a search never deletes hidden ones. Esc or Cancel leaves select mode. The Delete key opens the same confirmation (for the ticked worlds in select mode, otherwise for the selected world); it never deletes without asking and does nothing while you type in the search field. Client only. On by default.
 - **Appearance:** Not a switch but a settings page: what shows on your character. Gear (headgear, elytra wings, backpack, light, totem) can be hidden for everyone; armor pieces (helmet, chestplate, leggings, boots) only in your own view, others still see them. Only the look changes; everything keeps working, and the pumpkin overlay stays. The totem from the totem slot hangs on the left hip, the light on the right. Everything shown by default.
 
@@ -98,6 +98,10 @@ The first start takes over the settings from the old `betamenu.json` and `nodura
 | Magic Mirror | Own item; uses the game's respawn logic (`findRespawnPositionAndUseSpawnBlock`) without using up anchor charges |
 
 All hooks wrap or adjust vanilla code instead of replacing it, and check their switch every time, so other mods hooking the same spots keep working.
+
+## Note on the Beta dirt texture
+
+`assets/sotatweaks/textures/gui/beta_dirt.png` is the dirt tile from Mojang's Beta 1.7.3 client (`terrain.png`), extracted from the official jar after checking its SHA-1 against Mojang's version manifest. It is a Mojang asset, which is why this repository is private and for personal use only.
 
 ## Other mods
 

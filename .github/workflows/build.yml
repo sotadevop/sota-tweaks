@@ -80,6 +80,7 @@ jobs:
                    io/github/sotadevop/sotatweaks/client/config/SotaTweaksModMenu.class \
                    assets/sotatweaks/lang/en_us.json \
                    assets/sotatweaks/icon.png \
+                   assets/sotatweaks/textures/gui/beta_dirt.png \
                    assets/sotatweaks/textures/item/magic_mirror.png \
                    assets/sotatweaks/textures/item/permanent_ender_pearl.png \
                    assets/sotatweaks/items/permanent_ender_pearl.json \
