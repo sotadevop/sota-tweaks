@@ -10,7 +10,7 @@
 	"contact": {
 		"sources": "https://github.com/sotadevop/sota-tweaks"
 	},
-	"license": "All-Rights-Reserved",
+	"license": "GPL-3.0-only",
 	"icon": "assets/sotatweaks/icon.png",
 	"environment": "*",
 	"entrypoints": {
