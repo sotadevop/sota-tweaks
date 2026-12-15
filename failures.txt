@@ -1,0 +1,10 @@
+117:[14:44:49] [main/WARN] (FabricLoader/Mixin) Error loading class: dev/isxander/controlify/virtualmouse/VirtualMouseHandler (java.lang.ClassNotFoundException: dev/isxander/controlify/virtualmouse/VirtualMouseHandler)
+149:com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+169:com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+197:	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/sota-tweaks/sota-tweaks/build/classes/java/gametest:/home/runner/work/sota-tweaks/sota-tweaks/build/resources/gametest:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-loader/0.19.5/ff9e65cffca4a67f31523e1807fe0855940fcbfa/fabric-loader-0.19.5.jar:/home/r
+201:[14:45:01] [Download-3/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+224:java.lang.IllegalStateException: Failed to open OpenAL device
+261:[14:45:06] [Download-3/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+405:java.lang.IllegalStateException: Failed to open OpenAL device
+474:java.lang.IllegalStateException: Failed to open OpenAL device
+555:[14:47:05] [Server thread/INFO] (sotatweaks) [sleep] skipping to night
