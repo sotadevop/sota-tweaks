@@ -93,3 +93,7 @@ Only Fabric API is required. Every other integration is optional: without that m
 ## StoryQuest
 
 With [StoryQuest](https://github.com/sotadevop/storyquest) installed, the backpack and the extra equipment slots count as carried for its item quests, and a "Sota Tweaks" questline with this mod's items appears. Both mods also work alone.
+
+## License
+
+[GNU General Public License v3.0](LICENSE). You may use, change and share SotaTweaks, but any distributed version, including a modified one, must be released under the GPL-3.0 with its source code.
