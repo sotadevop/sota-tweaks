@@ -185,7 +185,7 @@ jobs:
       - name: Report
         if: always()
         run: |
-          { grep -E "Sota Tweaks loaded|graphics backend|ClientGameTest|gametest|Screenshot|screenshot" test.log | head -40
+          { grep -E "SotaTweaks loaded|graphics backend|ClientGameTest|gametest|Screenshot|screenshot" test.log | head -40
             echo "== problems"
             grep -nE "ERROR|Exception|InvalidInjection|MixinApplyError|FAILED" test.log | grep -viE "realms|telemetry|authlib|minecraftservices|profile|OpenAL|joystick|GLX visual|BackendCreation" | head -40
             echo "== tail"; tail -20 test.log; } > report.txt

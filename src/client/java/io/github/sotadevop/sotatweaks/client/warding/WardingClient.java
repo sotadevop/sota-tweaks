@@ -101,7 +101,7 @@ public final class WardingClient {
 		} catch (RuntimeException e) {
 			// Gizmos are vanilla internals; if they change, lose the outline rather than the game.
 			drawFailed = true;
-			SotaTweaks.LOGGER.warn("[Sota Tweaks] Warding Stone outline could not be drawn and is switched off", e);
+			SotaTweaks.LOGGER.warn("[SotaTweaks] Warding Stone outline could not be drawn and is switched off", e);
 		}
 	}
 

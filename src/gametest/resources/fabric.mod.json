@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "sotatweaks-test",
 	"version": "1.0.0",
-	"name": "Sota Tweaks tests",
+	"name": "SotaTweaks tests",
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [

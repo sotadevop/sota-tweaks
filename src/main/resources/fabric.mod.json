@@ -2,15 +2,17 @@
 	"schemaVersion": 1,
 	"id": "sotatweaks",
 	"version": "${version}",
-	"name": "Sota Tweaks",
-	"description": "Sota's tweaks in one mod: Beta 1.7.3 menus, no item durability, a hunger slider, keep inventory, the Magic Mirror home teleport, extra equipment slots (headgear, elytra, totem, light), a torch key and a chest search. Each can be switched off in the settings.",
+	"name": "SotaTweaks",
+	"description": "Quality-of-life tweaks you can switch on and off one by one.",
 	"authors": [
-		"sotadevop"
+		"sota"
 	],
 	"contact": {
-		"sources": "https://github.com/sotadevop/sota-tweaks"
+		"homepage": "https://github.com/sotadevop/sota-tweaks",
+		"sources": "https://github.com/sotadevop/sota-tweaks",
+		"issues": "https://github.com/sotadevop/sota-tweaks/issues"
 	},
-	"license": "All-Rights-Reserved",
+	"license": "GPL-3.0-only",
 	"icon": "assets/sotatweaks/icon.png",
 	"environment": "*",
 	"entrypoints": {
