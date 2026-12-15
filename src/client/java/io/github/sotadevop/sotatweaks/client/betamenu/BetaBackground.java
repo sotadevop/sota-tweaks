@@ -3,6 +3,7 @@ package io.github.sotadevop.sotatweaks.client.betamenu;
 import io.github.sotadevop.sotatweaks.SotaTweaks;
 import io.github.sotadevop.sotatweaks.SotaTweaksConfig;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
@@ -11,8 +12,9 @@ import net.minecraft.resources.Identifier;
  */
 public final class BetaBackground {
 	/**
-	 * The original Beta 1.7.3 dirt, cut from the official Beta jar. It lives under the mod's own
-	 * namespace, so resource packs that replace Minecraft's dirt don't affect it.
+	 * The original Beta 1.7.3 dirt. It is Mojang's, so the mod doesn't ship it: a resource pack can
+	 * supply it at this path (under the mod's own namespace, so packs that replace Minecraft's dirt
+	 * don't affect it). Without one, the pack dirt is drawn.
 	 */
 	private static final Identifier BETA_DIRT = Identifier.fromNamespaceAndPath(SotaTweaks.MOD_ID, "textures/gui/beta_dirt.png");
 
@@ -42,8 +44,12 @@ public final class BetaBackground {
 	 * across separate calls (for example a list area drawn on top of the full background).
 	 */
 	public static void dirt(GuiGraphicsExtractor graphics, int x, int y, int width, int height) {
-		Identifier texture = SotaTweaksConfig.get().betaMenu.betaDirt ? BETA_DIRT : PACK_DIRT;
+		Identifier texture = SotaTweaksConfig.get().betaMenu.betaDirt && hasBetaDirt() ? BETA_DIRT : PACK_DIRT;
 		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, x, y, width, height, TILE_SIZE, TILE_SIZE, DIRT_TINT);
+	}
+
+	private static boolean hasBetaDirt() {
+		return Minecraft.getInstance().getResourceManager().getResource(BETA_DIRT).isPresent();
 	}
 
 	/** The see-through gradient used while a world is loaded. */
