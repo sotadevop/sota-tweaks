@@ -3,7 +3,7 @@
 	"id": "sotatweaks",
 	"version": "${version}",
 	"name": "SotaTweaks",
-	"description": "Quality-of-life tweaks, each switchable on its own.",
+	"description": "Quality-of-life tweaks you can switch on and off one by one.",
 	"authors": [
 		"sota"
 	],
